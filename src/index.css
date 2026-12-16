@@ -1,10 +1,24 @@
 @import "tailwindcss";
 
+:root {
+  --id-bg: #F8F3EA;
+  --id-sand: #EFE7D8;
+  --id-card: #FFFFFF;
+  --id-border: #E4D8C5;
+  --id-maroon: #7A1F18;
+  --id-maroon-dark: #611711;
+  --id-gold: #C98A1C;
+  --id-chaat: #D97706;
+  --id-green: #1E5631;
+  --id-ink: #241914;
+  --id-umber: #6B5B4E;
+}
+
 @layer base {
   body {
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #FAF6F0;
-    color: #231915;
+    background-color: var(--id-bg);
+    color: var(--id-ink);
   }
 }
 
@@ -16,7 +30,6 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Hide scrollbars on horizontal category chips */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

@@ -8,6 +8,10 @@ import tailwindcss from '@tailwindcss/vite';
 interface StoredOrder {
   id: string;
   tableNumber: string;
+  tableOrderNumber: number;
+  displayOrderNo: string;
+  guestCount?: number;
+  sessionId?: string;
   items: unknown[];
   totalAmount: number;
   status: 'received' | 'kitchen' | 'delivered';
@@ -17,26 +21,46 @@ interface StoredOrder {
   updatedAt: string;
 }
 
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
+interface StoredSession {
+  id: string;
+  tableNumber: string;
+  guestCount: number;
+  customerName?: string;
+  checkInAt: string;
+  checkOutAt?: string;
+  status: 'in' | 'out';
+  orderIds: string[];
+  totalSpent: number;
+}
 
-function readOrders(): StoredOrder[] {
+interface StoreState {
+  orders: StoredOrder[];
+  sessions: StoredSession[];
+}
+
+const DATA_DIR = path.resolve(process.cwd(), 'data');
+const STORE_FILE = path.join(DATA_DIR, 'store.json');
+
+function readStore(): StoreState {
   try {
-    if (!fs.existsSync(ORDERS_FILE)) return [];
-    const raw = fs.readFileSync(ORDERS_FILE, 'utf-8').trim();
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
+    if (!fs.existsSync(STORE_FILE)) return { orders: [], sessions: [] };
+    const raw = fs.readFileSync(STORE_FILE, 'utf-8').trim();
+    if (!raw) return { orders: [], sessions: [] };
+    const parsed = JSON.parse(raw) as Partial<StoreState>;
+    return {
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+      sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+    };
   } catch {
-    return [];
+    return { orders: [], sessions: [] };
   }
 }
 
-function writeOrders(orders: StoredOrder[]): void {
+function writeStore(store: StoreState): void {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
-  fs.writeFileSync(ORDERS_FILE, JSON.stringify(orders, null, 2), 'utf-8');
+  fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), 'utf-8');
 }
 
 function sendJson(res: ServerResponse, statusCode: number, data: unknown): void {
@@ -64,43 +88,85 @@ function readJsonBody(req: IncomingMessage): Promise<Record<string, unknown>> {
 
 function ordersApiPlugin(): Plugin {
   return {
-    name: 'id-vadapalani-orders-api',
+    name: 'id-vadapalani-sync-api',
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split('?')[0] ?? '';
-        if (!url.startsWith('/api/orders')) {
+        if (!url.startsWith('/api/orders') && !url.startsWith('/api/sessions')) {
           return next();
         }
 
         try {
+          const store = readStore();
+
+          // === ORDERS ===
           if (req.method === 'GET' && url === '/api/orders') {
-            const orders = readOrders().sort(
+            const sorted = [...store.orders].sort(
               (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
             );
-            return sendJson(res, 200, orders);
+            return sendJson(res, 200, sorted);
           }
 
           if (req.method === 'POST' && url === '/api/orders') {
             const payload = await readJsonBody(req);
-            const orders = readOrders();
-            const maxNum = orders.reduce((max, o) => {
+            const tableNumber = String(payload.tableNumber || '01').padStart(2, '0');
+            const now = new Date().toISOString();
+
+            let activeSession = store.sessions.find(
+              (s) => s.tableNumber === tableNumber && s.status === 'in'
+            );
+            if (!activeSession) {
+              const sNum = store.sessions.length + 101;
+              activeSession = {
+                id: `SES-${sNum}`,
+                tableNumber,
+                guestCount: Number(payload.guestCount || 2),
+                customerName: (payload.loyalty as { name?: string } | undefined)?.name,
+                checkInAt: now,
+                status: 'in',
+                orderIds: [],
+                totalSpent: 0,
+              };
+              store.sessions.unshift(activeSession);
+            }
+
+            const maxNum = store.orders.reduce((max, o) => {
               const num = Number.parseInt(o.id.replace('ORD-', ''), 10);
               return Number.isFinite(num) && num > max ? num : max;
             }, 1000);
-            const now = new Date().toISOString();
+
+            const tableOrderNumber = activeSession.orderIds.length + 1;
+            const displayOrderNo = `T${tableNumber}-${String(tableOrderNumber).padStart(2, '0')}`;
+            const totalAmount = Number(payload.totalAmount ?? 0);
+            const orderId = `ORD-${maxNum + 1}`;
+
             const newOrder: StoredOrder = {
-              id: `ORD-${maxNum + 1}`,
-              tableNumber: String(payload.tableNumber || '01').padStart(2, '0'),
+              id: orderId,
+              tableNumber,
+              tableOrderNumber,
+              displayOrderNo,
+              guestCount: activeSession.guestCount,
+              sessionId: activeSession.id,
               items: Array.isArray(payload.items) ? payload.items : [],
-              totalAmount: Number(payload.totalAmount ?? payload.subtotal ?? 0),
+              totalAmount,
               status: 'received',
-              notes: typeof payload.notes === 'string' && payload.notes.trim() ? payload.notes.trim() : undefined,
+              notes:
+                typeof payload.notes === 'string' && payload.notes.trim()
+                  ? payload.notes.trim()
+                  : undefined,
               loyalty: payload.loyalty as StoredOrder['loyalty'],
               createdAt: now,
               updatedAt: now,
             };
-            orders.unshift(newOrder);
-            writeOrders(orders);
+
+            activeSession.orderIds.push(orderId);
+            activeSession.totalSpent += totalAmount;
+            if (!activeSession.customerName && newOrder.loyalty?.name) {
+              activeSession.customerName = newOrder.loyalty.name;
+            }
+
+            store.orders.unshift(newOrder);
+            writeStore(store);
             return sendJson(res, 201, newOrder);
           }
 
@@ -111,22 +177,86 @@ function ordersApiPlugin(): Plugin {
             if (status !== 'received' && status !== 'kitchen' && status !== 'delivered') {
               return sendJson(res, 400, { error: 'Invalid status' });
             }
-            const orders = readOrders();
-            const idx = orders.findIndex((o) => o.id === orderId);
-            if (idx === -1) {
-              return sendJson(res, 404, { error: 'Order not found' });
-            }
-            orders[idx] = {
-              ...orders[idx],
+            const idx = store.orders.findIndex((o) => o.id === orderId);
+            if (idx === -1) return sendJson(res, 404, { error: 'Order not found' });
+            store.orders[idx] = {
+              ...store.orders[idx],
               status,
               updatedAt: new Date().toISOString(),
             };
-            writeOrders(orders);
-            return sendJson(res, 200, orders[idx]);
+            writeStore(store);
+            return sendJson(res, 200, store.orders[idx]);
           }
 
           if (req.method === 'DELETE' && url === '/api/orders') {
-            writeOrders([]);
+            store.orders = [];
+            writeStore(store);
+            return sendJson(res, 200, { ok: true });
+          }
+
+          // === SESSIONS (CUSTOMERS IN / OUT) ===
+          if (req.method === 'GET' && url === '/api/sessions') {
+            return sendJson(res, 200, store.sessions);
+          }
+
+          if (req.method === 'POST' && url === '/api/sessions/checkin') {
+            const payload = await readJsonBody(req);
+            const tableNumber = String(payload.tableNumber || '01').padStart(2, '0');
+            const guestCount = Math.max(1, Number(payload.guestCount || 2));
+            const customerName =
+              typeof payload.customerName === 'string' && payload.customerName.trim()
+                ? payload.customerName.trim()
+                : undefined;
+
+            const existing = store.sessions.find(
+              (s) => s.tableNumber === tableNumber && s.status === 'in'
+            );
+            if (existing) {
+              existing.guestCount = guestCount;
+              if (customerName) existing.customerName = customerName;
+              writeStore(store);
+              return sendJson(res, 200, existing);
+            }
+
+            const newSession: StoredSession = {
+              id: `SES-${store.sessions.length + 101}`,
+              tableNumber,
+              guestCount,
+              customerName,
+              checkInAt: new Date().toISOString(),
+              status: 'in',
+              orderIds: [],
+              totalSpent: 0,
+            };
+            store.sessions.unshift(newSession);
+            writeStore(store);
+            return sendJson(res, 201, newSession);
+          }
+
+          if (req.method === 'POST' && url === '/api/sessions/checkout') {
+            const payload = await readJsonBody(req);
+            const tableNumber = String(payload.tableNumber || '01').padStart(2, '0');
+            const active = store.sessions.find(
+              (s) => s.tableNumber === tableNumber && s.status === 'in'
+            );
+            if (!active) return sendJson(res, 404, { error: 'No active session for table' });
+
+            const now = new Date().toISOString();
+            active.status = 'out';
+            active.checkOutAt = now;
+            store.orders = store.orders.map((o) =>
+              o.sessionId === active.id && o.status !== 'delivered'
+                ? { ...o, status: 'delivered', updatedAt: now }
+                : o
+            );
+            writeStore(store);
+            return sendJson(res, 200, active);
+          }
+
+          if (req.method === 'DELETE' && url === '/api/sessions') {
+            store.sessions = [];
+            store.orders = [];
+            writeStore(store);
             return sendJson(res, 200, { ok: true });
           }
 

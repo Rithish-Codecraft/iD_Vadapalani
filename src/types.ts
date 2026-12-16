@@ -19,6 +19,7 @@ export interface MenuItem {
   category: string;
   name: string;
   price: number;
+  image: string;
   description?: string;
   availabilityLabel?: string;
   timeWindows?: TimeWindow[];
@@ -45,6 +46,9 @@ export interface LoyaltyInfo {
 export interface OrderItemSummary {
   itemId: string;
   name: string;
+  category: string;
+  source: MenuSource;
+  image: string;
   quantity: number;
   unitPrice: number;
   addons?: string[];
@@ -54,6 +58,10 @@ export interface OrderItemSummary {
 export interface Order {
   id: string;
   tableNumber: string;
+  tableOrderNumber: number;
+  displayOrderNo: string;
+  guestCount?: number;
+  sessionId?: string;
   items: OrderItemSummary[];
   totalAmount: number;
   status: OrderStatus;
@@ -63,9 +71,22 @@ export interface Order {
   updatedAt: string;
 }
 
+export interface TableSession {
+  id: string;
+  tableNumber: string;
+  guestCount: number;
+  customerName?: string;
+  checkInAt: string;
+  checkOutAt?: string;
+  status: 'in' | 'out';
+  orderIds: string[];
+  totalSpent: number;
+}
+
 export interface TableInfo {
   number: string;
   label: string;
   token: string;
   zone: string;
+  seats: number;
 }
