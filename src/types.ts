@@ -1,0 +1,71 @@
+export type MenuSource = 'id-main' | 'chaat';
+
+export interface TimeWindow {
+  startHour: number;
+  startMin?: number;
+  endHour: number;
+  endMin?: number;
+}
+
+export interface MenuAddon {
+  id: string;
+  name: string;
+  price: number;
+}
+
+export interface MenuItem {
+  id: string;
+  source: MenuSource;
+  category: string;
+  name: string;
+  price: number;
+  description?: string;
+  availabilityLabel?: string;
+  timeWindows?: TimeWindow[];
+  addons?: MenuAddon[];
+  isVeg: boolean;
+  isSignature?: boolean;
+}
+
+export interface CartItem {
+  key: string;
+  item: MenuItem;
+  quantity: number;
+  selectedAddons: MenuAddon[];
+}
+
+export type OrderStatus = 'received' | 'kitchen' | 'delivered';
+
+export interface LoyaltyInfo {
+  name?: string;
+  phone?: string;
+  eligible: boolean;
+}
+
+export interface OrderItemSummary {
+  itemId: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  addons?: string[];
+  lineTotal: number;
+}
+
+export interface Order {
+  id: string;
+  tableNumber: string;
+  items: OrderItemSummary[];
+  totalAmount: number;
+  status: OrderStatus;
+  notes?: string;
+  loyalty?: LoyaltyInfo;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TableInfo {
+  number: string;
+  label: string;
+  token: string;
+  zone: string;
+}
