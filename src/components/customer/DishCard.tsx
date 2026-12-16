@@ -102,12 +102,6 @@ export function DishCard({
             </h3>
           </button>
 
-          {item.description && (
-            <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#6B5B4E]">
-              {item.description}
-            </p>
-          )}
-
           {item.availabilityLabel && (
             <div
               className={`mt-2 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${

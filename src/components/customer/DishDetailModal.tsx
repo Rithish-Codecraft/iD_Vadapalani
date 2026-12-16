@@ -80,10 +80,6 @@ export function DishDetailModal({
             <span className="tabular-nums text-xl font-extrabold text-[#7A1F18]">₹{total}</span>
           </div>
 
-          {item.description && (
-            <p className="mt-2.5 text-sm leading-relaxed text-[#5C4E44]">{item.description}</p>
-          )}
-
           {item.availabilityLabel && (
             <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#F8F3EA] px-3 py-1.5 text-xs font-semibold text-[#6B5B4E]">
               <Clock className="h-3.5 w-3.5 text-[#7A1F18]" />
