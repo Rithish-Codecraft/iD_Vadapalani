@@ -1,19 +1,19 @@
 import { useState } from 'react';
-import { Clock, Plus, Sparkles, X } from 'lucide-react';
+import { Plus, Sparkles, X } from 'lucide-react';
 import type { MenuAddon, MenuItem } from '../../types';
 
 interface DishDetailModalProps {
   item: MenuItem | null;
-  isAvailable: boolean;
-  showAllOverride: boolean;
+  shopOpen: boolean;
+  durationToOpen: string;
   onClose: () => void;
   onAdd: (item: MenuItem, selectedAddons: MenuAddon[]) => void;
 }
 
 export function DishDetailModal({
   item,
-  isAvailable,
-  showAllOverride,
+  shopOpen,
+  durationToOpen,
   onClose,
   onAdd,
 }: DishDetailModalProps) {
@@ -22,7 +22,6 @@ export function DishDetailModal({
   if (!item) return null;
 
   const isChaat = item.source === 'chaat';
-  const effectiveAvailable = isAvailable || showAllOverride;
   const addonSum = selectedAddons.reduce((s, a) => s + a.price, 0);
   const total = item.price + addonSum;
 
@@ -80,13 +79,6 @@ export function DishDetailModal({
             <span className="tabular-nums text-xl font-extrabold text-[#7A1F18]">₹{total}</span>
           </div>
 
-          {item.availabilityLabel && (
-            <div className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#F8F3EA] px-3 py-1.5 text-xs font-semibold text-[#6B5B4E]">
-              <Clock className="h-3.5 w-3.5 text-[#7A1F18]" />
-              Serving hours: {item.availabilityLabel}
-            </div>
-          )}
-
           {item.addons && item.addons.length > 0 && (
             <div className="mt-4 border-t border-[#EFE7D8] pt-3">
               <p className="text-xs font-bold uppercase tracking-wide text-[#6B5B4E]">
@@ -99,12 +91,13 @@ export function DishDetailModal({
                     <button
                       key={addon.id}
                       type="button"
+                      disabled={!shopOpen}
                       onClick={() => toggleAddon(addon)}
                       className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         active
                           ? 'border-[#D97706] bg-amber-50 text-[#92400E]'
                           : 'border-[#E4D8C5] bg-[#F8F3EA] text-[#5C4E44]'
-                      }`}
+                      } disabled:cursor-not-allowed`}
                     >
                       {active ? '✓ ' : '+ '}
                       {addon.name} (+₹{addon.price})
@@ -116,7 +109,7 @@ export function DishDetailModal({
           )}
 
           <div className="mt-5">
-            {effectiveAvailable ? (
+            {shopOpen ? (
               <button
                 type="button"
                 onClick={() => {
@@ -134,8 +127,8 @@ export function DishDetailModal({
                 Add to Table Order · ₹{total}
               </button>
             ) : (
-              <div className="rounded-2xl bg-[#EFE7D8] py-3 text-center text-xs font-bold text-[#6B5B4E]">
-                Available {item.availabilityLabel}
+              <div className="rounded-2xl bg-[#EFE7D8] py-3 text-center text-xs font-bold text-[#7A1F18]">
+                Closed - Open in {durationToOpen}
               </div>
             )}
           </div>

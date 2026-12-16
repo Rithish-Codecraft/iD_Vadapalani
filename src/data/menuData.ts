@@ -769,6 +769,32 @@ export const MENU_ITEMS: MenuItem[] = [
   },
 ];
 
+export const SHOP_HOURS = {
+  openHour: 10,
+  openMin: 0,
+  closeHour: 23,
+  closeMin: 0,
+} as const;
+
+export function isShopOpenAt(totalMinutes: number): boolean {
+  const openMins = SHOP_HOURS.openHour * 60 + SHOP_HOURS.openMin;
+  const closeMins = SHOP_HOURS.closeHour * 60 + SHOP_HOURS.closeMin;
+  return totalMinutes >= openMins && totalMinutes < closeMins;
+}
+
+export function getDurationUntilOpen(totalMinutes: number): string {
+  const openMins = SHOP_HOURS.openHour * 60 + SHOP_HOURS.openMin;
+  const diff =
+    totalMinutes < openMins
+      ? openMins - totalMinutes
+      : 24 * 60 - totalMinutes + openMins;
+  const hours = Math.floor(diff / 60);
+  const mins = diff % 60;
+  if (hours > 0 && mins > 0) return `${hours}h ${mins}m`;
+  if (hours > 0) return `${hours}h`;
+  return `${mins}m`;
+}
+
 export function isItemAvailableAt(item: MenuItem, totalMinutes: number): boolean {
   if (!item.timeWindows || item.timeWindows.length === 0) {
     return true;

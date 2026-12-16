@@ -1,11 +1,10 @@
 import { useState } from 'react';
-import { Clock, Minus, Plus, Sparkles } from 'lucide-react';
+import { Minus, Plus, Sparkles } from 'lucide-react';
 import type { MenuAddon, MenuItem } from '../../types';
 
 interface DishCardProps {
   item: MenuItem;
-  isAvailable: boolean;
-  showAllOverride: boolean;
+  disabled?: boolean;
   getCartQty: (itemId: string, selectedAddons: MenuAddon[]) => number;
   onAdd: (item: MenuItem, selectedAddons: MenuAddon[]) => void;
   onDecrement: (itemId: string, selectedAddons: MenuAddon[]) => void;
@@ -14,8 +13,7 @@ interface DishCardProps {
 
 export function DishCard({
   item,
-  isAvailable,
-  showAllOverride,
+  disabled = false,
   getCartQty,
   onAdd,
   onDecrement,
@@ -24,7 +22,6 @@ export function DishCard({
   const [selectedAddons, setSelectedAddons] = useState<MenuAddon[]>([]);
 
   const isChaat = item.source === 'chaat';
-  const effectiveAvailable = isAvailable || showAllOverride;
   const qty = getCartQty(item.id, selectedAddons);
   const addonSum = selectedAddons.reduce((s, a) => s + a.price, 0);
   const displayPrice = item.price + addonSum;
@@ -38,9 +35,9 @@ export function DishCard({
   return (
     <article
       className={`group flex flex-col overflow-hidden rounded-2xl border transition-all ${
-        effectiveAvailable
+        !disabled
           ? 'border-[#E4D8C5] bg-white shadow-[0_4px_18px_rgba(36,25,20,0.05)] hover:border-[#C98A1C]/60 hover:shadow-[0_10px_28px_rgba(122,31,24,0.09)]'
-          : 'border-[#EAE0D0] bg-[#F5EFE4]/75 opacity-70'
+          : 'border-[#EAE0D0] bg-white/90 opacity-85'
       }`}
     >
       {/* Premium Studio Dish Photo */}
@@ -102,19 +99,6 @@ export function DishCard({
             </h3>
           </button>
 
-          {item.availabilityLabel && (
-            <div
-              className={`mt-2 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-semibold ${
-                isAvailable
-                  ? 'bg-[#1E5631]/10 text-[#1E5631]'
-                  : 'bg-[#7A1F18]/10 text-[#7A1F18]'
-              }`}
-            >
-              <Clock className="h-3 w-3" />
-              {isAvailable ? item.availabilityLabel : `Available ${item.availabilityLabel}`}
-            </div>
-          )}
-
           {item.addons && item.addons.length > 0 && (
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {item.addons.map((addon) => {
@@ -123,7 +107,7 @@ export function DishCard({
                   <button
                     key={addon.id}
                     type="button"
-                    disabled={!effectiveAvailable}
+                    disabled={disabled}
                     onClick={() => toggleAddon(addon)}
                     className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
                       active
@@ -152,9 +136,9 @@ export function DishCard({
             View Dish
           </button>
 
-          {!effectiveAvailable ? (
+          {disabled ? (
             <span className="rounded-xl border border-[#E0D5C5] bg-[#EFE7D8] px-3 py-1.5 text-[11px] font-semibold text-[#7A6B5F]">
-              Unavailable Now
+              Shop Closed
             </span>
           ) : qty === 0 ? (
             <button

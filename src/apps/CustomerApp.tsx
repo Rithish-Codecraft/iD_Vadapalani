@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Award,
   Clock,
@@ -11,7 +11,13 @@ import {
   X,
 } from 'lucide-react';
 import { LOYALTY_PROGRAM } from '../data/loyaltyData';
-import { isItemAvailableAt, MENU_ITEMS, MENU_META } from '../data/menuData';
+import {
+  getDurationUntilOpen,
+  isItemAvailableAt,
+  isShopOpenAt,
+  MENU_ITEMS,
+  MENU_META,
+} from '../data/menuData';
 import { TABLES } from '../data/tablesData';
 import {
   checkInTable,
@@ -33,16 +39,6 @@ import type {
   TableSession,
 } from '../types';
 
-type TimePreset = 'live' | 'morning' | 'lunch' | 'evening' | 'all';
-
-const TIME_PRESETS: { id: TimePreset; label: string; minutes?: number }[] = [
-  { id: 'live', label: 'Live Time' },
-  { id: 'morning', label: '10:30 AM Breakfast', minutes: 10 * 60 + 30 },
-  { id: 'lunch', label: '1:00 PM Lunch', minutes: 13 * 60 },
-  { id: 'evening', label: '5:00 PM Evening', minutes: 17 * 60 },
-  { id: 'all', label: 'Show All Timings' },
-];
-
 function makeCartKey(itemId: string, addons: MenuAddon[]): string {
   const addonIds = [...addons]
     .map((a) => a.id)
@@ -59,19 +55,40 @@ function getInitialTableFromUrl(): { tableNumber: string; hasParam: boolean } {
   return { tableNumber: num.padStart(2, '0'), hasParam: true };
 }
 
+function getCurrentMinutes(): number {
+  const params = new URLSearchParams(window.location.search);
+  const override = params.get('time');
+  if (override) {
+    const match = /^(\d{1,2}):(\d{2})$/.exec(override.trim());
+    if (match) {
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+        return h * 60 + m;
+      }
+    }
+  }
+  const now = new Date();
+  return now.getHours() * 60 + now.getMinutes();
+}
+
 export function CustomerApp() {
   const initial = useMemo(getInitialTableFromUrl, []);
+  const [currentMinutes, setCurrentMinutes] = useState<number>(getCurrentMinutes);
+  const shopOpen = isShopOpenAt(currentMinutes);
+  const durationToOpen = getDurationUntilOpen(currentMinutes);
+  const prevShopOpenRef = useRef(shopOpen);
+
   const [tableNumber, setTableNumber] = useState(initial.tableNumber);
   const [guestCount, setGuestCount] = useState(2);
   const [activeSession, setActiveSession] = useState<TableSession | null>(null);
   const [nextOrderNo, setNextOrderNo] = useState(1);
-  const [bookingModalOpen, setBookingModalOpen] = useState(!initial.hasParam);
+  const [closedPopupOpen, setClosedPopupOpen] = useState(!shopOpen);
+  const [bookingModalOpen, setBookingModalOpen] = useState(!initial.hasParam && shopOpen);
 
   const [sourceFilter, setSourceFilter] = useState<'all' | MenuSource>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('All');
   const [search, setSearch] = useState('');
-  const [timePreset, setTimePreset] = useState<TimePreset>('live');
-  const [hideUnavailable, setHideUnavailable] = useState(false);
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -90,6 +107,22 @@ export function CustomerApp() {
   useEffect(() => {
     document.title = `iD Vadapalani · Table ${tableNumber} Menu`;
   }, [tableNumber]);
+
+  // Refresh imported live clock every 30s
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCurrentMinutes(getCurrentMinutes());
+    }, 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    if (prevShopOpenRef.current && !shopOpen) {
+      setClosedPopupOpen(true);
+      setBookingModalOpen(false);
+    }
+    prevShopOpenRef.current = shopOpen;
+  }, [shopOpen]);
 
   const syncTableState = async (tbl: string) => {
     const [sessions, orders] = await Promise.all([fetchSessions(), fetchOrders()]);
@@ -116,12 +149,11 @@ export function CustomerApp() {
     };
   }, [tableNumber]);
 
-  // Auto check-in when arriving via a direct table QR (?table=04)
   useEffect(() => {
-    if (initial.hasParam) {
+    if (initial.hasParam && shopOpen) {
       checkInTable(initial.tableNumber, 2).then((s) => setActiveSession(s));
     }
-  }, [initial.hasParam, initial.tableNumber]);
+  }, [initial.hasParam, initial.tableNumber, shopOpen]);
 
   const selectTableAndGuests = async (nextTable: string, guests: number) => {
     const clean = nextTable.padStart(2, '0');
@@ -137,19 +169,16 @@ export function CustomerApp() {
     window.setTimeout(() => setToast(''), 3500);
   };
 
-  const activeMinutes = useMemo(() => {
-    const preset = TIME_PRESETS.find((p) => p.id === timePreset);
-    if (preset?.minutes !== undefined) return preset.minutes;
-    const now = new Date();
-    return now.getHours() * 60 + now.getMinutes();
-  }, [timePreset]);
-
-  const showAllOverride = timePreset === 'all';
+  // Strictly show only dishes available at the current imported time
+  const availableNowItems = useMemo(
+    () => MENU_ITEMS.filter((item) => isItemAvailableAt(item, currentMinutes)),
+    [currentMinutes]
+  );
 
   const sourceScopedItems = useMemo(() => {
-    if (sourceFilter === 'all') return MENU_ITEMS;
-    return MENU_ITEMS.filter((it) => it.source === sourceFilter);
-  }, [sourceFilter]);
+    if (sourceFilter === 'all') return availableNowItems;
+    return availableNowItems.filter((it) => it.source === sourceFilter);
+  }, [availableNowItems, sourceFilter]);
 
   const categories = useMemo(() => {
     const seen = new Set<string>();
@@ -157,20 +186,23 @@ export function CustomerApp() {
     return ['All', ...Array.from(seen)];
   }, [sourceScopedItems]);
 
+  useEffect(() => {
+    if (categoryFilter !== 'All' && !categories.includes(categoryFilter)) {
+      setCategoryFilter('All');
+    }
+  }, [categories, categoryFilter]);
+
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return sourceScopedItems.filter((item) => {
       if (categoryFilter !== 'All' && item.category !== categoryFilter) return false;
       if (q) {
-        const hay = `${item.name} ${item.category} ${item.description ?? ''}`.toLowerCase();
+        const hay = `${item.name} ${item.category}`.toLowerCase();
         if (!hay.includes(q)) return false;
-      }
-      if (hideUnavailable && !showAllOverride && !isItemAvailableAt(item, activeMinutes)) {
-        return false;
       }
       return true;
     });
-  }, [sourceScopedItems, categoryFilter, search, hideUnavailable, showAllOverride, activeMinutes]);
+  }, [sourceScopedItems, categoryFilter, search]);
 
   const groupedSections = useMemo(() => {
     const map = new Map<string, MenuItem[]>();
@@ -182,8 +214,14 @@ export function CustomerApp() {
     return Array.from(map.entries());
   }, [filteredItems]);
 
-  const idMainCount = useMemo(() => MENU_ITEMS.filter((i) => i.source === 'id-main').length, []);
-  const chaatCount = useMemo(() => MENU_ITEMS.filter((i) => i.source === 'chaat').length, []);
+  const idMainCount = useMemo(
+    () => availableNowItems.filter((i) => i.source === 'id-main').length,
+    [availableNowItems]
+  );
+  const chaatCount = useMemo(
+    () => availableNowItems.filter((i) => i.source === 'chaat').length,
+    [availableNowItems]
+  );
 
   const getCartQty = (itemId: string, addons: MenuAddon[]) => {
     const key = makeCartKey(itemId, addons);
@@ -191,6 +229,10 @@ export function CustomerApp() {
   };
 
   const handleAdd = (item: MenuItem, selectedAddons: MenuAddon[]) => {
+    if (!shopOpen) {
+      setClosedPopupOpen(true);
+      return;
+    }
     const key = makeCartKey(item.id, selectedAddons);
     setCart((prev) => {
       const existing = prev.find((c) => c.key === key);
@@ -221,6 +263,10 @@ export function CustomerApp() {
   }, 0);
 
   const handleSubmitOrder = async (notes: string, loyalty?: LoyaltyInfo) => {
+    if (!shopOpen) {
+      setClosedPopupOpen(true);
+      return;
+    }
     const orderItems = cart.map((c) => {
       const addonCost = c.selectedAddons.reduce((a, b) => a + b.price, 0);
       const unitPrice = c.item.price + addonCost;
@@ -311,7 +357,7 @@ export function CustomerApp() {
             </div>
           </div>
 
-          {/* Loyalty + Demo Time Controls */}
+          {/* Loyalty + Closed Status Strip */}
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E4D8C5] pt-3.5">
             <button
               type="button"
@@ -322,22 +368,16 @@ export function CustomerApp() {
               iD Loyalty Rewards (Bills &gt; ₹100)
             </button>
 
-            <div className="flex items-center gap-2">
-              <Clock className="h-3.5 w-3.5 text-[#6B5B4E]" />
-              <span className="text-[11px] font-semibold text-[#6B5B4E]">Menu Timing:</span>
-              <select
-                aria-label="Menu time filter"
-                value={timePreset}
-                onChange={(e) => setTimePreset(e.target.value as TimePreset)}
-                className="rounded-xl border border-[#D8CBB8] bg-white px-2.5 py-1 text-xs font-bold text-[#241914] focus:border-[#7A1F18] focus:outline-none cursor-pointer"
+            {!shopOpen && (
+              <button
+                type="button"
+                onClick={() => setClosedPopupOpen(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#7A1F18]/30 bg-[#7A1F18]/10 px-3 py-1.5 text-xs font-extrabold text-[#7A1F18] cursor-pointer"
               >
-                {TIME_PRESETS.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+                <Clock className="h-3.5 w-3.5" />
+                Closed - Open in {durationToOpen}
+              </button>
+            )}
           </div>
         </header>
 
@@ -364,7 +404,7 @@ export function CustomerApp() {
                 : 'text-[#5C4E44] hover:bg-[#F8F3EA]'
             }`}
           >
-            All Menus ({MENU_ITEMS.length})
+            All Menus ({availableNowItems.length})
           </button>
           <button
             type="button"
@@ -399,38 +439,24 @@ export function CustomerApp() {
 
         {/* Sticky Search & PDF Category Filter */}
         <div className="sticky top-0 z-30 -mx-4 mt-3 border-b border-[#E4D8C5]/80 bg-[#F8F3EA]/95 px-4 py-3 backdrop-blur-md">
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C7B6E]" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search idli, ghee podi dosa, kothu parotta, pani puri..."
-                className="w-full rounded-xl border border-[#DFD2BE] bg-white py-2.5 pl-9 pr-8 text-xs font-medium text-[#241914] placeholder:text-[#9A8B7E] focus:border-[#7A1F18] focus:outline-none"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C7B6E] hover:text-[#241914] cursor-pointer"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setHideUnavailable((v) => !v)}
-              className={`shrink-0 rounded-xl border px-3 py-2.5 text-[11px] font-bold transition cursor-pointer ${
-                hideUnavailable
-                  ? 'border-[#1E5631] bg-[#1E5631] text-white'
-                  : 'border-[#DFD2BE] bg-white text-[#5C4E44]'
-              }`}
-            >
-              {hideUnavailable ? 'Available Now' : 'All Timings'}
-            </button>
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C7B6E]" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search idli, ghee podi dosa, kothu parotta, pani puri..."
+              className="w-full rounded-xl border border-[#DFD2BE] bg-white py-2.5 pl-9 pr-8 text-xs font-medium text-[#241914] placeholder:text-[#9A8B7E] focus:border-[#7A1F18] focus:outline-none"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8C7B6E] hover:text-[#241914] cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            )}
           </div>
 
           <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
@@ -459,10 +485,10 @@ export function CustomerApp() {
           {groupedSections.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#D8CBB8] bg-white p-10 text-center">
               <p className="font-display text-base font-bold text-[#241914]">
-                No dishes match your filter
+                No dishes match your search
               </p>
               <p className="mt-1 text-xs text-[#6B5B4E]">
-                Clear search or switch Menu Timing to &quot;Show All Timings&quot;.
+                Try clearing your search filter to view dishes currently serving.
               </p>
             </div>
           ) : (
@@ -479,8 +505,7 @@ export function CustomerApp() {
                     <DishCard
                       key={item.id}
                       item={item}
-                      isAvailable={isItemAvailableAt(item, activeMinutes)}
-                      showAllOverride={showAllOverride}
+                      disabled={!shopOpen}
                       getCartQty={getCartQty}
                       onAdd={handleAdd}
                       onDecrement={handleDecrement}
@@ -495,7 +520,7 @@ export function CustomerApp() {
       </div>
 
       {/* Sticky Bottom Cart Bar */}
-      {cartCount > 0 && (
+      {cartCount > 0 && shopOpen && (
         <div className="fixed bottom-4 left-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2">
           <button
             type="button"
@@ -524,8 +549,8 @@ export function CustomerApp() {
       {/* Dish Detail Modal */}
       <DishDetailModal
         item={inspectItem}
-        isAvailable={inspectItem ? isItemAvailableAt(inspectItem, activeMinutes) : true}
-        showAllOverride={showAllOverride}
+        shopOpen={shopOpen}
+        durationToOpen={durationToOpen}
         onClose={() => setInspectItem(null)}
         onAdd={handleAdd}
       />
@@ -542,6 +567,30 @@ export function CustomerApp() {
         onClear={() => setCart([])}
         onSubmitOrder={handleSubmitOrder}
       />
+
+      {/* Shop Closed Popup Modal */}
+      {!shopOpen && closedPopupOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#7A1F18]/10 text-[#7A1F18]">
+              <Clock className="h-6 w-6" />
+            </div>
+            <h2 className="font-display mt-3 text-xl font-bold text-[#7A1F18]">
+              Closed - Open in {durationToOpen}
+            </h2>
+            <p className="mt-2 text-xs leading-relaxed text-[#6B5B4E]">
+              iD Vadapalani (Nexus Vijaya Mall) serves daily from 10:00 AM to 11:00 PM.
+            </p>
+            <button
+              type="button"
+              onClick={() => setClosedPopupOpen(false)}
+              className="mt-5 w-full rounded-2xl bg-[#7A1F18] py-3 text-xs font-bold text-white shadow-md hover:bg-[#611711] cursor-pointer"
+            >
+              Browse Menu
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Table Booking & Guest Count Modal */}
       {bookingModalOpen && (
