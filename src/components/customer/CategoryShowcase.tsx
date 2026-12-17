@@ -9,17 +9,17 @@ export interface CategorySummary {
 }
 
 export const CATEGORY_COVER_IMAGES: Record<string, string> = {
-  'Soft Idlis': '/images/dishes/soft-idli.webp',
-  'Fresh Vadas': '/images/dishes/medhu-vada.webp',
-  'Crisp Dosas': '/images/dishes/ghee-roast-dosa.webp',
-  'Tasty Tiffins & Parottas': '/images/dishes/kothu-parotta.webp',
-  'Combos & Lunch': '/images/dishes/mini-meals.webp',
-  Desserts: '/images/dishes/gulab-jamun.webp',
-  Beverages: '/images/dishes/filter-coffee.webp',
-  'Laccha Paratha Rolls': '/images/dishes/laccha-roll.webp',
-  Chaat: '/images/dishes/pani-puri.webp',
-  'Chaat Combos & Desserts': '/images/dishes/pav-bhaji.webp',
-  'Chaat Beverages & Mojitos': '/images/dishes/mojito.webp',
+  'Soft Idlis': '/images/dishes/id-001.webp',
+  'Fresh Vadas': '/images/dishes/id-006.webp',
+  'Crisp Dosas': '/images/dishes/id-010.webp',
+  'Tasty Tiffins & Parottas': '/images/dishes/id-024.webp',
+  'Combos & Lunch': '/images/dishes/id-031.webp',
+  Desserts: '/images/dishes/id-035.webp',
+  Beverages: '/images/dishes/id-038.webp',
+  'Laccha Paratha Rolls': '/images/dishes/cht-002.webp',
+  Chaat: '/images/dishes/cht-004.webp',
+  'Chaat Combos & Desserts': '/images/dishes/cht-015.webp',
+  'Chaat Beverages & Mojitos': '/images/dishes/cht-019.webp',
 };
 
 interface CategoryShowcaseProps {

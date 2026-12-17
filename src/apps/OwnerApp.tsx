@@ -130,7 +130,7 @@ export function OwnerApp() {
               itemId: it.itemId,
               name: it.name,
               category: it.category || 'Menu',
-              image: it.image || '/images/dishes/soft-idli.webp',
+              image: it.image || '/images/dishes/id-001.webp',
               units: it.quantity,
               revenue: it.lineTotal,
             });
