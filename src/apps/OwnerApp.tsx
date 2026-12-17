@@ -87,8 +87,8 @@ export function OwnerApp() {
 
   const loadData = async () => {
     const [o, s, t, l] = await Promise.all([
-      fetchOrders({ includeSeed: true }),
-      fetchSessions({ includeSeed: true }),
+      fetchOrders(),
+      fetchSessions(),
       fetchTables(),
       fetchLoyaltyMembers(),
     ]);
@@ -278,9 +278,10 @@ export function OwnerApp() {
     URL.revokeObjectURL(url);
   };
 
-  const brandTotal = Math.max(1, analytics.idMainRev + analytics.chaatRev);
-  const idMainPct = Math.round((analytics.idMainRev / brandTotal) * 100);
-  const chaatPct = 100 - idMainPct;
+  const rawBrandTotal = analytics.idMainRev + analytics.chaatRev;
+  const idMainPct =
+    rawBrandTotal > 0 ? Math.round((analytics.idMainRev / rawBrandTotal) * 100) : 0;
+  const chaatPct = rawBrandTotal > 0 ? 100 - idMainPct : 0;
 
   return (
     <div className="min-h-screen bg-[#F8F3EA] pb-14">
@@ -527,33 +528,39 @@ export function OwnerApp() {
             </div>
 
             <div className="space-y-3">
-              {analytics.categories.map((cat) => {
-                const maxRev = Math.max(1, analytics.categories[0]?.revenue ?? 1);
-                const pct = Math.max(6, Math.round((cat.revenue / maxRev) * 100));
-                return (
-                  <div key={cat.category}>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-[#241914]">
-                        {cat.category}{' '}
-                        <span className="font-medium text-[#6B5B4E]">
-                          ({cat.itemsSold} sold)
+              {analytics.categories.length === 0 ? (
+                <p className="py-6 text-center text-xs text-[#8C7B6E]">
+                  No category sales recorded in this period yet.
+                </p>
+              ) : (
+                analytics.categories.map((cat) => {
+                  const maxRev = Math.max(1, analytics.categories[0]?.revenue ?? 1);
+                  const pct = Math.max(6, Math.round((cat.revenue / maxRev) * 100));
+                  return (
+                    <div key={cat.category}>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-[#241914]">
+                          {cat.category}{' '}
+                          <span className="font-medium text-[#6B5B4E]">
+                            ({cat.itemsSold} sold)
+                          </span>
                         </span>
-                      </span>
-                      <span className="tabular-nums font-extrabold text-[#241914]">
-                        ₹{cat.revenue.toLocaleString('en-IN')}
-                      </span>
+                        <span className="tabular-nums font-extrabold text-[#241914]">
+                          ₹{cat.revenue.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#F8F3EA]">
+                        <div
+                          style={{ width: `${pct}%` }}
+                          className={`h-full rounded-full ${
+                            cat.source === 'chaat' ? 'bg-[#D97706]' : 'bg-[#7A1F18]'
+                          }`}
+                        />
+                      </div>
                     </div>
-                    <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#F8F3EA]">
-                      <div
-                        style={{ width: `${pct}%` }}
-                        className={`h-full rounded-full ${
-                          cat.source === 'chaat' ? 'bg-[#D97706]' : 'bg-[#7A1F18]'
-                        }`}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })
+              )}
             </div>
           </div>
 
@@ -565,29 +572,35 @@ export function OwnerApp() {
             <p className="mb-4 text-xs text-[#6B5B4E]">Best performers across iD &amp; Chaat</p>
 
             <div className="divide-y divide-[#F2EAE0]">
-              {analytics.topDishes.map((dish, idx) => (
-                <div key={dish.itemId} className="flex items-center justify-between gap-3 py-2.5">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFE7D8] text-[11px] font-extrabold text-[#7A1F18]">
-                      {idx + 1}
-                    </span>
-                    <img
-                      src={dish.image}
-                      alt={dish.name}
-                      className="h-10 w-12 shrink-0 rounded-xl object-cover border border-[#E4D8C5]"
-                    />
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-[#241914]">{dish.name}</p>
-                      <p className="text-[11px] text-[#6B5B4E]">
-                        {dish.category} · {dish.units} orders
-                      </p>
+              {analytics.topDishes.length === 0 ? (
+                <p className="py-6 text-center text-xs text-[#8C7B6E]">
+                  No dishes ordered in this period yet.
+                </p>
+              ) : (
+                analytics.topDishes.map((dish, idx) => (
+                  <div key={dish.itemId} className="flex items-center justify-between gap-3 py-2.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#EFE7D8] text-[11px] font-extrabold text-[#7A1F18]">
+                        {idx + 1}
+                      </span>
+                      <img
+                        src={dish.image}
+                        alt={dish.name}
+                        className="h-10 w-12 shrink-0 rounded-xl object-cover border border-[#E4D8C5]"
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-bold text-[#241914]">{dish.name}</p>
+                        <p className="text-[11px] text-[#6B5B4E]">
+                          {dish.category} · {dish.units} orders
+                        </p>
+                      </div>
                     </div>
+                    <span className="tabular-nums shrink-0 text-xs font-extrabold text-[#241914]">
+                      ₹{dish.revenue.toLocaleString('en-IN')}
+                    </span>
                   </div>
-                  <span className="tabular-nums shrink-0 text-xs font-extrabold text-[#241914]">
-                    ₹{dish.revenue.toLocaleString('en-IN')}
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </section>
@@ -651,6 +664,13 @@ export function OwnerApp() {
                     </td>
                   </tr>
                 ))}
+                {analytics.activityRows.length === 0 && (
+                  <tr>
+                    <td colSpan={8} className="py-6 text-center text-[#8C7B6E]">
+                      No dining sessions recorded in this period yet.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>

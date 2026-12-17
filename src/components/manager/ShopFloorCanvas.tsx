@@ -5,10 +5,13 @@ import {
   clampTableToShop,
   findNearestWall,
   getSeatPositions,
+  getTableSurfaceInfo,
   SHOP_AREA_SQM,
   SHOP_CORNERS,
   SHOP_WALLS,
   snapCoord,
+  SURFACE_STATUS_COLORS,
+  type TableSurfaceStatus,
   WALL_CD_ANGLE_DEG,
   WALL_CD_LENGTH,
 } from '../../utils/floorGeometry';
@@ -18,6 +21,7 @@ interface ShopFloorCanvasProps {
   sessions: TableSession[];
   orders: Order[];
   selectedTableNo: string | null;
+  statusFilter?: TableSurfaceStatus | 'all';
   editMode: boolean;
   snapToGrid: boolean;
   magneticWallSnap: boolean;
@@ -56,6 +60,7 @@ export function ShopFloorCanvas({
   sessions,
   orders,
   selectedTableNo,
+  statusFilter = 'all',
   editMode,
   snapToGrid,
   magneticWallSnap,
@@ -147,7 +152,7 @@ export function ShopFloorCanvas({
       {/* Top-Left Floor Badge */}
       <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
         <span className="rounded-lg border border-[#E4D8C5] bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#241914] shadow-xs backdrop-blur-xs">
-          Shop Plan A–B–C–D · {SHOP_AREA_SQM} m²
+          2D Surface Map · A–B 16m · B–C 10m · A–D 7m · {SHOP_AREA_SQM} m²
         </span>
         {editMode && (
           <span className="rounded-lg bg-[#7A1F18] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
@@ -335,32 +340,32 @@ export function ShopFloorCanvas({
 
         {/* Tables Layer */}
         {tables.map((table) => {
-          const activeSession = sessions.find(
-            (s) => s.tableNumber === table.number && s.status === 'in'
-          );
-          const tableOrders = orders.filter((o) =>
-            activeSession
-              ? o.sessionId === activeSession.id
-              : o.tableNumber === table.number && o.status !== 'delivered'
-          );
-          const hasKitchenPending = tableOrders.some((o) => o.status !== 'delivered');
-          const runningBill = tableOrders.reduce((s, o) => s + o.totalAmount, 0);
-          const isOccupied = Boolean(activeSession || tableOrders.length > 0);
+          const info = getTableSurfaceInfo(table.number, sessions, orders);
+          const theme = SURFACE_STATUS_COLORS[info.status];
           const isSelected = selectedTableNo === table.number;
           const isDraggingThis = drag?.tableNumber === table.number;
           const seatPositions = getSeatPositions(table);
+          const isDimmed = statusFilter !== 'all' && info.status !== statusFilter;
 
-          const fillColor = isOccupied ? '#ECF7EF' : '#FFFFFF';
-          const strokeColor = isSelected
-            ? '#7A1F18'
-            : isOccupied
-            ? '#1E5631'
-            : '#8C7B6E';
+          const fillColor = theme.fill;
+          const strokeColor = isSelected ? '#7A1F18' : theme.stroke;
+
+          const subLabel =
+            info.status === 'free'
+              ? `Free · ${table.seats}S`
+              : info.status === 'order'
+              ? info.runningBill > 0
+                ? `Order · ₹${info.runningBill}`
+                : `${info.pendingOrders.length} Order`
+              : info.deliveredOrders.length > 0
+              ? `Delivered · ₹${info.runningBill}`
+              : `Delivered · ${info.activeSession?.guestCount ?? 2}G`;
 
           return (
             <g
               key={table.number}
               transform={`translate(${table.x}, ${table.y}) rotate(${table.rotation})`}
+              opacity={isDimmed ? 0.28 : 1}
               onPointerDown={(e) => handlePointerDownTable(e, table)}
               onClick={(e) => {
                 e.stopPropagation();
@@ -411,8 +416,8 @@ export function ShopFloorCanvas({
                   height="0.16"
                   rx="0.06"
                   transform={`rotate(${seat.angleDeg} ${seat.rx} ${seat.ry})`}
-                  fill={isOccupied ? '#1E5631' : '#C9B8A3'}
-                  opacity={isOccupied ? 0.85 : 0.75}
+                  fill={theme.chair}
+                  opacity={0.9}
                 />
               ))}
 
@@ -425,8 +430,8 @@ export function ShopFloorCanvas({
                     width={table.width}
                     height="0.09"
                     rx="0.04"
-                    fill="#6B1D1D"
-                    opacity="0.78"
+                    fill={theme.stroke}
+                    opacity="0.75"
                   />
                   <rect
                     x={-table.width / 2}
@@ -434,8 +439,8 @@ export function ShopFloorCanvas({
                     width={table.width}
                     height="0.09"
                     rx="0.04"
-                    fill="#6B1D1D"
-                    opacity="0.78"
+                    fill={theme.stroke}
+                    opacity="0.75"
                   />
                 </>
               )}
@@ -448,7 +453,7 @@ export function ShopFloorCanvas({
                     ry={table.depth / 2}
                     fill={fillColor}
                     stroke={strokeColor}
-                    strokeWidth={isSelected ? '0.09' : '0.06'}
+                    strokeWidth={isSelected ? '0.1' : '0.07'}
                   />
                 ) : (
                   <rect
@@ -459,7 +464,7 @@ export function ShopFloorCanvas({
                     rx={table.shape === 'booth' ? '0.18' : '0.12'}
                     fill={fillColor}
                     stroke={strokeColor}
-                    strokeWidth={isSelected ? '0.09' : '0.06'}
+                    strokeWidth={isSelected ? '0.1' : '0.07'}
                   />
                 )}
               </g>
@@ -467,44 +472,38 @@ export function ShopFloorCanvas({
               {/* Upright Readable Table Label (Counter-rotated) */}
               <g transform={`rotate(${-table.rotation})`}>
                 <text
-                  y={isOccupied ? '-0.06' : '0.04'}
+                  y="-0.06"
                   textAnchor="middle"
-                  fill={isOccupied ? '#1E5631' : '#241914'}
+                  fill={theme.text}
                   fontSize="0.33"
                   fontWeight="800"
                 >
                   T{table.number}
                 </text>
                 <text
-                  y={isOccupied ? '0.26' : '0.32'}
+                  y="0.25"
                   textAnchor="middle"
-                  fill={isOccupied ? '#1E5631' : '#7A6857'}
-                  fontSize="0.21"
+                  fill={theme.subtext}
+                  fontSize="0.18"
                   fontWeight="700"
                 >
-                  {isOccupied
-                    ? runningBill > 0
-                      ? `₹${runningBill}`
-                      : `${activeSession?.guestCount ?? 2}G`
-                    : `${table.seats}S`}
+                  {subLabel}
                 </text>
               </g>
 
-              {/* Status Indicators */}
-              {hasKitchenPending && (
-                <circle
-                  cx={table.width / 2 - 0.08}
-                  cy={-table.depth / 2 + 0.08}
-                  r="0.12"
-                  fill="#D97706"
-                  stroke="#FFFFFF"
-                  strokeWidth="0.04"
-                />
-              )}
+              {/* 3-Color Status Indicator Dot */}
+              <circle
+                cx={table.width / 2 - 0.1}
+                cy={-table.depth / 2 + 0.1}
+                r="0.13"
+                fill={theme.badgeBg}
+                stroke="#FFFFFF"
+                strokeWidth="0.04"
+              />
               {editMode && table.isLocked && (
                 <circle
-                  cx={-table.width / 2 + 0.08}
-                  cy={-table.depth / 2 + 0.08}
+                  cx={-table.width / 2 + 0.1}
+                  cy={-table.depth / 2 + 0.1}
                   r="0.12"
                   fill="#241914"
                   stroke="#FFFFFF"

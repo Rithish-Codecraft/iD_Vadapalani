@@ -33,7 +33,7 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
 
       <div className="grid grid-cols-7 items-end gap-2 pt-4" style={{ minHeight: 190 }}>
         {data.map((pt) => {
-          const barPct = Math.max(8, Math.round((pt.sales / maxSales) * 100));
+          const barPct = pt.sales > 0 ? Math.max(8, Math.round((pt.sales / maxSales) * 100)) : 0;
           const guestPct = Math.round((pt.customersIn / maxCustomers) * 100);
 
           return (
@@ -47,10 +47,12 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
                   style={{ height: `${barPct}%` }}
                   className="w-full rounded-lg bg-gradient-to-t from-[#7A1F18] to-[#C98A1C] transition-all"
                 />
-                <span
-                  style={{ bottom: `${Math.min(88, Math.max(8, guestPct))}%` }}
-                  className="absolute -right-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1E5631] shadow"
-                />
+                {pt.customersIn > 0 && (
+                  <span
+                    style={{ bottom: `${Math.min(88, Math.max(8, guestPct))}%` }}
+                    className="absolute -right-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#1E5631] shadow"
+                  />
+                )}
               </div>
               <span className="tabular-nums text-[10px] font-bold text-[#241914]">
                 ₹{pt.sales >= 1000 ? `${(pt.sales / 1000).toFixed(1)}k` : pt.sales}

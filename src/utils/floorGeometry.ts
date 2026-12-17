@@ -1,4 +1,4 @@
-import type { FloorTable, WallId } from '../types';
+import type { FloorTable, Order, TableSession, WallId } from '../types';
 
 export const WALL_CD_LENGTH = Math.hypot(16, 3); // ~16.2788 m
 export const WALL_CD_ANGLE_DEG = Number((Math.atan2(3, 16) * (180 / Math.PI)).toFixed(2)); // 10.62°
@@ -323,4 +323,90 @@ export function getSeatPositions(table: FloorTable): SeatPosition[] {
     result.push({ rx: hw + offset, ry: 0, angleDeg: 90 });
   }
   return result;
+}
+
+export type TableSurfaceStatus = 'free' | 'order' | 'delivered';
+
+export interface TableSurfaceInfo {
+  status: TableSurfaceStatus;
+  activeSession?: TableSession;
+  tableOrders: Order[];
+  pendingOrders: Order[];
+  deliveredOrders: Order[];
+  runningBill: number;
+}
+
+export const SURFACE_STATUS_COLORS: Record<
+  TableSurfaceStatus,
+  {
+    label: string;
+    fill: string;
+    stroke: string;
+    chair: string;
+    text: string;
+    subtext: string;
+    badgeBg: string;
+  }
+> = {
+  free: {
+    label: 'Free',
+    fill: '#DCFCE7',
+    stroke: '#15803D',
+    chair: '#22C55E',
+    text: '#14532D',
+    subtext: '#166534',
+    badgeBg: '#16A34A',
+  },
+  order: {
+    label: 'Order',
+    fill: '#FFEDD5',
+    stroke: '#EA580C',
+    chair: '#F97316',
+    text: '#9A3412',
+    subtext: '#C2410C',
+    badgeBg: '#EA580C',
+  },
+  delivered: {
+    label: 'Delivered',
+    fill: '#DBEAFE',
+    stroke: '#1D4ED8',
+    chair: '#3B82F6',
+    text: '#1E3A8A',
+    subtext: '#1D4ED8',
+    badgeBg: '#2563EB',
+  },
+};
+
+export function getTableSurfaceInfo(
+  tableNumber: string,
+  sessions: TableSession[],
+  orders: Order[]
+): TableSurfaceInfo {
+  const activeSession = sessions.find(
+    (s) => s.tableNumber === tableNumber && s.status === 'in'
+  );
+  const tableOrders = orders.filter((o) =>
+    activeSession
+      ? o.sessionId === activeSession.id
+      : o.tableNumber === tableNumber && o.status !== 'delivered'
+  );
+  const pendingOrders = tableOrders.filter((o) => o.status !== 'delivered');
+  const deliveredOrders = tableOrders.filter((o) => o.status === 'delivered');
+  const runningBill = tableOrders.reduce((s, o) => s + o.totalAmount, 0);
+
+  let status: TableSurfaceStatus = 'free';
+  if (pendingOrders.length > 0) {
+    status = 'order';
+  } else if (activeSession) {
+    status = 'delivered';
+  }
+
+  return {
+    status,
+    activeSession,
+    tableOrders,
+    pendingOrders,
+    deliveredOrders,
+    runningBill,
+  };
 }
