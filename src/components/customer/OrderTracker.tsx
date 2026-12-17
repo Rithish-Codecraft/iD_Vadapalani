@@ -51,10 +51,10 @@ export function OrderTracker({
   return (
     <section className="mb-4 space-y-3">
       <div className="flex items-center justify-between px-1">
-        <h2 className="font-display text-sm font-bold text-[#221815]">
+        <h2 className="font-display text-sm font-bold text-[#1B2A1E]">
           Table {tableNumber} · Live Orders ({orders.length})
         </h2>
-        <span className="text-[11px] font-bold text-[#1B7F3A]">Live Kitchen Status</span>
+        <span className="text-[11px] font-bold text-[#2F9E44]">Live Kitchen Status</span>
       </div>
 
       {orders.map((order) => {
@@ -67,22 +67,22 @@ export function OrderTracker({
         return (
           <div
             key={order.id}
-            className="overflow-hidden rounded-2xl border border-[#6B1D1D]/20 bg-white shadow-sm"
+            className="overflow-hidden rounded-2xl border border-[#2F9E44]/25 bg-white shadow-sm"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EDE6DD] bg-[#6B1D1D]/5 px-4 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2ECE5] bg-[#EBFBEE] px-4 py-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-[#1B7F3A]" />
-                <span className="text-xs font-extrabold text-[#6B1D1D]">
+                <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-[#2F9E44]" />
+                <span className="text-xs font-extrabold text-[#1B2A1E]">
                   Table {order.tableNumber} · Order #{String(order.tableOrderNumber).padStart(2, '0')}
                 </span>
-                <span className="rounded-full border border-[#EDE6DD] bg-white px-2 py-0.5 text-[10px] font-bold text-[#221815]">
+                <span className="rounded-full border border-[#E2ECE5] bg-white px-2 py-0.5 text-[10px] font-bold text-[#2F9E44]">
                   {order.displayOrderNo}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#6E6057]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#526657]">
                 <Clock className="h-3 w-3" />
                 {timeStr} ·{' '}
-                <strong className="tabular-nums text-[#221815]">₹{order.totalAmount}</strong>
+                <strong className="tabular-nums text-[#1B2A1E]">₹{order.totalAmount}</strong>
               </div>
             </div>
 
@@ -103,16 +103,16 @@ export function OrderTracker({
                         className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition-all ${
                           done
                             ? isCurrent
-                              ? 'scale-105 border-[#E68A00] bg-[#E68A00] text-white shadow-sm'
-                              : 'border-[#1B7F3A] bg-[#1B7F3A] text-white'
-                            : 'border-[#E5DDD2] bg-[#FCF9F5] text-[#9A8B7E]'
+                              ? 'scale-105 border-[#F59F00] bg-[#F59F00] text-white shadow-sm'
+                              : 'border-[#2F9E44] bg-[#2F9E44] text-white'
+                            : 'border-[#D1E2D6] bg-[#F4F8F5] text-[#7A8E7E]'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
                       </div>
                       <p
                         className={`mt-1 text-[11px] font-bold leading-tight ${
-                          done ? 'text-[#221815]' : 'text-[#9A8B7E]'
+                          done ? 'text-[#1B2A1E]' : 'text-[#7A8E7E]'
                         }`}
                       >
                         {step.label}
@@ -122,7 +122,7 @@ export function OrderTracker({
                 })}
               </div>
 
-              <div className="mt-2.5 rounded-xl bg-[#FCF9F5] px-3 py-1.5 text-xs text-[#5C4E44]">
+              <div className="mt-2.5 rounded-xl bg-[#F4F8F5] px-3 py-1.5 text-xs text-[#526657]">
                 {order.items
                   .map(
                     (it) =>

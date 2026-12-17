@@ -77,6 +77,7 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 - **No verbose dish descriptions in Customer UI:** Long dish descriptions are intentionally hidden from customer-facing menu cards (commit `386c863`) to keep ordering fast (2–3 taps).
 - **Strict live time-window filtering:** Dishes are filtered by live store/window time without displaying raw timing strings on cards; outside `10:00 AM – 11:00 PM`, a shop-closed modal is displayed (commit `1065d72`).
 - **Prototype menu pricing:** `MENU_META.priceNote` currently notes sample prototype pricing pending final sync with the printed Nexus Vijaya Mall PDF menu (tracked as `W-001` in [`WORKS.md`](./WORKS.md)).
+- **Fresh & Modern Global Color Palette:** All three portals (`/`, `/manager`, `/owner`) use `#2F9E44` (sea/leaf green) for primary brand & CTAs, `#F59F00` (goldenrod) for accents/badges/ratings/Chaat highlights, `#FFFFFF` for clean cards/surfaces (`#F7FAF8` subtle backdrop on Manager/Owner), and `#1B2A1E` (deep forest dark) for body text.
 - **Ignore TypeScript incremental build cache:** `*.tsbuildinfo` is ignored in `.gitignore` so local builds do not pollute team commits.
 
 ---
@@ -87,7 +88,8 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
-| `2026-12-17` | *ui/minimalist-floor* | Rithish / AI | Refined Manager **Floor Map** & Inspector into a clean, minimalist POS layout (`ShopFloorCanvas.tsx`, `TableFloorView.tsx`, `floorGeometry.ts`, `ManagerApp.tsx`): removed overlapping overlays, watermarks, protruding chairs, and redundant bars; kept `0.16m` wall clearance and refined 3-color **Free / Order / Delivered** surfaces. |
+| `2026-12-17` | *theme/fresh-modern* | Rithish / AI | Applied **Fresh & Modern** color palette (`#2F9E44` primary/CTA, `#F59F00` accent/badges, `#FFFFFF` surface, `#1B2A1E` body text) across `index.html`, `src/index.css`, Customer, Manager (including 2D Floor Map), and Owner portals. |
+| `2026-12-17` | `f8c47c9` | Rithish / AI | Refined Manager **Floor Map** & Inspector into a clean, minimalist POS layout (`ShopFloorCanvas.tsx`, `TableFloorView.tsx`, `floorGeometry.ts`, `ManagerApp.tsx`): removed overlapping overlays, watermarks, protruding chairs, and redundant bars; kept `0.16m` wall clearance and refined 3-color **Free / Order / Delivered** surfaces. |
 | `2026-12-17` | `a125799` | Rithish / AI | Upgraded Manager **2D Surface Map** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°`) with 3 distinct table colors (**Green = Free**, **Orange = Order**, **Blue = Delivered**), clickable live filter strip, and direct order-status transitions (`Send to Kitchen →`, `Mark Delivered ✓`) in `TableFloorView.tsx` & `ShopFloorCanvas.tsx`. |
 | `2026-12-17` | *feat/floor-layout* | Rithish / AI | Added interactive **A–B–C–D shop floorplan & booking layout** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°, C–D 16.28m, 136 m²`) in Manager Portal (`ShopFloorCanvas.tsx`, `floorGeometry.ts`, `layoutService.ts`, `TableFloorView.tsx`, `/api/layout`) alongside Supabase catalog/menu-stock (`MenuManagerView.tsx`, `catalogService.ts`), loyalty (`loyaltyService.ts`), live Owner analytics (removed `ownerBaselineData.ts`), and `supabase/migrations/`. |
 | `2026-12-17` | *docs/employee-1* | Rithish / AI | Activated **Employee No. 1**; added `EMPLOYEE_INSTRUCTIONS.md` with local setup, Sprint 1 implementation specs (`W-003` → `W-002` → `W-005` → `W-004`), product guardrails, and push workflow; updated `WORKS.md` & `README.md`. |

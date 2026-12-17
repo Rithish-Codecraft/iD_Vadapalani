@@ -11,8 +11,8 @@ interface DishCardProps {
 }
 
 const SPICE_META = {
-  mild: { label: 'Mild', className: 'text-[#1B7F3A] bg-[#1B7F3A]/8' },
-  medium: { label: 'Medium spice', className: 'text-[#B86A00] bg-[#FFF4E0]' },
+  mild: { label: 'Mild', className: 'text-[#2F9E44] bg-[#EBFBEE]' },
+  medium: { label: 'Medium spice', className: 'text-[#B37400] bg-[#FFF9DB]' },
   spicy: { label: 'Spicy', className: 'text-[#B91C1C] bg-red-50' },
 } as const;
 
@@ -27,21 +27,21 @@ export function DishCard({
   const spice = item.spiceLevel ? SPICE_META[item.spiceLevel] : null;
 
   return (
-    <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#EDE6DD] bg-white p-3.5 transition-all hover:border-[#E68A00]/50">
+    <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#E2ECE5] bg-white p-3.5 transition-all hover:border-[#2F9E44]/50">
       {/* Left Column: Badges, Title + Info, Price, 1-line Subtitle */}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          {/* Pure Veg Indicator (#1B7F3A) */}
+          {/* Pure Veg Indicator (#2F9E44) */}
           <span
             title="100% Pure Vegetarian"
-            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border border-[#1B7F3A]"
+            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border border-[#2F9E44]"
           >
-            <span className="h-2 w-2 rounded-full bg-[#1B7F3A]" />
+            <span className="h-2 w-2 rounded-full bg-[#2F9E44]" />
           </span>
 
           {item.isSignature && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-[#F5D49B] bg-[#FFF4E0] px-2 py-0.5 text-[10px] font-bold text-[#B86A00]">
-              <Star className="h-2.5 w-2.5 fill-[#E68A00] text-[#E68A00]" />
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#FFE066] bg-[#FFF9DB] px-2 py-0.5 text-[10px] font-bold text-[#B37400]">
+              <Star className="h-2.5 w-2.5 fill-[#F59F00] text-[#F59F00]" />
               Bestseller
             </span>
           )}
@@ -60,7 +60,7 @@ export function DishCard({
           <button
             type="button"
             onClick={() => onInspect(item)}
-            className="truncate text-left text-[15px] font-bold leading-snug text-[#221815] hover:text-[#6B1D1D] transition-colors cursor-pointer"
+            className="truncate text-left text-[15px] font-bold leading-snug text-[#1B2A1E] hover:text-[#2F9E44] transition-colors cursor-pointer"
           >
             {item.name}
           </button>
@@ -68,25 +68,25 @@ export function DishCard({
             type="button"
             aria-label={`Details for ${item.name}`}
             onClick={() => onInspect(item)}
-            className="shrink-0 rounded-full p-0.5 text-[#9A8B7E] hover:bg-[#FCF9F5] hover:text-[#6B1D1D] cursor-pointer"
+            className="shrink-0 rounded-full p-0.5 text-[#7A8E7E] hover:bg-[#F4F8F5] hover:text-[#2F9E44] cursor-pointer"
           >
             <Info className="h-3.5 w-3.5" />
           </button>
         </div>
 
         <div className="mt-0.5 flex items-center gap-2">
-          <span className="tabular-nums text-[15px] font-extrabold text-[#221815]">
+          <span className="tabular-nums text-[15px] font-extrabold text-[#1B2A1E]">
             ₹{item.price}
           </span>
           {item.addons && item.addons.length > 0 && (
-            <span className="text-[10px] font-semibold text-[#B86A00]">
+            <span className="text-[10px] font-semibold text-[#B37400]">
               · Cheese option
             </span>
           )}
         </div>
 
         {item.shortDesc && (
-          <p className="mt-1 truncate text-xs text-[#6E6057]">{item.shortDesc}</p>
+          <p className="mt-1 truncate text-xs text-[#526657]">{item.shortDesc}</p>
         )}
       </div>
 
@@ -95,7 +95,7 @@ export function DishCard({
         <button
           type="button"
           onClick={() => onInspect(item)}
-          className="block h-[96px] w-[108px] overflow-hidden rounded-[10px] border border-[#EDE6DD] bg-[#F3ECE2] cursor-pointer"
+          className="block h-[96px] w-[108px] overflow-hidden rounded-[10px] border border-[#E2ECE5] bg-[#F4F8F5] cursor-pointer"
         >
           <img
             src={item.image}
@@ -110,7 +110,7 @@ export function DishCard({
             <button
               type="button"
               disabled
-              className="whitespace-nowrap rounded-full border border-[#E5DDD2] bg-[#F8F4EE] px-4 py-1 text-xs font-bold text-[#A39589] shadow-sm cursor-not-allowed"
+              className="whitespace-nowrap rounded-full border border-[#E2ECE5] bg-[#F4F8F5] px-4 py-1 text-xs font-bold text-[#7A8E7E] shadow-sm cursor-not-allowed"
             >
               + ADD
             </button>
@@ -118,12 +118,12 @@ export function DishCard({
             <button
               type="button"
               onClick={() => onAdd(item, [])}
-              className="whitespace-nowrap rounded-full border border-[#E68A00] bg-white px-4 py-1 text-xs font-extrabold text-[#E68A00] shadow-md transition hover:bg-[#E68A00] hover:text-white active:scale-95 cursor-pointer"
+              className="whitespace-nowrap rounded-full border border-[#2F9E44] bg-white px-4 py-1 text-xs font-extrabold text-[#2F9E44] shadow-md transition hover:bg-[#2F9E44] hover:text-white active:scale-95 cursor-pointer"
             >
               + ADD
             </button>
           ) : (
-            <div className="inline-flex items-center rounded-full bg-[#E68A00] text-white shadow-md">
+            <div className="inline-flex items-center rounded-full bg-[#2F9E44] text-white shadow-md">
               <button
                 type="button"
                 aria-label="Decrease quantity"
