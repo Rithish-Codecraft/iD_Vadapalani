@@ -42,9 +42,10 @@
 - Features:
   - Order lifecycle progression: `received` → `kitchen` → `delivered` with Web Audio chime alert on newly received orders.
   - **Menu & Stock Tab (`MenuManagerView.tsx`):** Real-time dish stock availability (86) toggles and price updates synced via `catalogService.ts` and Supabase `menu_items`.
-  - **Interactive Shop Floorplan & Booking Layout (`A–B–C–D`, `136 m²`):**
+  - **Interactive 2D Surface Map & Booking Layout (`A–B–C–D`, `136 m²`):**
     - Exact 4-corner shop geometry: **A–B = 16m** (`∠A = 90°`), **B–C = 10m** (`∠B = 90°`), **A–D = 7m**, and slanted wall **C–D ≈ 16.28m** (`10.62°`).
-    - **Booking Mode:** Click any table on the live SVG floorplan (or switch to Zone Cards) to seat guests, monitor live orders/bills, and vacate tables.
+    - **3-Color Live Table Statuses:** **Green = Free** (`#DCFCE7`/`#15803D`), **Orange = Order** (`received`/`kitchen`, `#FFEDD5`/`#EA580C`), and **Blue = Delivered** (`#DBEAFE`/`#1D4ED8`), with a clickable filter bar and direct order-progression buttons (`Send to Kitchen →`, `Mark Delivered ✓`) in the inspector.
+    - **Booking Mode:** Click any table on the live SVG 2D surface map (or switch to Zone Cards) to seat guests, monitor/advance live orders & bills, and vacate tables.
     - **Edit Layout Mode:** Drag & drop tables across the floor, add presets (`2-Seat Round`, `4-Seat Rect`, `6-Seat Booth`, `8-Seat Family`), duplicate/remove tables, lock positions, snap to `0.25m` grid, rotate (`0°–180°`), and 1-click align flush/parallel with any of the 4 walls (`AB`, `BC`, `CD`, `AD`). Persisted via `/api/layout` (`data/store.json`) and `localStorage`.
   - Default 12 tables ([`src/data/tablesData.ts`](./src/data/tablesData.ts)): `01`–`12` (`tbl_vdp_01`..`tbl_vdp_12`) across `Main Dining`, `Family Booth`, and `Mall Atrium`.
 
@@ -86,6 +87,7 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
+| `2026-12-17` | *feat/2d-surface-colors* | Rithish / AI | Upgraded Manager **2D Surface Map** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°`) with 3 distinct table colors (**Green = Free**, **Orange = Order**, **Blue = Delivered**), clickable live filter strip, and direct order-status transitions (`Send to Kitchen →`, `Mark Delivered ✓`) in `TableFloorView.tsx` & `ShopFloorCanvas.tsx`. |
 | `2026-12-17` | *feat/floor-layout* | Rithish / AI | Added interactive **A–B–C–D shop floorplan & booking layout** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°, C–D 16.28m, 136 m²`) in Manager Portal (`ShopFloorCanvas.tsx`, `floorGeometry.ts`, `layoutService.ts`, `TableFloorView.tsx`, `/api/layout`) alongside Supabase catalog/menu-stock (`MenuManagerView.tsx`, `catalogService.ts`), loyalty (`loyaltyService.ts`), live Owner analytics (removed `ownerBaselineData.ts`), and `supabase/migrations/`. |
 | `2026-12-17` | *docs/employee-1* | Rithish / AI | Activated **Employee No. 1**; added `EMPLOYEE_INSTRUCTIONS.md` with local setup, Sprint 1 implementation specs (`W-003` → `W-002` → `W-005` → `W-004`), product guardrails, and push workflow; updated `WORKS.md` & `README.md`. |
 | `2026-12-17` | `b9c6dfb` | Rithish / AI | Added `README.md`, living `PROJECT_NOTES.md`, `WORKS.md` (Project Head → Employee task board), GitHub Issue/PR templates, and `AGENTS.md` auto-update rules; untracked `tsconfig.app.tsbuildinfo` via `.gitignore`. |

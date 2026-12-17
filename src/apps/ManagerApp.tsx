@@ -316,7 +316,7 @@ export function ManagerApp() {
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              Tables ({activeTablesCount}/{floorTables.length} In)
+              2D Surface Map ({activeTablesCount}/{floorTables.length})
             </button>
             <button
               type="button"
@@ -588,6 +588,7 @@ export function ManagerApp() {
               await checkOutTable(tbl);
               await loadAll();
             }}
+            onAdvanceOrder={handleAdvance}
           />
         )}
 

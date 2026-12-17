@@ -23,13 +23,24 @@ import {
   Users,
 } from 'lucide-react';
 import { createNewFloorTable, type TablePreset } from '../../services/layoutService';
-import type { FloorTable, Order, TableSession, TableShape, WallId } from '../../types';
+import type {
+  FloorTable,
+  Order,
+  OrderStatus,
+  TableSession,
+  TableShape,
+  WallId,
+} from '../../types';
 import {
   alignTableToWall,
   clampTableToShop,
   findNearestWall,
+  getTableSurfaceInfo,
   SHOP_AREA_SQM,
   SHOP_WALLS,
+  SURFACE_STATUS_COLORS,
+  type TableSurfaceInfo,
+  type TableSurfaceStatus,
   WALL_CD_ANGLE_DEG,
 } from '../../utils/floorGeometry';
 import { ShopFloorCanvas } from './ShopFloorCanvas';
@@ -42,6 +53,7 @@ interface TableFloorViewProps {
   onResetTables: () => Promise<void>;
   onCheckIn: (tableNumber: string, guestCount: number, customerName?: string) => Promise<void>;
   onCheckOut: (tableNumber: string) => Promise<void>;
+  onAdvanceOrder?: (orderId: string, nextStatus: OrderStatus) => Promise<void>;
 }
 
 function formatDuration(startIso: string): string {
@@ -59,9 +71,11 @@ export function TableFloorView({
   onResetTables,
   onCheckIn,
   onCheckOut,
+  onAdvanceOrder,
 }: TableFloorViewProps) {
   const [editMode, setEditMode] = useState(false);
   const [bookingView, setBookingView] = useState<'map' | 'cards'>('map');
+  const [statusFilter, setStatusFilter] = useState<TableSurfaceStatus | 'all'>('all');
   const [selectedTableNo, setSelectedTableNo] = useState<string | null>(
     tables[0]?.number ?? null
   );
@@ -103,34 +117,30 @@ export function TableFloorView({
   );
 
   const occupancyByTable = useMemo(() => {
-    const map = new Map<
-      string,
-      { activeSession?: TableSession; tableOrders: Order[]; runningBill: number; isOccupied: boolean }
-    >();
+    const map = new Map<string, TableSurfaceInfo & { isOccupied: boolean }>();
     for (const table of draftTables) {
-      const activeSession = sessions.find(
-        (s) => s.tableNumber === table.number && s.status === 'in'
-      );
-      const tableOrders = orders.filter((o) =>
-        activeSession
-          ? o.sessionId === activeSession.id
-          : o.tableNumber === table.number && o.status !== 'delivered'
-      );
-      const runningBill = tableOrders.reduce((s, o) => s + o.totalAmount, 0);
+      const info = getTableSurfaceInfo(table.number, sessions, orders);
       map.set(table.number, {
-        activeSession,
-        tableOrders,
-        runningBill,
-        isOccupied: Boolean(activeSession || tableOrders.length > 0),
+        ...info,
+        isOccupied: info.status !== 'free',
       });
     }
     return map;
   }, [draftTables, sessions, orders]);
 
-  const occupiedCount = useMemo(
-    () => Array.from(occupancyByTable.values()).filter((v) => v.isOccupied).length,
-    [occupancyByTable]
-  );
+  const statusCounts = useMemo(() => {
+    let free = 0;
+    let order = 0;
+    let delivered = 0;
+    for (const info of occupancyByTable.values()) {
+      if (info.status === 'free') free += 1;
+      else if (info.status === 'order') order += 1;
+      else delivered += 1;
+    }
+    return { free, order, delivered };
+  }, [occupancyByTable]);
+
+  const occupiedCount = statusCounts.order + statusCounts.delivered;
 
   const commitTables = async (nextTables: FloorTable[], pushHistory = true) => {
     if (pushHistory) {
@@ -336,7 +346,7 @@ export function TableFloorView({
         </div>
 
         {/* Edit Layout Action Toolbar */}
-        {editMode && (
+        {editMode ? (
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1E9DD] pt-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="mr-1 text-[11px] font-bold uppercase tracking-wide text-[#6B5B4E]">
@@ -418,6 +428,76 @@ export function TableFloorView({
               </button>
             </div>
           </div>
+        ) : (
+          /* 3-Color Live Status Filter Bar (Free / Order / Delivered) */
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#F1E9DD] pt-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setStatusFilter('all')}
+                className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  statusFilter === 'all'
+                    ? 'border-[#241914] bg-[#241914] text-white'
+                    : 'border-[#E4D8C5] bg-[#F8F3EA] text-[#5C4E44] hover:border-[#241914]'
+                }`}
+              >
+                All Tables ({draftTables.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter((s) => (s === 'free' ? 'all' : 'free'))}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  statusFilter === 'free'
+                    ? 'border-[#15803D] bg-[#16A34A] text-white shadow-xs'
+                    : 'border-[#86EFAC] bg-[#DCFCE7] text-[#14532D] hover:border-[#15803D]'
+                }`}
+              >
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    statusFilter === 'free' ? 'bg-white' : 'bg-[#16A34A]'
+                  }`}
+                />
+                Free ({statusCounts.free})
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatusFilter((s) => (s === 'order' ? 'all' : 'order'))}
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  statusFilter === 'order'
+                    ? 'border-[#EA580C] bg-[#EA580C] text-white shadow-xs'
+                    : 'border-[#FDBA74] bg-[#FFEDD5] text-[#9A3412] hover:border-[#EA580C]'
+                }`}
+              >
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    statusFilter === 'order' ? 'bg-white' : 'bg-[#EA580C]'
+                  }`}
+                />
+                Order ({statusCounts.order})
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setStatusFilter((s) => (s === 'delivered' ? 'all' : 'delivered'))
+                }
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  statusFilter === 'delivered'
+                    ? 'border-[#1D4ED8] bg-[#2563EB] text-white shadow-xs'
+                    : 'border-[#93C5FD] bg-[#DBEAFE] text-[#1E3A8A] hover:border-[#1D4ED8]'
+                }`}
+              >
+                <span
+                  className={`h-2.5 w-2.5 rounded-full ${
+                    statusFilter === 'delivered' ? 'bg-white' : 'bg-[#2563EB]'
+                  }`}
+                />
+                Delivered ({statusCounts.delivered})
+              </button>
+            </div>
+            <span className="text-[11px] font-medium text-[#6B5B4E]">
+              Click a status pill to highlight tables on the 2D Surface Map
+            </span>
+          </div>
         )}
       </div>
 
@@ -431,6 +511,7 @@ export function TableFloorView({
               sessions={sessions}
               orders={orders}
               selectedTableNo={selectedTableNo}
+              statusFilter={editMode ? 'all' : statusFilter}
               editMode={editMode}
               snapToGrid={snapToGrid}
               magneticWallSnap={magneticWallSnap}
@@ -443,20 +524,20 @@ export function TableFloorView({
               onCommitLayout={(next) => commitTables(next)}
             />
 
-            {/* Legend */}
+            {/* 3-Color Surface Map Legend */}
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E4D8C5] bg-white px-3.5 py-2 text-[11px] font-semibold text-[#5C4E44]">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-sm border border-[#8C7B6E] bg-white" />
-                  Vacant
+              <div className="flex flex-wrap items-center gap-3.5">
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#14532D]">
+                  <span className="h-3.5 w-3.5 rounded-sm border-2 border-[#15803D] bg-[#DCFCE7]" />
+                  Free (Available)
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-3 w-3 rounded-sm border border-[#1E5631] bg-[#ECF7EF]" />
-                  Seated / Occupied
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#9A3412]">
+                  <span className="h-3.5 w-3.5 rounded-sm border-2 border-[#EA580C] bg-[#FFEDD5]" />
+                  Order (Received / Kitchen)
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" />
-                  Active Kitchen Order
+                <span className="inline-flex items-center gap-1.5 font-bold text-[#1E3A8A]">
+                  <span className="h-3.5 w-3.5 rounded-sm border-2 border-[#1D4ED8] bg-[#DBEAFE]" />
+                  Delivered (Served)
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-3 w-3 rounded-sm border-2 border-dashed border-[#7A1F18]" />
@@ -853,14 +934,20 @@ export function TableFloorView({
                         : ''}
                     </p>
                   </div>
-                  {selectedOccupancy?.isOccupied ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#1E5631]/10 px-2.5 py-1 text-[11px] font-bold text-[#1E5631]">
-                      <span className="h-2 w-2 animate-pulse rounded-full bg-[#1E5631]" />
-                      Seated
+                  {selectedOccupancy?.status === 'order' ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#FDBA74] bg-[#FFEDD5] px-2.5 py-1 text-[11px] font-bold text-[#9A3412]">
+                      <span className="h-2 w-2 animate-pulse rounded-full bg-[#EA580C]" />
+                      Order Active
+                    </span>
+                  ) : selectedOccupancy?.status === 'delivered' ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#93C5FD] bg-[#DBEAFE] px-2.5 py-1 text-[11px] font-bold text-[#1E3A8A]">
+                      <span className="h-2 w-2 rounded-full bg-[#2563EB]" />
+                      Delivered
                     </span>
                   ) : (
-                    <span className="rounded-full bg-[#F8F3EA] px-2.5 py-1 text-[11px] font-semibold text-[#8C7B6E]">
-                      Vacant
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-[#86EFAC] bg-[#DCFCE7] px-2.5 py-1 text-[11px] font-bold text-[#14532D]">
+                      <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
+                      Free
                     </span>
                   )}
                 </div>
@@ -882,7 +969,7 @@ export function TableFloorView({
                     )}
 
                     {selectedOccupancy.tableOrders.length > 0 ? (
-                      <div className="space-y-1.5 rounded-xl bg-[#F8F3EA] p-3">
+                      <div className="space-y-2 rounded-xl bg-[#F8F3EA] p-3">
                         <p className="text-[10px] font-bold uppercase tracking-wider text-[#6B5B4E]">
                           Orders at Table {selectedTable.number}
                         </p>
@@ -892,34 +979,56 @@ export function TableFloorView({
                           .map((o) => (
                             <div
                               key={o.id}
-                              className="flex items-center justify-between text-xs"
+                              className="space-y-1.5 rounded-lg bg-white p-2 text-xs border border-[#E4D8C5]"
                             >
-                              <span className="font-bold text-[#241914]">
-                                Order #{String(o.tableOrderNumber).padStart(2, '0')}{' '}
-                                <span className="font-normal text-[#6B5B4E]">
-                                  ({o.items.reduce((s, i) => s + i.quantity, 0)} items)
+                              <div className="flex items-center justify-between">
+                                <span className="font-bold text-[#241914]">
+                                  Order #{String(o.tableOrderNumber).padStart(2, '0')}{' '}
+                                  <span className="font-normal text-[#6B5B4E]">
+                                    ({o.items.reduce((s, i) => s + i.quantity, 0)} items)
+                                  </span>
                                 </span>
-                              </span>
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
-                                    o.status === 'received'
-                                      ? 'bg-[#7A1F18]/15 text-[#7A1F18]'
+                                <div className="flex items-center gap-2">
+                                  <span
+                                    className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold ${
+                                      o.status === 'delivered'
+                                        ? 'bg-[#DBEAFE] text-[#1E3A8A]'
+                                        : 'bg-[#FFEDD5] text-[#9A3412]'
+                                    }`}
+                                  >
+                                    {o.status === 'received'
+                                      ? 'Order · Received'
                                       : o.status === 'kitchen'
-                                      ? 'bg-amber-100 text-amber-800'
-                                      : 'bg-[#1E5631]/15 text-[#1E5631]'
-                                  }`}
-                                >
-                                  {o.status === 'received'
-                                    ? 'Received'
-                                    : o.status === 'kitchen'
-                                    ? 'Kitchen'
-                                    : 'Delivered'}
-                                </span>
-                                <span className="tabular-nums font-bold text-[#241914]">
-                                  ₹{o.totalAmount}
-                                </span>
+                                      ? 'Order · Kitchen'
+                                      : 'Delivered ✓'}
+                                  </span>
+                                  <span className="tabular-nums font-bold text-[#241914]">
+                                    ₹{o.totalAmount}
+                                  </span>
+                                </div>
                               </div>
+
+                              {onAdvanceOrder && o.status !== 'delivered' && (
+                                <div className="flex justify-end">
+                                  {o.status === 'received' ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => onAdvanceOrder(o.id, 'kitchen')}
+                                      className="rounded-lg bg-[#EA580C] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#C2410C] cursor-pointer"
+                                    >
+                                      Send to Kitchen →
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => onAdvanceOrder(o.id, 'delivered')}
+                                      className="rounded-lg bg-[#2563EB] px-2.5 py-1 text-[10px] font-bold text-white hover:bg-[#1D4ED8] cursor-pointer"
+                                    >
+                                      Mark Delivered ✓
+                                    </button>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           ))}
                       </div>
@@ -1004,7 +1113,12 @@ export function TableFloorView({
         /* Classic Zone Cards View */
         <div className="space-y-6">
           {zones.map((zone) => {
-            const zoneTables = draftTables.filter((t) => t.zone === zone);
+            const zoneTables = draftTables.filter((t) => {
+              if (t.zone !== zone) return false;
+              if (statusFilter === 'all') return true;
+              return occupancyByTable.get(t.number)?.status === statusFilter;
+            });
+            if (zoneTables.length === 0) return null;
             return (
               <section key={zone}>
                 <div className="mb-3 flex items-center justify-between">
@@ -1017,6 +1131,8 @@ export function TableFloorView({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {zoneTables.map((table) => {
                     const occ = occupancyByTable.get(table.number);
+                    const status = occ?.status ?? 'free';
+                    const theme = SURFACE_STATUS_COLORS[status];
                     const isOccupied = Boolean(occ?.isOccupied);
                     const activeSession = occ?.activeSession;
                     const tableOrders = occ?.tableOrders ?? [];
@@ -1025,21 +1141,18 @@ export function TableFloorView({
                     return (
                       <div
                         key={table.number}
-                        className={`flex flex-col justify-between rounded-2xl border p-4 transition ${
-                          isOccupied
-                            ? 'border-[#1E5631]/40 bg-white shadow-sm'
-                            : 'border-[#E4D8C5] bg-[#FFFDF9]'
-                        }`}
+                        style={{
+                          borderColor: theme.stroke,
+                          backgroundColor: status === 'free' ? '#F7FEF9' : '#FFFFFF',
+                        }}
+                        className="flex flex-col justify-between rounded-2xl border-2 p-4 shadow-sm transition"
                       >
                         <div>
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex items-center gap-2">
                               <span
-                                className={`rounded-xl px-2.5 py-1 text-xs font-extrabold ${
-                                  isOccupied
-                                    ? 'bg-[#7A1F18] text-white'
-                                    : 'bg-[#EFE7D8] text-[#241914]'
-                                }`}
+                                style={{ backgroundColor: theme.badgeBg }}
+                                className="rounded-xl px-2.5 py-1 text-xs font-extrabold text-white"
                               >
                                 {table.label}
                               </span>
@@ -1048,16 +1161,22 @@ export function TableFloorView({
                               </span>
                             </div>
 
-                            {isOccupied ? (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-[#1E5631]/10 px-2.5 py-1 text-[11px] font-bold text-[#1E5631]">
-                                <span className="h-2 w-2 animate-pulse rounded-full bg-[#1E5631]" />
-                                Seated · {activeSession?.guestCount ?? 2} Guests
-                              </span>
-                            ) : (
-                              <span className="rounded-full bg-[#F8F3EA] px-2.5 py-1 text-[11px] font-semibold text-[#8C7B6E]">
-                                Vacant
-                              </span>
-                            )}
+                            <span
+                              style={{ backgroundColor: theme.fill, color: theme.text }}
+                              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold"
+                            >
+                              <span
+                                style={{ backgroundColor: theme.badgeBg }}
+                                className={`h-2 w-2 rounded-full ${
+                                  status === 'order' ? 'animate-pulse' : ''
+                                }`}
+                              />
+                              {status === 'order'
+                                ? 'Order Active'
+                                : status === 'delivered'
+                                ? 'Delivered'
+                                : 'Free'}
+                            </span>
                           </div>
 
                           {activeSession && (

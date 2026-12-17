@@ -82,7 +82,8 @@ Every time the employee works on an assigned task:
 
 | ID | Milestone / Work Completed | Commit(s) | Completed Date | Notes |
 | :--- | :--- | :--- | :--- | :--- |
-| **C-007** | Interactive A–B–C–D shop floorplan & table booking layout editor | *pending push* | `2026-12-17` | Exact `A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°` (`136 m²`) Manager booking map & layout editor (`ShopFloorCanvas.tsx`, `floorGeometry.ts`, `layoutService.ts`). |
+| **C-008** | 3-color 2D Surface Map (`Free` / `Order` / `Delivered`) for Manager Portal | *pending push* | `2026-12-17` | Distinct Green (`Free`), Orange (`Order`), and Blue (`Delivered`) table states, clickable filter bar, and direct order transitions on the `A–B–C–D` 2D Surface Map. |
+| **C-007** | Interactive A–B–C–D shop floorplan & table booking layout editor | `03381f7` | `2026-12-17` | Exact `A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°` (`136 m²`) Manager booking map & layout editor (`ShopFloorCanvas.tsx`, `floorGeometry.ts`, `layoutService.ts`). |
 | **C-006** | Supabase PostgreSQL & Realtime sync across all 3 portals | `c00eac7` | `2026-12-17` | Added `place_table_order` RPC, `orders`, `order_items`, `table_sessions` sync & Realtime subscriptions. |
 | **C-005** | Unique real food photography for all 68 dishes | `7657b6f` | `2026-12-17` | Added unique `.webp` photos under `public/images/dishes/`. |
 | **C-004** | Official iD branding & Customer UX overhaul | `1a6d447`, `0a4be47`, `b81a8ef` | `2026-12-17` | Category-first showcase landing, 2–3 tap ordering, quick filters, official iD logo & favicon. |
