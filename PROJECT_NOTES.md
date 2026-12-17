@@ -37,10 +37,11 @@
 
 ### Portal 2: Manager App (`/manager`)
 - Entry: [`src/apps/ManagerApp.tsx`](./src/apps/ManagerApp.tsx)
-- Components (`src/components/manager/`): `TableFloorView.tsx`, `ShopFloorCanvas.tsx`, `ManagerQrSheet.tsx`
-- Utilities & Layout Persistence: [`src/utils/floorGeometry.ts`](./src/utils/floorGeometry.ts), [`src/services/layoutService.ts`](./src/services/layoutService.ts)
+- Components (`src/components/manager/`): `TableFloorView.tsx`, `ShopFloorCanvas.tsx`, `MenuManagerView.tsx`, `ManagerQrSheet.tsx`
+- Utilities & Services: [`src/utils/floorGeometry.ts`](./src/utils/floorGeometry.ts), [`src/services/layoutService.ts`](./src/services/layoutService.ts), [`src/services/catalogService.ts`](./src/services/catalogService.ts)
 - Features:
   - Order lifecycle progression: `received` → `kitchen` → `delivered` with Web Audio chime alert on newly received orders.
+  - **Menu & Stock Tab (`MenuManagerView.tsx`):** Real-time dish stock availability (86) toggles and price updates synced via `catalogService.ts` and Supabase `menu_items`.
   - **Interactive Shop Floorplan & Booking Layout (`A–B–C–D`, `136 m²`):**
     - Exact 4-corner shop geometry: **A–B = 16m** (`∠A = 90°`), **B–C = 10m** (`∠B = 90°`), **A–D = 7m**, and slanted wall **C–D ≈ 16.28m** (`10.62°`).
     - **Booking Mode:** Click any table on the live SVG floorplan (or switch to Zone Cards) to seat guests, monitor live orders/bills, and vacate tables.
@@ -50,7 +51,7 @@
 ### Portal 3: Owner Dashboard (`/owner`)
 - Entry: [`src/apps/OwnerApp.tsx`](./src/apps/OwnerApp.tsx)
 - Components (`src/components/owner/`): `HourlySalesChart.tsx`
-- Baseline Data ([`src/data/ownerBaselineData.ts`](./src/data/ownerBaselineData.ts)): Provides baseline snapshots (`OWNER_BASELINES`) that `OwnerApp` merges with live Supabase orders and sessions for the `today` timeframe.
+- Live Analytics: Static `ownerBaselineData.ts` was removed in favor of live Supabase queries (`catalogService.ts`, `loyaltyService.ts`, `orderService.ts`, `supabase/migrations/`).
 
 ---
 
@@ -85,7 +86,7 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
-| `2026-12-17` | *feat/floor-layout* | Rithish / AI | Added interactive **A–B–C–D shop floorplan & booking layout** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°, C–D 16.28m, 136 m²`) in Manager Portal (`ShopFloorCanvas.tsx`, `floorGeometry.ts`, `layoutService.ts`, `TableFloorView.tsx`, `/api/layout`): drag/move, add, duplicate, remove, rotate, lock, and wall-align tables. |
+| `2026-12-17` | *feat/floor-layout* | Rithish / AI | Added interactive **A–B–C–D shop floorplan & booking layout** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°, C–D 16.28m, 136 m²`) in Manager Portal (`ShopFloorCanvas.tsx`, `floorGeometry.ts`, `layoutService.ts`, `TableFloorView.tsx`, `/api/layout`) alongside Supabase catalog/menu-stock (`MenuManagerView.tsx`, `catalogService.ts`), loyalty (`loyaltyService.ts`), live Owner analytics (removed `ownerBaselineData.ts`), and `supabase/migrations/`. |
 | `2026-12-17` | *docs/employee-1* | Rithish / AI | Activated **Employee No. 1**; added `EMPLOYEE_INSTRUCTIONS.md` with local setup, Sprint 1 implementation specs (`W-003` → `W-002` → `W-005` → `W-004`), product guardrails, and push workflow; updated `WORKS.md` & `README.md`. |
 | `2026-12-17` | `b9c6dfb` | Rithish / AI | Added `README.md`, living `PROJECT_NOTES.md`, `WORKS.md` (Project Head → Employee task board), GitHub Issue/PR templates, and `AGENTS.md` auto-update rules; untracked `tsconfig.app.tsbuildinfo` via `.gitignore`. |
 | `2026-12-17` | `c00eac7` | Rithish | Connected Supabase PostgreSQL (`place_table_order` RPC, `orders`, `order_items`, `table_sessions`) and Realtime sync across Customer, Manager, and Owner portals. |
