@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowLeft,
   Award,
   Clock,
   MapPin,
@@ -27,6 +28,11 @@ import {
   subscribeToStoreUpdates,
 } from '../services/orderService';
 import { CartDrawer } from '../components/customer/CartDrawer';
+import {
+  CATEGORY_COVER_IMAGES,
+  CategoryShowcase,
+  type CategorySummary,
+} from '../components/customer/CategoryShowcase';
 import { DishCard } from '../components/customer/DishCard';
 import { DishDetailModal } from '../components/customer/DishDetailModal';
 import { OrderTracker } from '../components/customer/OrderTracker';
@@ -87,7 +93,7 @@ export function CustomerApp() {
   const [bookingModalOpen, setBookingModalOpen] = useState(!initial.hasParam && shopOpen);
 
   const [sourceFilter, setSourceFilter] = useState<'all' | MenuSource>('all');
-  const [categoryFilter, setCategoryFilter] = useState<string>('All');
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [search, setSearch] = useState('');
 
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -108,7 +114,6 @@ export function CustomerApp() {
     document.title = `iD Vadapalani · Table ${tableNumber} Menu`;
   }, [tableNumber]);
 
-  // Refresh imported live clock every 30s
   useEffect(() => {
     const timer = window.setInterval(() => {
       setCurrentMinutes(getCurrentMinutes());
@@ -180,29 +185,48 @@ export function CustomerApp() {
     return availableNowItems.filter((it) => it.source === sourceFilter);
   }, [availableNowItems, sourceFilter]);
 
-  const categories = useMemo(() => {
-    const seen = new Set<string>();
-    for (const item of sourceScopedItems) seen.add(item.category);
-    return ['All', ...Array.from(seen)];
+  const categorySummaries = useMemo<CategorySummary[]>(() => {
+    const map = new Map<string, { source: MenuSource; count: number; firstImage: string }>();
+    for (const item of sourceScopedItems) {
+      const existing = map.get(item.category);
+      if (existing) {
+        existing.count += 1;
+      } else {
+        map.set(item.category, {
+          source: item.source,
+          count: 1,
+          firstImage: item.image,
+        });
+      }
+    }
+    return Array.from(map.entries()).map(([name, info]) => ({
+      name,
+      source: info.source,
+      count: info.count,
+      image: CATEGORY_COVER_IMAGES[name] ?? info.firstImage,
+    }));
   }, [sourceScopedItems]);
 
   useEffect(() => {
-    if (categoryFilter !== 'All' && !categories.includes(categoryFilter)) {
-      setCategoryFilter('All');
+    if (
+      selectedCategory !== null &&
+      !categorySummaries.some((c) => c.name === selectedCategory)
+    ) {
+      setSelectedCategory(null);
     }
-  }, [categories, categoryFilter]);
+  }, [categorySummaries, selectedCategory]);
 
   const filteredItems = useMemo(() => {
     const q = search.trim().toLowerCase();
     return sourceScopedItems.filter((item) => {
-      if (categoryFilter !== 'All' && item.category !== categoryFilter) return false;
+      if (selectedCategory !== null && item.category !== selectedCategory) return false;
       if (q) {
         const hay = `${item.name} ${item.category}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [sourceScopedItems, categoryFilter, search]);
+  }, [sourceScopedItems, selectedCategory, search]);
 
   const groupedSections = useMemo(() => {
     const map = new Map<string, MenuItem[]>();
@@ -308,6 +332,8 @@ export function CustomerApp() {
   };
 
   const currentTable = TABLES.find((t) => t.number === tableNumber);
+  const activeCategorySummary = categorySummaries.find((c) => c.name === selectedCategory);
+  const showCategoryShowcase = selectedCategory === null && !search.trim();
 
   return (
     <div className="min-h-screen bg-[#F8F3EA] pb-28">
@@ -390,62 +416,106 @@ export function CustomerApp() {
           />
         </div>
 
-        {/* Menu Brand Tabs */}
-        <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-[#E4D8C5] bg-white p-1.5 shadow-sm">
-          <button
-            type="button"
-            onClick={() => {
-              setSourceFilter('all');
-              setCategoryFilter('All');
-            }}
-            className={`rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
-              sourceFilter === 'all'
-                ? 'bg-[#241914] text-white shadow-sm'
-                : 'text-[#5C4E44] hover:bg-[#F8F3EA]'
-            }`}
-          >
-            All Menus ({availableNowItems.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSourceFilter('id-main');
-              setCategoryFilter('All');
-            }}
-            className={`rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
-              sourceFilter === 'id-main'
-                ? 'bg-[#7A1F18] text-white shadow-sm'
-                : 'text-[#5C4E44] hover:bg-[#F8F3EA]'
-            }`}
-          >
-            iD Vadapalani ({idMainCount})
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setSourceFilter('chaat');
-              setCategoryFilter('All');
-            }}
-            className={`inline-flex items-center justify-center gap-1 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
-              sourceFilter === 'chaat'
-                ? 'bg-[#D97706] text-white shadow-sm'
-                : 'text-[#5C4E44] hover:bg-[#F8F3EA]'
-            }`}
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            Chaat by iD ({chaatCount})
-          </button>
-        </div>
+        {/* Menu Brand Tabs (Shown on Category Showcase Landing) */}
+        {selectedCategory === null && (
+          <div className="mt-4 grid grid-cols-3 gap-2 rounded-2xl border border-[#E4D8C5] bg-white p-1.5 shadow-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setSourceFilter('all');
+                setSelectedCategory(null);
+              }}
+              className={`rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
+                sourceFilter === 'all'
+                  ? 'bg-[#241914] text-white shadow-sm'
+                  : 'text-[#5C4E44] hover:bg-[#F8F3EA]'
+              }`}
+            >
+              All Menus ({availableNowItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSourceFilter('id-main');
+                setSelectedCategory(null);
+              }}
+              className={`rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
+                sourceFilter === 'id-main'
+                  ? 'bg-[#7A1F18] text-white shadow-sm'
+                  : 'text-[#5C4E44] hover:bg-[#F8F3EA]'
+              }`}
+            >
+              iD Vadapalani ({idMainCount})
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setSourceFilter('chaat');
+                setSelectedCategory(null);
+              }}
+              className={`inline-flex items-center justify-center gap-1 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
+                sourceFilter === 'chaat'
+                  ? 'bg-[#D97706] text-white shadow-sm'
+                  : 'text-[#5C4E44] hover:bg-[#F8F3EA]'
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Chaat by iD ({chaatCount})
+            </button>
+          </div>
+        )}
 
-        {/* Sticky Search & PDF Category Filter */}
+        {/* Sticky Navigation & Search Bar */}
         <div className="sticky top-0 z-30 -mx-4 mt-3 border-b border-[#E4D8C5]/80 bg-[#F8F3EA]/95 px-4 py-3 backdrop-blur-md">
+          {selectedCategory !== null && (
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCategory(null);
+                    setSearch('');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#DFD2BE] bg-white px-3 py-1.5 text-xs font-bold text-[#7A1F18] shadow-sm hover:bg-[#7A1F18] hover:text-white transition cursor-pointer"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  Categories
+                </button>
+
+                {activeCategorySummary && (
+                  <div className="flex items-center gap-2">
+                    <img
+                      src={activeCategorySummary.image}
+                      alt={activeCategorySummary.name}
+                      className="h-8 w-8 rounded-full border-2 border-white object-cover shadow-sm"
+                    />
+                    <div>
+                      <h2 className="font-display text-base font-bold leading-tight text-[#241914]">
+                        {activeCategorySummary.name}
+                      </h2>
+                      <p className="text-[11px] font-semibold text-[#6B5B4E]">
+                        {activeCategorySummary.count}{' '}
+                        {activeCategorySummary.count === 1 ? 'item' : 'items'}
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8C7B6E]" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search idli, ghee podi dosa, kothu parotta, pani puri..."
+              placeholder={
+                selectedCategory
+                  ? `Search inside ${selectedCategory}...`
+                  : 'Search idli, ghee podi dosa, kothu parotta, pani puri...'
+              }
               className="w-full rounded-xl border border-[#DFD2BE] bg-white py-2.5 pl-9 pr-8 text-xs font-medium text-[#241914] placeholder:text-[#9A8B7E] focus:border-[#7A1F18] focus:outline-none"
             />
             {search && (
@@ -459,64 +529,87 @@ export function CustomerApp() {
             )}
           </div>
 
-          <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
-            {categories.map((cat) => {
-              const active = categoryFilter === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setCategoryFilter(cat)}
-                  className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    active
-                      ? 'bg-[#7A1F18] text-white shadow-sm'
-                      : 'border border-[#E4D8C5] bg-white text-[#5C4E44] hover:border-[#7A1F18]/40'
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Categorized Menu Grid */}
-        <div className="mt-6 space-y-8">
-          {groupedSections.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D8CBB8] bg-white p-10 text-center">
-              <p className="font-display text-base font-bold text-[#241914]">
-                No dishes match your search
-              </p>
-              <p className="mt-1 text-xs text-[#6B5B4E]">
-                Try clearing your search filter to view dishes currently serving.
-              </p>
+          {selectedCategory !== null && (
+            <div className="no-scrollbar mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5">
+              {categorySummaries.map((cat) => {
+                const active = selectedCategory === cat.name;
+                return (
+                  <button
+                    key={cat.name}
+                    type="button"
+                    onClick={() => {
+                      setSelectedCategory(cat.name);
+                      setSearch('');
+                    }}
+                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                      active
+                        ? 'bg-[#7A1F18] text-white shadow-sm'
+                        : 'border border-[#E4D8C5] bg-white text-[#5C4E44] hover:border-[#7A1F18]/40'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
             </div>
-          ) : (
-            groupedSections.map(([category, items]) => (
-              <section key={category}>
-                <div className="mb-3.5 flex items-baseline justify-between border-b border-[#E4D8C5] pb-2">
-                  <h2 className="font-display text-xl font-bold text-[#241914]">{category}</h2>
-                  <span className="rounded-full bg-[#EFE7D8] px-2.5 py-0.5 text-[11px] font-bold text-[#6B5B4E]">
-                    {items.length} {items.length === 1 ? 'dish' : 'dishes'}
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((item) => (
-                    <DishCard
-                      key={item.id}
-                      item={item}
-                      disabled={!shopOpen}
-                      getCartQty={getCartQty}
-                      onAdd={handleAdd}
-                      onDecrement={handleDecrement}
-                      onInspect={setInspectItem}
-                    />
-                  ))}
-                </div>
-              </section>
-            ))
           )}
         </div>
+
+        {/* FRONT VIEW: Category Showcase OR Category Foods View */}
+        {showCategoryShowcase ? (
+          <CategoryShowcase
+            categories={categorySummaries}
+            accentSource={sourceFilter}
+            onSelectCategory={(cat) => {
+              setSelectedCategory(cat);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        ) : (
+          <div className="mt-6 space-y-8">
+            {groupedSections.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#D8CBB8] bg-white p-10 text-center">
+                <p className="font-display text-base font-bold text-[#241914]">
+                  No dishes match your search
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearch('');
+                    setSelectedCategory(null);
+                  }}
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-[#7A1F18] px-4 py-2 text-xs font-bold text-white cursor-pointer"
+                >
+                  Back to Categories
+                </button>
+              </div>
+            ) : (
+              groupedSections.map(([category, items]) => (
+                <section key={category}>
+                  <div className="mb-3.5 flex items-baseline justify-between border-b border-[#E4D8C5] pb-2">
+                    <h2 className="font-display text-xl font-bold text-[#241914]">{category}</h2>
+                    <span className="rounded-full bg-[#EFE7D8] px-2.5 py-0.5 text-[11px] font-bold text-[#6B5B4E]">
+                      {items.length} {items.length === 1 ? 'dish' : 'dishes'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {items.map((item) => (
+                      <DishCard
+                        key={item.id}
+                        item={item}
+                        disabled={!shopOpen}
+                        getCartQty={getCartQty}
+                        onAdd={handleAdd}
+                        onDecrement={handleDecrement}
+                        onInspect={setInspectItem}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ))
+            )}
+          </div>
+        )}
       </div>
 
       {/* Sticky Bottom Cart Bar */}
