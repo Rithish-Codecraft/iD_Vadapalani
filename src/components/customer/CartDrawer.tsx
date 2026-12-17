@@ -40,8 +40,10 @@ export function CartDrawer({
     return sum + (ci.item.price + addonCost) * ci.quantity;
   }, 0);
 
+  const loyaltyThreshold = LOYALTY_PROGRAM.minBillAmount + 1; // > ₹100
   const loyaltyEligible = subtotal > LOYALTY_PROGRAM.minBillAmount;
-  const amountNeeded = Math.max(0, LOYALTY_PROGRAM.minBillAmount + 1 - subtotal);
+  const amountNeeded = Math.max(0, loyaltyThreshold - subtotal);
+  const progressPct = Math.min(100, Math.round((subtotal / loyaltyThreshold) * 100));
   const orderCode = `T${tableNumber}-${String(nextTableOrderNo).padStart(2, '0')}`;
 
   const handlePlaceOrder = async () => {
@@ -76,23 +78,23 @@ export function CartDrawer({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px] sm:items-center sm:p-4">
-      <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-[#F8F3EA] shadow-2xl sm:rounded-3xl">
+      <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-[#FCF9F5] shadow-2xl sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#E4D8C5] bg-white px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#EDE6DD] bg-white px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7A1F18]/10 text-[#7A1F18]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6B1D1D]/10 text-[#6B1D1D]">
               <ShoppingBag className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-lg font-bold text-[#241914]">
+                <h2 className="font-display text-lg font-bold text-[#221815]">
                   Table {tableNumber} · Order #{String(nextTableOrderNo).padStart(2, '0')}
                 </h2>
-                <span className="rounded-md bg-[#EFE7D8] px-2 py-0.5 text-[10px] font-bold text-[#7A1F18]">
+                <span className="rounded-full bg-[#F3ECE2] px-2 py-0.5 text-[10px] font-bold text-[#6B1D1D]">
                   {orderCode}
                 </span>
               </div>
-              <p className="text-xs font-medium text-[#6B5B4E]">
+              <p className="text-xs font-medium text-[#6E6057]">
                 {guestCount} {guestCount === 1 ? 'Guest' : 'Guests'} ·{' '}
                 {items.reduce((s, i) => s + i.quantity, 0)} items
               </p>
@@ -103,7 +105,7 @@ export function CartDrawer({
               <button
                 type="button"
                 onClick={onClear}
-                className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold text-[#6B5B4E] hover:bg-[#F8F3EA] hover:text-[#7A1F18] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold text-[#6E6057] hover:bg-[#FCF9F5] hover:text-[#6B1D1D] cursor-pointer"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Clear
@@ -113,7 +115,7 @@ export function CartDrawer({
               type="button"
               aria-label="Close cart"
               onClick={onClose}
-              className="rounded-full p-1.5 text-[#5C4E44] hover:bg-[#F8F3EA] cursor-pointer"
+              className="rounded-full p-1.5 text-[#5C4E44] hover:bg-[#FCF9F5] cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
@@ -123,17 +125,18 @@ export function CartDrawer({
         {/* Body */}
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {items.length === 0 ? (
-            <div className="rounded-2xl border border-dashed border-[#D8CBB8] bg-white p-8 text-center">
-              <p className="font-display text-base font-semibold text-[#241914]">
+            <div className="rounded-2xl border border-dashed border-[#DFD4C5] bg-white p-8 text-center">
+              <p className="font-display text-base font-semibold text-[#221815]">
                 Your table order is empty
               </p>
-              <p className="mt-1 text-xs text-[#6B5B4E]">
-                Select freshly steamed idlis, crisp dosas, or chaat items from the menu.
+              <p className="mt-1 text-xs text-[#6E6057]">
+                Tap + ADD on any dish to build your order in 2–3 clicks.
               </p>
             </div>
           ) : (
             <>
-              <div className="divide-y divide-[#EFE7D8] rounded-2xl border border-[#E4D8C5] bg-white">
+              {/* Itemized List */}
+              <div className="divide-y divide-[#F3ECE2] rounded-2xl border border-[#EDE6DD] bg-white">
                 {items.map((ci) => {
                   const addonSum = ci.selectedAddons.reduce((a, b) => a + b.price, 0);
                   const unitTotal = ci.item.price + addonSum;
@@ -142,41 +145,41 @@ export function CartDrawer({
                       <img
                         src={ci.item.image}
                         alt={ci.item.name}
-                        className="h-12 w-12 shrink-0 rounded-xl object-cover border border-[#E4D8C5]"
+                        className="h-12 w-12 shrink-0 rounded-[10px] border border-[#EDE6DD] object-cover"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-[#241914]">{ci.item.name}</p>
+                        <p className="truncate text-sm font-bold text-[#221815]">{ci.item.name}</p>
                         {ci.selectedAddons.length > 0 && (
-                          <p className="mt-0.5 text-[11px] font-medium text-[#B45309]">
+                          <p className="mt-0.5 text-[11px] font-semibold text-[#B86A00]">
                             + {ci.selectedAddons.map((a) => `${a.name} (₹${a.price})`).join(', ')}
                           </p>
                         )}
-                        <p className="mt-0.5 tabular-nums text-xs text-[#6B5B4E]">
+                        <p className="mt-0.5 tabular-nums text-xs text-[#6E6057]">
                           ₹{unitTotal} × {ci.quantity}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2.5">
-                        <div className="inline-flex items-center rounded-lg border border-[#E4D8C5] bg-[#F8F3EA]">
+                        <div className="inline-flex items-center rounded-full border border-[#E68A00] bg-[#FFF8EE]">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(ci.key, -1)}
-                            className="rounded-l-lg px-2 py-1 text-[#7A1F18] hover:bg-[#EFE7D8] cursor-pointer"
+                            className="rounded-l-full px-2 py-1 text-[#E68A00] hover:bg-[#E68A00]/15 cursor-pointer"
                           >
                             <Minus className="h-3.5 w-3.5" />
                           </button>
-                          <span className="tabular-nums min-w-[20px] text-center text-xs font-bold">
+                          <span className="tabular-nums min-w-[20px] text-center text-xs font-extrabold text-[#221815]">
                             {ci.quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => onUpdateQty(ci.key, 1)}
-                            className="rounded-r-lg px-2 py-1 text-[#7A1F18] hover:bg-[#EFE7D8] cursor-pointer"
+                            className="rounded-r-full px-2 py-1 text-[#E68A00] hover:bg-[#E68A00]/15 cursor-pointer"
                           >
                             <Plus className="h-3.5 w-3.5" />
                           </button>
                         </div>
-                        <span className="tabular-nums min-w-[48px] text-right text-sm font-bold text-[#241914]">
+                        <span className="tabular-nums min-w-[48px] text-right text-sm font-bold text-[#221815]">
                           ₹{unitTotal * ci.quantity}
                         </span>
                       </div>
@@ -185,62 +188,62 @@ export function CartDrawer({
                 })}
               </div>
 
-              {/* Cooking instructions */}
-              <div className="rounded-2xl border border-[#E4D8C5] bg-white p-3.5">
-                <label className="block text-xs font-bold text-[#4B3F37]">
-                  Kitchen / Spice Instructions (Optional)
-                </label>
+              {/* Subtle Kitchen Note */}
+              <div className="rounded-2xl border border-[#EDE6DD] bg-white p-3.5">
                 <input
                   type="text"
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="e.g., Less spicy, extra coconut chutney, coffee last"
-                  className="mt-1.5 w-full rounded-xl border border-[#E4D8C5] bg-[#F8F3EA] px-3 py-2 text-xs text-[#241914] placeholder:text-[#9A8B7E] focus:border-[#7A1F18] focus:outline-none"
+                  placeholder="Cooking note: Less spicy / No onion / Extra chutney"
+                  className="w-full rounded-xl border border-[#EDE6DD] bg-[#FCF9F5] px-3 py-2 text-xs text-[#221815] placeholder:text-[#9A8B7E] focus:border-[#6B1D1D] focus:outline-none"
                 />
               </div>
 
-              {/* iD Loyalty Program */}
+              {/* iD Loyalty Rewards Nudge + Signup */}
               <div
                 className={`rounded-2xl border p-4 ${
                   loyaltyEligible
-                    ? 'border-[#1E5631]/30 bg-[#1E5631]/5'
-                    : 'border-amber-300/70 bg-amber-50/70'
+                    ? 'border-[#1B7F3A]/30 bg-[#1B7F3A]/5'
+                    : 'border-[#F5D49B] bg-[#FFF8EE]'
                 }`}
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Award
                       className={`h-4 w-4 shrink-0 ${
-                        loyaltyEligible ? 'text-[#1E5631]' : 'text-[#B45309]'
+                        loyaltyEligible ? 'text-[#1B7F3A]' : 'text-[#E68A00]'
                       }`}
                     />
-                    <h3 className="text-xs font-bold uppercase tracking-wide text-[#241914]">
-                      {LOYALTY_PROGRAM.title}
-                    </h3>
-                  </div>
-                  {loyaltyEligible ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#1E5631] px-2 py-0.5 text-[10px] font-semibold text-white">
-                      <CheckCircle2 className="h-3 w-3" />
-                      Points Unlocked (&gt; ₹100)
+                    <span className="text-xs font-extrabold text-[#221815]">
+                      {loyaltyEligible
+                        ? 'iD Loyalty Rewards Unlocked!'
+                        : `Add ₹${amountNeeded} more to unlock Loyalty Rewards!`}
                     </span>
-                  ) : (
-                    <span className="rounded-full bg-amber-200/80 px-2 py-0.5 text-[10px] font-semibold text-amber-950">
-                      Add ₹{amountNeeded} more (&gt; ₹100)
+                  </div>
+                  {loyaltyEligible && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#1B7F3A] px-2 py-0.5 text-[10px] font-bold text-white">
+                      <CheckCircle2 className="h-3 w-3" />
+                      Active
                     </span>
                   )}
                 </div>
 
-                <p className="mt-1 text-[11px] text-[#5C4E44]">
-                  Enter your name &amp; mobile number to earn or redeem dining points on bills over ₹100.
-                </p>
+                {!loyaltyEligible && (
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#F3E4CC]">
+                    <div
+                      style={{ width: `${progressPct}%` }}
+                      className="h-full rounded-full bg-[#E68A00] transition-all"
+                    />
+                  </div>
+                )}
 
-                <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <input
                     type="text"
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    placeholder="Guest Name"
-                    className="rounded-xl border border-[#E0D5C5] bg-white px-3 py-2 text-xs text-[#241914] placeholder:text-[#9A8B7E] focus:border-[#7A1F18] focus:outline-none"
+                    placeholder="Guest Name (optional)"
+                    className="rounded-xl border border-[#E5DDD2] bg-white px-3 py-2 text-xs text-[#221815] placeholder:text-[#9A8B7E] focus:border-[#6B1D1D] focus:outline-none"
                   />
                   <input
                     type="tel"
@@ -248,8 +251,8 @@ export function CartDrawer({
                     maxLength={10}
                     value={customerPhone}
                     onChange={(e) => setCustomerPhone(e.target.value.replace(/\D/g, ''))}
-                    placeholder="10-digit Mobile No."
-                    className="rounded-xl border border-[#E0D5C5] bg-white px-3 py-2 text-xs text-[#241914] placeholder:text-[#9A8B7E] focus:border-[#7A1F18] focus:outline-none"
+                    placeholder="10-digit Mobile (optional)"
+                    className="rounded-xl border border-[#E5DDD2] bg-white px-3 py-2 text-xs text-[#221815] placeholder:text-[#9A8B7E] focus:border-[#6B1D1D] focus:outline-none"
                   />
                 </div>
               </div>
@@ -265,23 +268,23 @@ export function CartDrawer({
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-[#E4D8C5] bg-white p-5">
+          <div className="border-t border-[#EDE6DD] bg-white p-5">
             <div className="mb-3 flex items-center justify-between">
               <div>
-                <p className="text-xs font-medium text-[#6B5B4E]">Order Total</p>
+                <p className="text-xs font-semibold text-[#6E6057]">Order Total</p>
                 <p className="text-[11px] text-[#9A8B7E]">{MENU_META.taxNote}</p>
               </div>
-              <p className="tabular-nums text-xl font-bold text-[#241914]">₹{subtotal}</p>
+              <p className="tabular-nums text-xl font-extrabold text-[#221815]">₹{subtotal}</p>
             </div>
             <button
               type="button"
               disabled={submitting}
               onClick={handlePlaceOrder}
-              className="flex w-full items-center justify-center gap-2 rounded-2xl bg-[#7A1F18] px-5 py-3.5 text-sm font-bold text-white shadow-lg shadow-[#7A1F18]/25 transition hover:bg-[#611711] disabled:opacity-60 cursor-pointer"
+              className="flex w-full items-center justify-center gap-2 rounded-full bg-[#6B1D1D] px-5 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-[#6B1D1D]/25 transition hover:bg-[#541515] disabled:opacity-60 cursor-pointer"
             >
               {submitting
                 ? 'Sending to Kitchen...'
-                : `Confirm Order ${orderCode} · ₹${subtotal}`}
+                : `Place Order · Table ${tableNumber} · ₹${subtotal}`}
             </button>
           </div>
         )}

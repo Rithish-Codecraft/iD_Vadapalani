@@ -1,5 +1,7 @@
 export type MenuSource = 'id-main' | 'chaat';
 
+export type SpiceLevel = 'mild' | 'medium' | 'spicy';
+
 export interface TimeWindow {
   startHour: number;
   startMin?: number;
@@ -20,6 +22,8 @@ export interface MenuItem {
   name: string;
   price: number;
   image: string;
+  shortDesc?: string;
+  spiceLevel?: SpiceLevel;
   description?: string;
   availabilityLabel?: string;
   timeWindows?: TimeWindow[];

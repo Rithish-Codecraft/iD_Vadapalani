@@ -1,178 +1,145 @@
-import { useState } from 'react';
-import { Minus, Plus, Sparkles } from 'lucide-react';
+import { Flame, Info, Minus, Plus, Star } from 'lucide-react';
 import type { MenuAddon, MenuItem } from '../../types';
 
 interface DishCardProps {
   item: MenuItem;
   disabled?: boolean;
-  getCartQty: (itemId: string, selectedAddons: MenuAddon[]) => number;
+  qty: number;
   onAdd: (item: MenuItem, selectedAddons: MenuAddon[]) => void;
-  onDecrement: (itemId: string, selectedAddons: MenuAddon[]) => void;
+  onDecrement: (item: MenuItem) => void;
   onInspect: (item: MenuItem) => void;
 }
+
+const SPICE_META = {
+  mild: { label: 'Mild', className: 'text-[#1B7F3A] bg-[#1B7F3A]/8' },
+  medium: { label: 'Medium spice', className: 'text-[#B86A00] bg-[#FFF4E0]' },
+  spicy: { label: 'Spicy', className: 'text-[#B91C1C] bg-red-50' },
+} as const;
 
 export function DishCard({
   item,
   disabled = false,
-  getCartQty,
+  qty,
   onAdd,
   onDecrement,
   onInspect,
 }: DishCardProps) {
-  const [selectedAddons, setSelectedAddons] = useState<MenuAddon[]>([]);
-
-  const isChaat = item.source === 'chaat';
-  const qty = getCartQty(item.id, selectedAddons);
-  const addonSum = selectedAddons.reduce((s, a) => s + a.price, 0);
-  const displayPrice = item.price + addonSum;
-
-  const toggleAddon = (addon: MenuAddon) => {
-    setSelectedAddons((prev) =>
-      prev.some((a) => a.id === addon.id) ? prev.filter((a) => a.id !== addon.id) : [...prev, addon]
-    );
-  };
+  const spice = item.spiceLevel ? SPICE_META[item.spiceLevel] : null;
 
   return (
-    <article
-      className={`group flex flex-col overflow-hidden rounded-2xl border transition-all ${
-        !disabled
-          ? 'border-[#E4D8C5] bg-white shadow-[0_4px_18px_rgba(36,25,20,0.05)] hover:border-[#C98A1C]/60 hover:shadow-[0_10px_28px_rgba(122,31,24,0.09)]'
-          : 'border-[#EAE0D0] bg-white/90 opacity-85'
-      }`}
-    >
-      {/* Premium Studio Dish Photo */}
-      <button
-        type="button"
-        onClick={() => onInspect(item)}
-        className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE7D8] text-left cursor-pointer"
-      >
-        <img
-          src={item.image}
-          alt={item.name}
-          loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-
-        {/* Top Badges */}
-        <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold text-[#241914] shadow-sm backdrop-blur-sm">
-            <span className="inline-flex h-3.5 w-3.5 items-center justify-center rounded-[3px] border border-[#1E5631]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#1E5631]" />
-            </span>
-            {isChaat ? 'Chaat by iD' : 'iD Main'}
+    <article className="flex items-center justify-between gap-3 rounded-2xl border border-[#EDE6DD] bg-white p-3.5 transition-all hover:border-[#E68A00]/50">
+      {/* Left Column: Badges, Title + Info, Price, 1-line Subtitle */}
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {/* Pure Veg Indicator (#1B7F3A) */}
+          <span
+            title="100% Pure Vegetarian"
+            className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border border-[#1B7F3A]"
+          >
+            <span className="h-2 w-2 rounded-full bg-[#1B7F3A]" />
           </span>
 
           {item.isSignature && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-[#F5D49B] bg-[#FFF4E0] px-2 py-0.5 text-[10px] font-bold text-[#B86A00]">
+              <Star className="h-2.5 w-2.5 fill-[#E68A00] text-[#E68A00]" />
+              Bestseller
+            </span>
+          )}
+
+          {spice && (
             <span
-              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-white shadow-sm ${
-                isChaat ? 'bg-[#D97706]' : 'bg-[#7A1F18]'
-              }`}
+              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ${spice.className}`}
             >
-              <Sparkles className="h-2.5 w-2.5" />
-              Chef&apos;s Special
+              <Flame className="h-2.5 w-2.5" />
+              {spice.label}
             </span>
           )}
         </div>
 
-        {/* Bottom Price Pill on Image */}
-        <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2">
-          <span className="rounded-lg bg-black/55 px-2 py-0.5 text-[10px] font-semibold text-white/95 backdrop-blur-sm">
-            {item.category}
-          </span>
-          <span className="tabular-nums rounded-xl bg-white/95 px-2.5 py-1 text-sm font-extrabold text-[#241914] shadow-sm">
-            ₹{displayPrice}
-          </span>
-        </div>
-      </button>
-
-      {/* Content */}
-      <div className="flex flex-1 flex-col justify-between p-4">
-        <div>
+        <div className="mt-1.5 flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => onInspect(item)}
-            className="text-left cursor-pointer"
+            className="truncate text-left text-[15px] font-bold leading-snug text-[#221815] hover:text-[#6B1D1D] transition-colors cursor-pointer"
           >
-            <h3 className="text-[15px] font-bold leading-snug text-[#241914] group-hover:text-[#7A1F18] transition-colors">
-              {item.name}
-            </h3>
+            {item.name}
           </button>
+          <button
+            type="button"
+            aria-label={`Details for ${item.name}`}
+            onClick={() => onInspect(item)}
+            className="shrink-0 rounded-full p-0.5 text-[#9A8B7E] hover:bg-[#FCF9F5] hover:text-[#6B1D1D] cursor-pointer"
+          >
+            <Info className="h-3.5 w-3.5" />
+          </button>
+        </div>
 
+        <div className="mt-0.5 flex items-center gap-2">
+          <span className="tabular-nums text-[15px] font-extrabold text-[#221815]">
+            ₹{item.price}
+          </span>
           {item.addons && item.addons.length > 0 && (
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {item.addons.map((addon) => {
-                const active = selectedAddons.some((a) => a.id === addon.id);
-                return (
-                  <button
-                    key={addon.id}
-                    type="button"
-                    disabled={disabled}
-                    onClick={() => toggleAddon(addon)}
-                    className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                      active
-                        ? 'border-[#D97706] bg-amber-50 text-[#92400E]'
-                        : 'border-[#E4D8C5] bg-[#F8F3EA] text-[#5C4E44] hover:border-[#C98A1C]'
-                    } disabled:cursor-not-allowed`}
-                  >
-                    <span>{active ? '✓' : '+'}</span>
-                    <span>
-                      {addon.name} (+₹{addon.price})
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+            <span className="text-[10px] font-semibold text-[#B86A00]">
+              · Cheese option
+            </span>
           )}
         </div>
 
-        {/* Footer CTA */}
-        <div className="mt-4 flex items-center justify-between border-t border-[#F2EAE0] pt-3">
-          <button
-            type="button"
-            onClick={() => onInspect(item)}
-            className="text-[11px] font-semibold text-[#7A1F18] hover:underline cursor-pointer"
-          >
-            View Dish
-          </button>
+        {item.shortDesc && (
+          <p className="mt-1 truncate text-xs text-[#6E6057]">{item.shortDesc}</p>
+        )}
+      </div>
 
+      {/* Right Column: Square Thumbnail + Overlapping + ADD Pill */}
+      <div className="relative w-[108px] shrink-0 pb-2.5">
+        <button
+          type="button"
+          onClick={() => onInspect(item)}
+          className="block h-[96px] w-[108px] overflow-hidden rounded-[10px] border border-[#EDE6DD] bg-[#F3ECE2] cursor-pointer"
+        >
+          <img
+            src={item.image}
+            alt={item.name}
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+          />
+        </button>
+
+        <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
           {disabled ? (
-            <span className="rounded-xl border border-[#E0D5C5] bg-[#EFE7D8] px-3 py-1.5 text-[11px] font-semibold text-[#7A6B5F]">
-              Shop Closed
-            </span>
+            <button
+              type="button"
+              disabled
+              className="whitespace-nowrap rounded-full border border-[#E5DDD2] bg-[#F8F4EE] px-4 py-1 text-xs font-bold text-[#A39589] shadow-sm cursor-not-allowed"
+            >
+              + ADD
+            </button>
           ) : qty === 0 ? (
             <button
               type="button"
-              onClick={() => onAdd(item, selectedAddons)}
-              className={`inline-flex items-center gap-1 rounded-xl border px-4 py-1.5 text-xs font-bold tracking-wide transition cursor-pointer ${
-                isChaat
-                  ? 'border-[#D97706] bg-amber-50 text-[#B45309] hover:bg-[#D97706] hover:text-white'
-                  : 'border-[#7A1F18] bg-[#7A1F18]/5 text-[#7A1F18] hover:bg-[#7A1F18] hover:text-white'
-              }`}
+              onClick={() => onAdd(item, [])}
+              className="whitespace-nowrap rounded-full border border-[#E68A00] bg-white px-4 py-1 text-xs font-extrabold text-[#E68A00] shadow-md transition hover:bg-[#E68A00] hover:text-white active:scale-95 cursor-pointer"
             >
-              <Plus className="h-3.5 w-3.5" />
-              ADD
+              + ADD
             </button>
           ) : (
-            <div
-              className={`inline-flex items-center rounded-xl text-white shadow-sm ${
-                isChaat ? 'bg-[#D97706]' : 'bg-[#7A1F18]'
-              }`}
-            >
+            <div className="inline-flex items-center rounded-full bg-[#E68A00] text-white shadow-md">
               <button
                 type="button"
                 aria-label="Decrease quantity"
-                onClick={() => onDecrement(item.id, selectedAddons)}
-                className="rounded-l-xl px-2.5 py-1.5 hover:bg-black/15 transition cursor-pointer"
+                onClick={() => onDecrement(item)}
+                className="rounded-l-full px-2.5 py-1 hover:bg-black/15 transition cursor-pointer"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="tabular-nums min-w-[24px] text-center text-xs font-bold">{qty}</span>
+              <span className="tabular-nums min-w-[20px] text-center text-xs font-extrabold">
+                {qty}
+              </span>
               <button
                 type="button"
                 aria-label="Increase quantity"
-                onClick={() => onAdd(item, selectedAddons)}
-                className="rounded-r-xl px-2.5 py-1.5 hover:bg-black/15 transition cursor-pointer"
+                onClick={() => onAdd(item, [])}
+                className="rounded-r-full px-2.5 py-1 hover:bg-black/15 transition cursor-pointer"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>

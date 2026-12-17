@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Sparkles, X } from 'lucide-react';
+import { Flame, Plus, Star, X } from 'lucide-react';
 import type { MenuAddon, MenuItem } from '../../types';
 
 interface DishDetailModalProps {
@@ -9,6 +9,12 @@ interface DishDetailModalProps {
   onClose: () => void;
   onAdd: (item: MenuItem, selectedAddons: MenuAddon[]) => void;
 }
+
+const SPICE_LABELS = {
+  mild: 'Mild',
+  medium: 'Medium spice',
+  spicy: 'Spicy',
+} as const;
 
 export function DishDetailModal({
   item,
@@ -34,30 +40,26 @@ export function DishDetailModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4">
       <div className="w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        <div className="relative aspect-[16/10] w-full bg-[#EFE7D8]">
+        <div className="relative aspect-[16/10] w-full bg-[#F3ECE2]">
           <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dish preview"
-            className="absolute right-3.5 top-3.5 rounded-full bg-white/95 p-2 text-[#241914] shadow-md hover:bg-white cursor-pointer"
+            className="absolute right-3.5 top-3.5 rounded-full bg-white/95 p-2 text-[#221815] shadow-md hover:bg-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="absolute bottom-3 left-4 flex items-center gap-2">
-            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#241914]">
+            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#221815]">
               {item.category}
             </span>
             {item.isSignature && (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white ${
-                  isChaat ? 'bg-[#D97706]' : 'bg-[#7A1F18]'
-                }`}
-              >
-                <Sparkles className="h-3 w-3" />
-                Chef&apos;s Special
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#E68A00] px-2.5 py-1 text-[11px] font-bold text-white">
+                <Star className="h-3 w-3 fill-white text-white" />
+                Bestseller
               </span>
             )}
           </div>
@@ -66,22 +68,31 @@ export function DishDetailModal({
         <div className="p-5">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] border border-[#1E5631]">
-                  <span className="h-2 w-2 rounded-full bg-[#1E5631]" />
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] border border-[#1B7F3A]">
+                  <span className="h-2 w-2 rounded-full bg-[#1B7F3A]" />
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6B5B4E]">
-                  {isChaat ? 'Chaat by iD' : 'iD Vadapalani Main Menu'}
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6E6057]">
+                  {isChaat ? 'Chaat by iD' : 'iD Vadapalani'}
                 </span>
+                {item.spiceLevel && (
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#FFF4E0] px-2 py-0.5 text-[10px] font-bold text-[#B86A00]">
+                    <Flame className="h-2.5 w-2.5" />
+                    {SPICE_LABELS[item.spiceLevel]}
+                  </span>
+                )}
               </div>
-              <h2 className="font-display mt-1.5 text-xl font-bold text-[#241914]">{item.name}</h2>
+              <h2 className="font-display mt-1.5 text-xl font-bold text-[#221815]">{item.name}</h2>
+              {item.shortDesc && (
+                <p className="mt-1 text-xs font-medium text-[#6E6057]">{item.shortDesc}</p>
+              )}
             </div>
-            <span className="tabular-nums text-xl font-extrabold text-[#7A1F18]">₹{total}</span>
+            <span className="tabular-nums text-xl font-extrabold text-[#6B1D1D]">₹{total}</span>
           </div>
 
           {item.addons && item.addons.length > 0 && (
-            <div className="mt-4 border-t border-[#EFE7D8] pt-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#6B5B4E]">
+            <div className="mt-4 border-t border-[#EDE6DD] pt-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#6E6057]">
                 Customize Add-ons
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -93,10 +104,10 @@ export function DishDetailModal({
                       type="button"
                       disabled={!shopOpen}
                       onClick={() => toggleAddon(addon)}
-                      className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                      className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                         active
-                          ? 'border-[#D97706] bg-amber-50 text-[#92400E]'
-                          : 'border-[#E4D8C5] bg-[#F8F3EA] text-[#5C4E44]'
+                          ? 'border-[#E68A00] bg-[#E68A00] text-white'
+                          : 'border-[#EDE6DD] bg-[#FCF9F5] text-[#221815]'
                       } disabled:cursor-not-allowed`}
                     >
                       {active ? '✓ ' : '+ '}
@@ -117,17 +128,13 @@ export function DishDetailModal({
                   setSelectedAddons([]);
                   onClose();
                 }}
-                className={`flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold text-white shadow-lg transition cursor-pointer ${
-                  isChaat
-                    ? 'bg-[#D97706] hover:bg-[#B45309]'
-                    : 'bg-[#7A1F18] hover:bg-[#611711]'
-                }`}
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#E68A00] py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#CC7A00] cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
-                Add to Table Order · ₹{total}
+                Add to Order · ₹{total}
               </button>
             ) : (
-              <div className="rounded-2xl bg-[#EFE7D8] py-3 text-center text-xs font-bold text-[#7A1F18]">
+              <div className="rounded-full bg-[#F3ECE2] py-3 text-center text-xs font-bold text-[#6B1D1D]">
                 Closed - Open in {durationToOpen}
               </div>
             )}

@@ -1,17 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --id-bg: #F8F3EA;
-  --id-sand: #EFE7D8;
+  --id-bg: #FCF9F5;
+  --id-sand: #F3ECE2;
   --id-card: #FFFFFF;
-  --id-border: #E4D8C5;
-  --id-maroon: #7A1F18;
-  --id-maroon-dark: #611711;
-  --id-gold: #C98A1C;
-  --id-chaat: #D97706;
-  --id-green: #1E5631;
-  --id-ink: #241914;
-  --id-umber: #6B5B4E;
+  --id-border: #EDE6DD;
+  --id-maroon: #6B1D1D;
+  --id-maroon-dark: #541515;
+  --id-gold: #E68A00;
+  --id-chaat: #E68A00;
+  --id-green: #1B7F3A;
+  --id-ink: #221815;
+  --id-umber: #6E6057;
 }
 
 @layer base {
