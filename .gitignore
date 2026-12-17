@@ -1,6 +1,7 @@
 node_modules
 dist
 data/orders.json
+data/store.json
 .vercel
-
-.vercel
+.env.local
+.env*.local

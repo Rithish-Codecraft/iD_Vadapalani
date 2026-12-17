@@ -13,6 +13,7 @@ import {
   QrCode,
   Trash2,
 } from 'lucide-react';
+import { isSupabaseConfigured } from '../lib/supabase';
 import { TABLES } from '../data/tablesData';
 import {
   checkInTable,
@@ -304,7 +305,7 @@ export function ManagerApp() {
               <div className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E5631]/10 px-2.5 py-1 text-[11px] font-bold text-[#1E5631]">
                   <span className="h-2 w-2 animate-pulse rounded-full bg-[#1E5631]" />
-                  Live KOT Sync
+                  {isSupabaseConfigured ? 'Cloud DB Live' : 'Live KOT Sync'}
                 </span>
 
                 <div className="flex items-center gap-1.5">

@@ -13,6 +13,7 @@ import {
   OWNER_BASELINES,
   type OwnerTimeframe,
 } from '../data/ownerBaselineData';
+import { isSupabaseConfigured } from '../lib/supabase';
 import { TABLES } from '../data/tablesData';
 import {
   fetchOrders,
@@ -239,6 +240,12 @@ export function OwnerApp() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            {isSupabaseConfigured && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E5631]/10 px-2.5 py-1 text-[11px] font-bold text-[#1E5631]">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#1E5631]" />
+                Cloud DB Live
+              </span>
+            )}
             <div className="flex items-center gap-1 rounded-xl border border-[#E4D8C5] bg-[#F8F3EA] p-1">
               {(
                 [

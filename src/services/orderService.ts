@@ -1,5 +1,7 @@
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import type {
   LoyaltyInfo,
+  MenuSource,
   Order,
   OrderItemSummary,
   OrderStatus,
@@ -40,9 +42,30 @@ export function subscribeToStoreUpdates(onUpdate: () => void): () => void {
   };
   window.addEventListener('storage', onStorage);
 
+  const client = supabase;
+  let rtChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+  if (isSupabaseConfigured && client) {
+    rtChannel = client
+      .channel(`id-vadapalani-db-${Math.random().toString(36).slice(2, 8)}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'orders' },
+        () => onUpdate()
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'table_sessions' },
+        () => onUpdate()
+      )
+      .subscribe();
+  }
+
   return () => {
     channel?.close();
     window.removeEventListener('storage', onStorage);
+    if (rtChannel && client) {
+      client.removeChannel(rtChannel);
+    }
   };
 }
 
@@ -66,7 +89,108 @@ function writeLocal<T>(key: string, items: T[]): void {
   }
 }
 
+interface DbOrderItemRow {
+  item_id: string;
+  name: string;
+  category: string;
+  source: MenuSource;
+  image: string;
+  quantity: number;
+  unit_price: number;
+  addons: string[] | null;
+  line_total: number;
+}
+
+interface DbOrderRow {
+  id: string;
+  table_number: string;
+  table_order_number: number;
+  display_order_no: string;
+  guest_count: number | null;
+  session_id: string | null;
+  total_amount: number;
+  status: OrderStatus;
+  notes: string | null;
+  loyalty_name: string | null;
+  loyalty_phone: string | null;
+  loyalty_eligible: boolean;
+  created_at: string;
+  updated_at: string;
+  order_items?: DbOrderItemRow[];
+}
+
+interface DbSessionRow {
+  id: string;
+  table_number: string;
+  guest_count: number;
+  customer_name: string | null;
+  check_in_at: string;
+  check_out_at: string | null;
+  status: 'in' | 'out';
+  total_spent: number;
+  orders?: { id: string }[];
+}
+
+function mapDbOrder(row: DbOrderRow): Order {
+  const hasLoyalty = Boolean(row.loyalty_name || row.loyalty_phone);
+  return {
+    id: row.id,
+    tableNumber: row.table_number,
+    tableOrderNumber: row.table_order_number,
+    displayOrderNo: row.display_order_no,
+    guestCount: row.guest_count ?? undefined,
+    sessionId: row.session_id ?? undefined,
+    items: (row.order_items ?? []).map((it) => ({
+      itemId: it.item_id,
+      name: it.name,
+      category: it.category,
+      source: it.source,
+      image: it.image,
+      quantity: it.quantity,
+      unitPrice: it.unit_price,
+      addons: Array.isArray(it.addons) ? it.addons : [],
+      lineTotal: it.line_total,
+    })),
+    totalAmount: row.total_amount,
+    status: row.status,
+    notes: row.notes ?? undefined,
+    loyalty: hasLoyalty
+      ? {
+          name: row.loyalty_name ?? undefined,
+          phone: row.loyalty_phone ?? undefined,
+          eligible: row.loyalty_eligible,
+        }
+      : undefined,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function mapDbSession(row: DbSessionRow): TableSession {
+  return {
+    id: row.id,
+    tableNumber: row.table_number,
+    guestCount: row.guest_count,
+    customerName: row.customer_name ?? undefined,
+    checkInAt: row.check_in_at,
+    checkOutAt: row.check_out_at ?? undefined,
+    status: row.status,
+    orderIds: (row.orders ?? []).map((o) => o.id),
+    totalSpent: row.total_spent,
+  };
+}
+
 export async function fetchOrders(): Promise<Order[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('orders')
+      .select('*, order_items(*)')
+      .order('created_at', { ascending: false });
+    if (!error && data) {
+      return (data as DbOrderRow[]).map(mapDbOrder);
+    }
+  }
+
   try {
     const res = await fetch('/api/orders', { cache: 'no-store' });
     if (!res.ok) throw new Error('API unavailable');
@@ -79,6 +203,16 @@ export async function fetchOrders(): Promise<Order[]> {
 }
 
 export async function fetchSessions(): Promise<TableSession[]> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('table_sessions')
+      .select('*, orders(id)')
+      .order('check_in_at', { ascending: false });
+    if (!error && data) {
+      return (data as DbSessionRow[]).map(mapDbSession);
+    }
+  }
+
   try {
     const res = await fetch('/api/sessions', { cache: 'no-store' });
     if (!res.ok) throw new Error('API unavailable');
@@ -100,6 +234,23 @@ export interface CreateOrderPayload {
 }
 
 export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc('place_table_order', {
+      p_table_number: payload.tableNumber,
+      p_guest_count: payload.guestCount ?? 2,
+      p_total_amount: payload.totalAmount,
+      p_notes: payload.notes ?? null,
+      p_loyalty_name: payload.loyalty?.name ?? null,
+      p_loyalty_phone: payload.loyalty?.phone ?? null,
+      p_loyalty_eligible: payload.loyalty?.eligible ?? payload.totalAmount > 100,
+      p_items: payload.items,
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    return data as Order;
+  }
+
   try {
     const res = await fetch('/api/orders', {
       method: 'POST',
@@ -171,6 +322,19 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
 }
 
 export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<Order | null> {
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase
+      .from('orders')
+      .update({ status, updated_at: new Date().toISOString() })
+      .eq('id', orderId)
+      .select('*, order_items(*)')
+      .single();
+    if (!error && data) {
+      return mapDbOrder(data as DbOrderRow);
+    }
+    return null;
+  }
+
   try {
     const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
       method: 'PATCH',
@@ -201,11 +365,57 @@ export async function checkInTable(
   customerName?: string
 ): Promise<TableSession> {
   const tableNo = tableNumber.padStart(2, '0');
+  const cleanGuests = Math.max(1, guestCount);
+  const cleanName = customerName?.trim() || undefined;
+
+  if (isSupabaseConfigured && supabase) {
+    const { data: existing } = await supabase
+      .from('table_sessions')
+      .select('*, orders(id)')
+      .eq('table_number', tableNo)
+      .eq('status', 'in')
+      .order('check_in_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (existing) {
+      const updates: Record<string, unknown> = { guest_count: cleanGuests };
+      if (cleanName) updates.customer_name = cleanName;
+      const { data: updated } = await supabase
+        .from('table_sessions')
+        .update(updates)
+        .eq('id', existing.id)
+        .select('*, orders(id)')
+        .single();
+      if (updated) return mapDbSession(updated as DbSessionRow);
+      return mapDbSession(existing as DbSessionRow);
+    }
+
+    const newId = `SES-${Date.now()}-${tableNo}`;
+    const { data: created, error } = await supabase
+      .from('table_sessions')
+      .insert({
+        id: newId,
+        table_number: tableNo,
+        guest_count: cleanGuests,
+        customer_name: cleanName ?? null,
+        check_in_at: new Date().toISOString(),
+        status: 'in',
+        total_spent: 0,
+      })
+      .select('*, orders(id)')
+      .single();
+
+    if (!error && created) {
+      return mapDbSession(created as DbSessionRow);
+    }
+  }
+
   try {
     const res = await fetch('/api/sessions/checkin', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tableNumber: tableNo, guestCount, customerName }),
+      body: JSON.stringify({ tableNumber: tableNo, guestCount: cleanGuests, customerName: cleanName }),
     });
     if (!res.ok) throw new Error('API unavailable');
     const session = (await res.json()) as TableSession;
@@ -215,16 +425,16 @@ export async function checkInTable(
     const sessions = readLocal<TableSession>(SESSIONS_KEY);
     const existing = sessions.find((s) => s.tableNumber === tableNo && s.status === 'in');
     if (existing) {
-      existing.guestCount = Math.max(1, guestCount);
-      if (customerName?.trim()) existing.customerName = customerName.trim();
+      existing.guestCount = cleanGuests;
+      if (cleanName) existing.customerName = cleanName;
       writeLocal(SESSIONS_KEY, sessions);
       return existing;
     }
     const created: TableSession = {
       id: `SES-${sessions.length + 101}`,
       tableNumber: tableNo,
-      guestCount: Math.max(1, guestCount),
-      customerName: customerName?.trim() || undefined,
+      guestCount: cleanGuests,
+      customerName: cleanName,
       checkInAt: new Date().toISOString(),
       status: 'in',
       orderIds: [],
@@ -237,6 +447,31 @@ export async function checkInTable(
 
 export async function checkOutTable(tableNumber: string): Promise<void> {
   const tableNo = tableNumber.padStart(2, '0');
+
+  if (isSupabaseConfigured && supabase) {
+    const { data: active } = await supabase
+      .from('table_sessions')
+      .select('id')
+      .eq('table_number', tableNo)
+      .eq('status', 'in')
+      .order('check_in_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (!active) return;
+    const now = new Date().toISOString();
+    await supabase
+      .from('table_sessions')
+      .update({ status: 'out', check_out_at: now })
+      .eq('id', active.id);
+    await supabase
+      .from('orders')
+      .update({ status: 'delivered', updated_at: now })
+      .eq('session_id', active.id)
+      .neq('status', 'delivered');
+    return;
+  }
+
   try {
     const res = await fetch('/api/sessions/checkout', {
       method: 'POST',
@@ -263,9 +498,13 @@ export async function checkOutTable(tableNumber: string): Promise<void> {
 }
 
 export async function clearAllDemoData(): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    await supabase.from('orders').delete().neq('id', '');
+    await supabase.from('table_sessions').delete().neq('id', '');
+  }
+
   try {
-    const res = await fetch('/api/sessions', { method: 'DELETE' });
-    if (!res.ok) throw new Error('API unavailable');
+    await fetch('/api/sessions', { method: 'DELETE' });
   } catch {
     // Fallback
   }
