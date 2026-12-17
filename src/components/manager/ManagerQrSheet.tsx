@@ -2,8 +2,13 @@ import { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { Printer, QrCode } from 'lucide-react';
 import { TABLES } from '../../data/tablesData';
+import type { TableInfo } from '../../types';
 
-export function ManagerQrSheet() {
+interface ManagerQrSheetProps {
+  tables?: TableInfo[];
+}
+
+export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
   const [baseUrl, setBaseUrl] = useState(() =>
     typeof window !== 'undefined' ? window.location.origin : 'https://id-vadapalani.vercel.app'
   );
@@ -19,7 +24,7 @@ export function ManagerQrSheet() {
             Table QR Tent Cards
           </div>
           <p className="mt-1 text-xs text-[#6B5B4E]">
-            Print and place each unique QR on its dining table (`/?table=01` to `/?table=12`).
+            Print and place each unique QR on its dining table ({tables.length} tables configured).
           </p>
         </div>
 
@@ -47,7 +52,7 @@ export function ManagerQrSheet() {
       </div>
 
       <div className="print-grid grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {TABLES.map((t) => {
+        {tables.map((t) => {
           const tableUrl = `${normalizedBase}/?table=${t.number}`;
           return (
             <div

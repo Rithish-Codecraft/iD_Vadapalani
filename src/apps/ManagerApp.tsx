@@ -12,9 +12,21 @@ import {
   PlusCircle,
   QrCode,
   Trash2,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabase';
-import { TABLES } from '../data/tablesData';
+import { DEFAULT_FLOOR_TABLES } from '../data/tablesData';
+import {
+  fetchMenuCatalog,
+  subscribeToCatalogUpdates,
+  updateMenuItemPrice,
+  updateMenuItemStock,
+} from '../services/catalogService';
+import {
+  fetchFloorLayout,
+  resetFloorLayout,
+  saveFloorLayout,
+} from '../services/layoutService';
 import {
   checkInTable,
   checkOutTable,
@@ -26,10 +38,18 @@ import {
   updateOrderStatus,
 } from '../services/orderService';
 import { ManagerQrSheet } from '../components/manager/ManagerQrSheet';
+import { MenuManagerView } from '../components/manager/MenuManagerView';
 import { TableFloorView } from '../components/manager/TableFloorView';
-import type { Order, OrderStatus, TableSession } from '../types';
+import type {
+  FloorTable,
+  MenuCategoryRecord,
+  MenuItem,
+  Order,
+  OrderStatus,
+  TableSession,
+} from '../types';
 
-type ManagerTab = 'orders' | 'tables' | 'qr';
+type ManagerTab = 'orders' | 'tables' | 'menu' | 'qr';
 
 function playOrderChime() {
   try {
@@ -68,6 +88,9 @@ export function ManagerApp() {
   const [tab, setTab] = useState<ManagerTab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
   const [sessions, setSessions] = useState<TableSession[]>([]);
+  const [floorTables, setFloorTables] = useState<FloorTable[]>(DEFAULT_FLOOR_TABLES);
+  const [menuCategories, setMenuCategories] = useState<MenuCategoryRecord[]>([]);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
   const [tableFilter, setTableFilter] = useState<string>('ALL');
   const [soundOn, setSoundOn] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
@@ -78,7 +101,11 @@ export function ManagerApp() {
   }, []);
 
   const loadAll = async () => {
-    const [oData, sData] = await Promise.all([fetchOrders(), fetchSessions()]);
+    const [oData, sData, layoutData] = await Promise.all([
+      fetchOrders(),
+      fetchSessions(),
+      fetchFloorLayout(),
+    ]);
     if (seenIdsRef.current === null) {
       seenIdsRef.current = new Set(oData.map((o) => o.id));
     } else {
@@ -92,14 +119,24 @@ export function ManagerApp() {
     }
     setOrders(oData);
     setSessions(sData);
+    setFloorTables(layoutData);
+  };
+
+  const loadCatalog = async () => {
+    const catalog = await fetchMenuCatalog();
+    setMenuCategories(catalog.categories);
+    setMenuItems(catalog.items);
   };
 
   useEffect(() => {
     loadAll();
+    loadCatalog();
     const unsub = subscribeToStoreUpdates(loadAll);
+    const unsubCatalog = subscribeToCatalogUpdates(loadCatalog);
     const timer = window.setInterval(loadAll, 2000);
     return () => {
       unsub();
+      unsubCatalog();
       window.clearInterval(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -279,7 +316,24 @@ export function ManagerApp() {
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              Tables ({activeTablesCount}/12 In)
+              Tables ({activeTablesCount}/{floorTables.length} In)
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('menu')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                tab === 'menu'
+                  ? 'bg-[#7A1F18] text-white shadow-sm'
+                  : 'text-[#5C4E44] hover:text-[#241914]'
+              }`}
+            >
+              <UtensilsCrossed className="h-3.5 w-3.5" />
+              Menu &amp; Stock
+              {menuItems.some((m) => m.isAvailable === false) && (
+                <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                  {menuItems.filter((m) => m.isAvailable === false).length}
+                </span>
+              )}
             </button>
             <button
               type="button"
@@ -317,7 +371,7 @@ export function ManagerApp() {
                     className="rounded-xl border border-[#DFD2BE] bg-[#F8F3EA] px-2.5 py-1.5 text-xs font-bold text-[#241914] focus:outline-none cursor-pointer"
                   >
                     <option value="ALL">All Tables ({orders.length})</option>
-                    {TABLES.map((t) => (
+                    {floorTables.map((t) => (
                       <option key={t.number} value={t.number}>
                         {t.label}
                       </option>
@@ -515,8 +569,17 @@ export function ManagerApp() {
 
         {tab === 'tables' && (
           <TableFloorView
+            tables={floorTables}
             sessions={sessions}
             orders={orders}
+            onSaveTables={async (next) => {
+              const saved = await saveFloorLayout(next);
+              setFloorTables(saved);
+            }}
+            onResetTables={async () => {
+              const reset = await resetFloorLayout();
+              setFloorTables(reset);
+            }}
             onCheckIn={async (tbl, guests, name) => {
               await checkInTable(tbl, guests, name);
               await loadAll();
@@ -528,7 +591,22 @@ export function ManagerApp() {
           />
         )}
 
-        {tab === 'qr' && <ManagerQrSheet />}
+        {tab === 'menu' && (
+          <MenuManagerView
+            categories={menuCategories}
+            items={menuItems}
+            onToggleStock={async (itemId, nextAvailable) => {
+              await updateMenuItemStock(itemId, nextAvailable);
+              await loadCatalog();
+            }}
+            onUpdatePrice={async (itemId, nextPrice) => {
+              await updateMenuItemPrice(itemId, nextPrice);
+              await loadCatalog();
+            }}
+          />
+        )}
+
+        {tab === 'qr' && <ManagerQrSheet tables={floorTables} />}
       </main>
     </div>
   );

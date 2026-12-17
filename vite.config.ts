@@ -36,6 +36,7 @@ interface StoredSession {
 interface StoreState {
   orders: StoredOrder[];
   sessions: StoredSession[];
+  layout?: unknown[];
 }
 
 const DATA_DIR = path.resolve(process.cwd(), 'data');
@@ -50,6 +51,7 @@ function readStore(): StoreState {
     return {
       orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       sessions: Array.isArray(parsed.sessions) ? parsed.sessions : [],
+      layout: Array.isArray(parsed.layout) ? parsed.layout : undefined,
     };
   } catch {
     return { orders: [], sessions: [] };
@@ -92,7 +94,11 @@ function ordersApiPlugin(): Plugin {
     configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const url = req.url?.split('?')[0] ?? '';
-        if (!url.startsWith('/api/orders') && !url.startsWith('/api/sessions')) {
+        if (
+          !url.startsWith('/api/orders') &&
+          !url.startsWith('/api/sessions') &&
+          !url.startsWith('/api/layout')
+        ) {
           return next();
         }
 
@@ -258,6 +264,19 @@ function ordersApiPlugin(): Plugin {
             store.orders = [];
             writeStore(store);
             return sendJson(res, 200, { ok: true });
+          }
+
+          // === FLOOR LAYOUT ===
+          if (req.method === 'GET' && url === '/api/layout') {
+            return sendJson(res, 200, Array.isArray(store.layout) ? store.layout : []);
+          }
+
+          if (req.method === 'PUT' && url === '/api/layout') {
+            const payload = await readJsonBody(req);
+            const tables = Array.isArray(payload.tables) ? payload.tables : [];
+            store.layout = tables;
+            writeStore(store);
+            return sendJson(res, 200, tables);
           }
 
           return sendJson(res, 405, { error: 'Method not allowed' });

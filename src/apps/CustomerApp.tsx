@@ -11,15 +11,20 @@ import {
   UtensilsCrossed,
   X,
 } from 'lucide-react';
-import { LOYALTY_PROGRAM } from '../data/loyaltyData';
 import {
   getDurationUntilOpen,
   isItemAvailableAt,
   isShopOpenAt,
   MENU_ITEMS,
-  MENU_META,
 } from '../data/menuData';
 import { TABLES } from '../data/tablesData';
+import {
+  fetchMenuCatalog,
+  fetchRestaurantSettings,
+  fetchTables,
+  getDefaultSettings,
+  subscribeToCatalogUpdates,
+} from '../services/catalogService';
 import {
   checkInTable,
   createOrder,
@@ -40,8 +45,11 @@ import type {
   CartItem,
   LoyaltyInfo,
   MenuAddon,
+  MenuCategoryRecord,
   MenuItem,
   MenuSource,
+  RestaurantSettings,
+  TableInfo,
   TableSession,
 } from '../types';
 
@@ -83,8 +91,13 @@ function getCurrentMinutes(): number {
 export function CustomerApp() {
   const initial = useMemo(getInitialTableFromUrl, []);
   const [currentMinutes, setCurrentMinutes] = useState<number>(getCurrentMinutes);
-  const shopOpen = isShopOpenAt(currentMinutes);
-  const durationToOpen = getDurationUntilOpen(currentMinutes);
+  const [settings, setSettings] = useState<RestaurantSettings>(getDefaultSettings);
+  const [tables, setTables] = useState<TableInfo[]>(TABLES);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(MENU_ITEMS);
+  const [menuCategories, setMenuCategories] = useState<MenuCategoryRecord[]>([]);
+
+  const shopOpen = isShopOpenAt(currentMinutes, settings);
+  const durationToOpen = getDurationUntilOpen(currentMinutes, settings);
   const prevShopOpenRef = useRef(shopOpen);
 
   const [tableNumber, setTableNumber] = useState(initial.tableNumber);
@@ -153,6 +166,23 @@ export function CustomerApp() {
   };
 
   useEffect(() => {
+    const loadCatalog = async () => {
+      const [cfg, tbls, catalog] = await Promise.all([
+        fetchRestaurantSettings(),
+        fetchTables(),
+        fetchMenuCatalog(),
+      ]);
+      setSettings(cfg);
+      setTables(tbls);
+      setMenuItems(catalog.items);
+      setMenuCategories(catalog.categories);
+    };
+    loadCatalog();
+    const unsubCatalog = subscribeToCatalogUpdates(loadCatalog);
+    return () => unsubCatalog();
+  }, []);
+
+  useEffect(() => {
     syncTableState(tableNumber);
     const unsub = subscribeToStoreUpdates(() => syncTableState(tableNumber));
     const timer = window.setInterval(() => syncTableState(tableNumber), 3000);
@@ -182,16 +212,26 @@ export function CustomerApp() {
     window.setTimeout(() => setToast(''), 3000);
   };
 
-  // Strictly show only dishes available at the current imported time
+  // Strictly show only in-stock dishes available at the current imported time
   const availableNowItems = useMemo(
-    () => MENU_ITEMS.filter((item) => isItemAvailableAt(item, currentMinutes)),
-    [currentMinutes]
+    () => menuItems.filter((item) => isItemAvailableAt(item, currentMinutes)),
+    [menuItems, currentMinutes]
   );
 
   const sourceScopedItems = useMemo(() => {
     if (sourceFilter === 'all') return availableNowItems;
     return availableNowItems.filter((it) => it.source === sourceFilter);
   }, [availableNowItems, sourceFilter]);
+
+  const categoryCoverMap = useMemo(() => {
+    const map: Record<string, string> = { ...CATEGORY_COVER_IMAGES };
+    for (const c of menuCategories) {
+      if (c.coverImage) {
+        map[c.name] = c.coverImage;
+      }
+    }
+    return map;
+  }, [menuCategories]);
 
   const categorySummaries = useMemo<CategorySummary[]>(() => {
     const map = new Map<string, { source: MenuSource; count: number; firstImage: string }>();
@@ -211,9 +251,9 @@ export function CustomerApp() {
       name,
       source: info.source,
       count: info.count,
-      image: CATEGORY_COVER_IMAGES[name] ?? info.firstImage,
+      image: categoryCoverMap[name] ?? info.firstImage,
     }));
-  }, [sourceScopedItems]);
+  }, [sourceScopedItems, categoryCoverMap]);
 
   useEffect(() => {
     if (
@@ -331,7 +371,7 @@ export function CustomerApp() {
     const addonCost = c.selectedAddons.reduce((a, b) => a + b.price, 0);
     return s + (c.item.price + addonCost) * c.quantity;
   }, 0);
-  const amountNeededForLoyalty = Math.max(0, LOYALTY_PROGRAM.minBillAmount + 1 - cartSubtotal);
+  const amountNeededForLoyalty = Math.max(0, settings.loyaltyMinBill + 1 - cartSubtotal);
 
   const handleSubmitOrder = async (notes: string, loyalty?: LoyaltyInfo) => {
     if (!shopOpen) {
@@ -396,7 +436,7 @@ export function CustomerApp() {
           <div className="flex min-w-0 items-center gap-2.5">
             <img
               src="/images/id-logo-maroon.png"
-              alt={MENU_META.name}
+              alt={settings.name}
               className="h-9 w-auto shrink-0 object-contain"
             />
             <div className="min-w-0">
@@ -743,6 +783,8 @@ export function CustomerApp() {
         nextTableOrderNo={nextOrderNo}
         guestCount={guestCount}
         items={cart}
+        loyaltyMinBill={settings.loyaltyMinBill}
+        taxNote={settings.taxNote}
         onClose={() => setCartOpen(false)}
         onUpdateQty={handleUpdateQty}
         onClear={() => setCart([])}
@@ -800,7 +842,7 @@ export function CustomerApp() {
                 Table Number
               </label>
               <div className="mt-2 grid grid-cols-4 gap-2">
-                {TABLES.map((t) => {
+                {tables.map((t) => {
                   const selected = t.number === tableNumber;
                   return (
                     <button

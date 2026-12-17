@@ -1,4 +1,4 @@
-import type { HourlyPoint } from '../../data/ownerBaselineData';
+import type { HourlyPoint } from '../../types';
 
 interface HourlySalesChartProps {
   data: HourlyPoint[];

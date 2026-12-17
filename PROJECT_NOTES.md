@@ -37,11 +37,15 @@
 
 ### Portal 2: Manager App (`/manager`)
 - Entry: [`src/apps/ManagerApp.tsx`](./src/apps/ManagerApp.tsx)
-- Components (`src/components/manager/`): `TableFloorView.tsx`, `ManagerQrSheet.tsx`
+- Components (`src/components/manager/`): `TableFloorView.tsx`, `ShopFloorCanvas.tsx`, `ManagerQrSheet.tsx`
+- Utilities & Layout Persistence: [`src/utils/floorGeometry.ts`](./src/utils/floorGeometry.ts), [`src/services/layoutService.ts`](./src/services/layoutService.ts)
 - Features:
-  - 3 tabs: `orders`, `tables`, `qr`.
   - Order lifecycle progression: `received` → `kitchen` → `delivered` with Web Audio chime alert on newly received orders.
-  - 12 tables ([`src/data/tablesData.ts`](./src/data/tablesData.ts)): `01`–`12` (`tbl_vdp_01`..`tbl_vdp_12`) across 3 zones (`Main Dining`, `Family Booth`, `Mall Atrium`) supporting check-in, guest count updates, and check-out.
+  - **Interactive Shop Floorplan & Booking Layout (`A–B–C–D`, `136 m²`):**
+    - Exact 4-corner shop geometry: **A–B = 16m** (`∠A = 90°`), **B–C = 10m** (`∠B = 90°`), **A–D = 7m**, and slanted wall **C–D ≈ 16.28m** (`10.62°`).
+    - **Booking Mode:** Click any table on the live SVG floorplan (or switch to Zone Cards) to seat guests, monitor live orders/bills, and vacate tables.
+    - **Edit Layout Mode:** Drag & drop tables across the floor, add presets (`2-Seat Round`, `4-Seat Rect`, `6-Seat Booth`, `8-Seat Family`), duplicate/remove tables, lock positions, snap to `0.25m` grid, rotate (`0°–180°`), and 1-click align flush/parallel with any of the 4 walls (`AB`, `BC`, `CD`, `AD`). Persisted via `/api/layout` (`data/store.json`) and `localStorage`.
+  - Default 12 tables ([`src/data/tablesData.ts`](./src/data/tablesData.ts)): `01`–`12` (`tbl_vdp_01`..`tbl_vdp_12`) across `Main Dining`, `Family Booth`, and `Mall Atrium`.
 
 ### Portal 3: Owner Dashboard (`/owner`)
 - Entry: [`src/apps/OwnerApp.tsx`](./src/apps/OwnerApp.tsx)
@@ -81,6 +85,7 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
+| `2026-12-17` | *feat/floor-layout* | Rithish / AI | Added interactive **A–B–C–D shop floorplan & booking layout** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°, C–D 16.28m, 136 m²`) in Manager Portal (`ShopFloorCanvas.tsx`, `floorGeometry.ts`, `layoutService.ts`, `TableFloorView.tsx`, `/api/layout`): drag/move, add, duplicate, remove, rotate, lock, and wall-align tables. |
 | `2026-12-17` | *docs/employee-1* | Rithish / AI | Activated **Employee No. 1**; added `EMPLOYEE_INSTRUCTIONS.md` with local setup, Sprint 1 implementation specs (`W-003` → `W-002` → `W-005` → `W-004`), product guardrails, and push workflow; updated `WORKS.md` & `README.md`. |
 | `2026-12-17` | `b9c6dfb` | Rithish / AI | Added `README.md`, living `PROJECT_NOTES.md`, `WORKS.md` (Project Head → Employee task board), GitHub Issue/PR templates, and `AGENTS.md` auto-update rules; untracked `tsconfig.app.tsbuildinfo` via `.gitignore`. |
 | `2026-12-17` | `c00eac7` | Rithish | Connected Supabase PostgreSQL (`place_table_order` RPC, `orders`, `order_items`, `table_sessions`) and Realtime sync across Customer, Manager, and Owner portals. |

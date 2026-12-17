@@ -180,12 +180,20 @@ function mapDbSession(row: DbSessionRow): TableSession {
   };
 }
 
-export async function fetchOrders(): Promise<Order[]> {
+export interface FetchStoreOptions {
+  includeSeed?: boolean;
+}
+
+export async function fetchOrders(options?: FetchStoreOptions): Promise<Order[]> {
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    let query = supabase
       .from('orders')
       .select('*, order_items(*)')
       .order('created_at', { ascending: false });
+    if (!options?.includeSeed) {
+      query = query.eq('is_seed', false);
+    }
+    const { data, error } = await query;
     if (!error && data) {
       return (data as DbOrderRow[]).map(mapDbOrder);
     }
@@ -202,12 +210,16 @@ export async function fetchOrders(): Promise<Order[]> {
   }
 }
 
-export async function fetchSessions(): Promise<TableSession[]> {
+export async function fetchSessions(options?: FetchStoreOptions): Promise<TableSession[]> {
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase
+    let query = supabase
       .from('table_sessions')
       .select('*, orders(id)')
       .order('check_in_at', { ascending: false });
+    if (!options?.includeSeed) {
+      query = query.eq('is_seed', false);
+    }
+    const { data, error } = await query;
     if (!error && data) {
       return (data as DbSessionRow[]).map(mapDbSession);
     }
@@ -499,8 +511,8 @@ export async function checkOutTable(tableNumber: string): Promise<void> {
 
 export async function clearAllDemoData(): Promise<void> {
   if (isSupabaseConfigured && supabase) {
-    await supabase.from('orders').delete().neq('id', '');
-    await supabase.from('table_sessions').delete().neq('id', '');
+    await supabase.from('orders').delete().eq('is_seed', false);
+    await supabase.from('table_sessions').delete().eq('is_seed', false);
   }
 
   try {

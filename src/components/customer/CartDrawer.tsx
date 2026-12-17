@@ -10,6 +10,8 @@ interface CartDrawerProps {
   nextTableOrderNo: number;
   guestCount: number;
   items: CartItem[];
+  loyaltyMinBill?: number;
+  taxNote?: string;
   onClose: () => void;
   onUpdateQty: (key: string, delta: number) => void;
   onClear: () => void;
@@ -22,6 +24,8 @@ export function CartDrawer({
   nextTableOrderNo,
   guestCount,
   items,
+  loyaltyMinBill,
+  taxNote,
   onClose,
   onUpdateQty,
   onClear,
@@ -40,8 +44,9 @@ export function CartDrawer({
     return sum + (ci.item.price + addonCost) * ci.quantity;
   }, 0);
 
-  const loyaltyThreshold = LOYALTY_PROGRAM.minBillAmount + 1; // > ₹100
-  const loyaltyEligible = subtotal > LOYALTY_PROGRAM.minBillAmount;
+  const effectiveMinBill = loyaltyMinBill ?? LOYALTY_PROGRAM.minBillAmount;
+  const loyaltyThreshold = effectiveMinBill + 1; // > ₹100
+  const loyaltyEligible = subtotal > effectiveMinBill;
   const amountNeeded = Math.max(0, loyaltyThreshold - subtotal);
   const progressPct = Math.min(100, Math.round((subtotal / loyaltyThreshold) * 100));
   const orderCode = `T${tableNumber}-${String(nextTableOrderNo).padStart(2, '0')}`;
@@ -272,7 +277,7 @@ export function CartDrawer({
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <p className="text-xs font-semibold text-[#6E6057]">Order Total</p>
-                <p className="text-[11px] text-[#9A8B7E]">{MENU_META.taxNote}</p>
+                <p className="text-[11px] text-[#9A8B7E]">{taxNote ?? MENU_META.taxNote}</p>
               </div>
               <p className="tabular-nums text-xl font-extrabold text-[#221815]">₹{subtotal}</p>
             </div>

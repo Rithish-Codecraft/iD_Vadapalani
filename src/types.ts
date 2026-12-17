@@ -30,6 +30,7 @@ export interface MenuItem {
   addons?: MenuAddon[];
   isVeg: boolean;
   isSignature?: boolean;
+  isAvailable?: boolean;
 }
 
 export interface CartItem {
@@ -93,4 +94,60 @@ export interface TableInfo {
   token: string;
   zone: string;
   seats: number;
+  isActive?: boolean;
+}
+
+export type TableShape = 'rect' | 'round' | 'booth';
+
+export type WallId = 'AB' | 'BC' | 'CD' | 'AD';
+
+export interface FloorTable extends TableInfo {
+  x: number; // Center X in meters (0..16)
+  y: number; // Center Y in meters (0..10)
+  width: number; // Width in meters
+  depth: number; // Depth in meters
+  rotation: number; // Degrees (0 = parallel to A-B, 90 = parallel to A-D/B-C, 10.62 = parallel to C-D)
+  shape: TableShape;
+  alignedWall?: WallId | null;
+  isLocked?: boolean;
+}
+
+export interface RestaurantSettings {
+  id: string;
+  name: string;
+  tagline: string;
+  taxNote: string;
+  openHour: number;
+  openMin: number;
+  closeHour: number;
+  closeMin: number;
+  loyaltyMinBill: number;
+  loyaltyPointsDivisor: number;
+  loyaltyRules: string[];
+}
+
+export interface MenuCategoryRecord {
+  id: string;
+  name: string;
+  source: MenuSource;
+  coverImage: string;
+  displayOrder: number;
+  isActive: boolean;
+}
+
+export interface LoyaltyMember {
+  phone: string;
+  name: string;
+  points: number;
+  visitsCount: number;
+  totalSpend: number;
+  updatedAt?: string;
+}
+
+export type OwnerTimeframe = 'today' | 'yesterday' | 'week';
+
+export interface HourlyPoint {
+  hourLabel: string;
+  customersIn: number;
+  sales: number;
 }

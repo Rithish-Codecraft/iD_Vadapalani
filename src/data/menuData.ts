@@ -893,26 +893,42 @@ export const SHOP_HOURS = {
   closeMin: 0,
 } as const;
 
-export function isShopOpenAt(totalMinutes: number): boolean {
-  const openMins = SHOP_HOURS.openHour * 60 + SHOP_HOURS.openMin;
-  const closeMins = SHOP_HOURS.closeHour * 60 + SHOP_HOURS.closeMin;
+export interface ShopHoursConfig {
+  openHour: number;
+  openMin?: number;
+  closeHour: number;
+  closeMin?: number;
+}
+
+export function isShopOpenAt(totalMinutes: number, hours?: ShopHoursConfig): boolean {
+  const openH = hours?.openHour ?? SHOP_HOURS.openHour;
+  const openM = hours?.openMin ?? SHOP_HOURS.openMin;
+  const closeH = hours?.closeHour ?? SHOP_HOURS.closeHour;
+  const closeM = hours?.closeMin ?? SHOP_HOURS.closeMin;
+  const openMins = openH * 60 + openM;
+  const closeMins = closeH * 60 + closeM;
   return totalMinutes >= openMins && totalMinutes < closeMins;
 }
 
-export function getDurationUntilOpen(totalMinutes: number): string {
-  const openMins = SHOP_HOURS.openHour * 60 + SHOP_HOURS.openMin;
+export function getDurationUntilOpen(totalMinutes: number, hours?: ShopHoursConfig): string {
+  const openH = hours?.openHour ?? SHOP_HOURS.openHour;
+  const openM = hours?.openMin ?? SHOP_HOURS.openMin;
+  const openMins = openH * 60 + openM;
   const diff =
     totalMinutes < openMins
       ? openMins - totalMinutes
       : 24 * 60 - totalMinutes + openMins;
-  const hours = Math.floor(diff / 60);
-  const mins = diff % 60;
-  if (hours > 0 && mins > 0) return `${hours}h ${mins}m`;
-  if (hours > 0) return `${hours}h`;
-  return `${mins}m`;
+  const hoursLeft = Math.floor(diff / 60);
+  const minsLeft = diff % 60;
+  if (hoursLeft > 0 && minsLeft > 0) return `${hoursLeft}h ${minsLeft}m`;
+  if (hoursLeft > 0) return `${hoursLeft}h`;
+  return `${minsLeft}m`;
 }
 
 export function isItemAvailableAt(item: MenuItem, totalMinutes: number): boolean {
+  if (item.isAvailable === false) {
+    return false;
+  }
   if (!item.timeWindows || item.timeWindows.length === 0) {
     return true;
   }

@@ -9,19 +9,60 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
-import {
-  OWNER_BASELINES,
-  type OwnerTimeframe,
-} from '../data/ownerBaselineData';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { TABLES } from '../data/tablesData';
+import { fetchTables, subscribeToCatalogUpdates } from '../services/catalogService';
+import { fetchLoyaltyMembers, subscribeToLoyaltyUpdates } from '../services/loyaltyService';
 import {
   fetchOrders,
   fetchSessions,
   subscribeToStoreUpdates,
 } from '../services/orderService';
 import { HourlySalesChart } from '../components/owner/HourlySalesChart';
-import type { Order, TableSession } from '../types';
+import type {
+  HourlyPoint,
+  LoyaltyMember,
+  Order,
+  OwnerTimeframe,
+  TableInfo,
+  TableSession,
+} from '../types';
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+
+function toIstDateKey(iso: string): string {
+  return new Date(new Date(iso).getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function getIstHour(iso: string): number {
+  return new Date(new Date(iso).getTime() + IST_OFFSET_MS).getUTCHours();
+}
+
+function getIstDateWindows() {
+  const nowIst = Date.now() + IST_OFFSET_MS;
+  const dayMs = 24 * 60 * 60 * 1000;
+  const weekKeys = new Set<string>();
+  for (let i = 0; i < 7; i += 1) {
+    weekKeys.add(new Date(nowIst - i * dayMs).toISOString().slice(0, 10));
+  }
+  return {
+    todayKey: new Date(nowIst).toISOString().slice(0, 10),
+    yesterdayKey: new Date(nowIst - dayMs).toISOString().slice(0, 10),
+    weekKeys,
+  };
+}
+
+function getHourSlotIndex(hour: number): number {
+  if (hour < 12) return 0;
+  if (hour < 14) return 1;
+  if (hour < 16) return 2;
+  if (hour < 18) return 3;
+  if (hour < 20) return 4;
+  if (hour < 22) return 5;
+  return 6;
+}
+
+const HOUR_SLOT_LABELS = ['10 AM', '12 PM', '2 PM', '4 PM', '6 PM', '8 PM', '10 PM'];
 
 function formatTime(iso?: string): string {
   if (!iso) return '—';
@@ -37,79 +78,123 @@ export function OwnerApp() {
   const [timeframe, setTimeframe] = useState<OwnerTimeframe>('today');
   const [orders, setOrders] = useState<Order[]>([]);
   const [sessions, setSessions] = useState<TableSession[]>([]);
+  const [tables, setTables] = useState<TableInfo[]>(TABLES);
+  const [loyaltyMembers, setLoyaltyMembers] = useState<LoyaltyMember[]>([]);
 
   useEffect(() => {
     document.title = 'Owner Dashboard · iD Vadapalani';
   }, []);
 
   const loadData = async () => {
-    const [o, s] = await Promise.all([fetchOrders(), fetchSessions()]);
+    const [o, s, t, l] = await Promise.all([
+      fetchOrders({ includeSeed: true }),
+      fetchSessions({ includeSeed: true }),
+      fetchTables(),
+      fetchLoyaltyMembers(),
+    ]);
     setOrders(o);
     setSessions(s);
+    setTables(t);
+    setLoyaltyMembers(l);
   };
 
   useEffect(() => {
     loadData();
-    const unsub = subscribeToStoreUpdates(loadData);
-    const timer = window.setInterval(loadData, 3000);
+    const unsubStore = subscribeToStoreUpdates(loadData);
+    const unsubCatalog = subscribeToCatalogUpdates(loadData);
+    const unsubLoyalty = subscribeToLoyaltyUpdates(loadData);
+    const timer = window.setInterval(loadData, 4000);
     return () => {
-      unsub();
+      unsubStore();
+      unsubCatalog();
+      unsubLoyalty();
       window.clearInterval(timer);
     };
   }, []);
 
-  const baseline = OWNER_BASELINES[timeframe];
-
-  // Merge live sessions & orders into "today" snapshot so every check-in/out & order reflects live
+  // Compute all analytics 100% from live Supabase tables
   const analytics = useMemo(() => {
+    const { todayKey, yesterdayKey, weekKeys } = getIstDateWindows();
+    const inScope = (iso: string) => {
+      const key = toIstDateKey(iso);
+      if (timeframe === 'today') return key === todayKey;
+      if (timeframe === 'yesterday') return key === yesterdayKey;
+      return weekKeys.has(key);
+    };
+
+    const scopedSessions = sessions.filter((s) => inScope(s.checkInAt));
+    const scopedOrders = orders.filter((o) => inScope(o.createdAt));
+
     const isToday = timeframe === 'today';
     const liveInSessions = sessions.filter((s) => s.status === 'in');
-    const liveOutSessions = sessions.filter((s) => s.status === 'out');
+    const scopedInSessions = scopedSessions.filter((s) => s.status === 'in');
+    const scopedOutSessions = scopedSessions.filter((s) => s.status === 'out');
 
-    const liveCustomersIn = isToday
-      ? liveInSessions.reduce((sum, s) => sum + s.guestCount, 0)
-      : 0;
-    const liveCustomersOut = isToday
-      ? liveOutSessions.reduce((sum, s) => sum + s.guestCount, 0)
-      : 0;
-
-    const customersIn = liveCustomersIn;
-    const customersOut = baseline.customersOut + liveCustomersOut;
+    const customersIn = scopedInSessions.reduce((sum, s) => sum + s.guestCount, 0);
+    const customersOut = scopedOutSessions.reduce((sum, s) => sum + s.guestCount, 0);
     const totalFootfall = customersIn + customersOut;
 
-    const liveRevenue = isToday ? orders.reduce((s, o) => s + o.totalAmount, 0) : 0;
-    const totalRevenue = baseline.baseRevenue + liveRevenue;
-    const totalOrders = baseline.baseOrders + (isToday ? orders.length : 0);
+    const avgDurationMins =
+      scopedSessions.length > 0
+        ? Math.round(
+            scopedSessions.reduce((sum, s) => sum + calcMins(s.checkInAt, s.checkOutAt), 0) /
+              scopedSessions.length
+          )
+        : 0;
+
+    const totalRevenue = scopedOrders.reduce((s, o) => s + o.totalAmount, 0);
+    const totalOrders = scopedOrders.length;
     const avgOrderValue = totalOrders > 0 ? Math.round(totalRevenue / totalOrders) : 0;
-    const loyaltyBills =
-      baseline.loyaltyBills + (isToday ? orders.filter((o) => o.totalAmount > 100).length : 0);
+    const loyaltyBills = scopedOrders.filter((o) => o.totalAmount > 100).length;
 
     // Category breakdown
     const catMap = new Map<
       string,
       { category: string; source: 'id-main' | 'chaat'; itemsSold: number; revenue: number }
     >();
-    for (const c of baseline.categories) {
-      catMap.set(c.category, { ...c });
-    }
-    if (isToday) {
-      for (const ord of orders) {
-        for (const it of ord.items) {
-          const cat = it.category || 'Other';
-          const existing = catMap.get(cat) ?? {
-            category: cat,
-            source: it.source || 'id-main',
-            itemsSold: 0,
-            revenue: 0,
-          };
-          existing.itemsSold += it.quantity;
-          existing.revenue += it.lineTotal;
-          catMap.set(cat, existing);
+    const dishMap = new Map<
+      string,
+      {
+        itemId: string;
+        name: string;
+        category: string;
+        image: string;
+        units: number;
+        revenue: number;
+      }
+    >();
+
+    for (const ord of scopedOrders) {
+      for (const it of ord.items) {
+        const cat = it.category || 'Other';
+        const existingCat = catMap.get(cat) ?? {
+          category: cat,
+          source: it.source || 'id-main',
+          itemsSold: 0,
+          revenue: 0,
+        };
+        existingCat.itemsSold += it.quantity;
+        existingCat.revenue += it.lineTotal;
+        catMap.set(cat, existingCat);
+
+        const existingDish = dishMap.get(it.itemId);
+        if (existingDish) {
+          existingDish.units += it.quantity;
+          existingDish.revenue += it.lineTotal;
+        } else {
+          dishMap.set(it.itemId, {
+            itemId: it.itemId,
+            name: it.name,
+            category: it.category || 'Menu',
+            image: it.image || '/images/dishes/id-001.webp',
+            units: it.quantity,
+            revenue: it.lineTotal,
+          });
         }
       }
     }
-    const categories = Array.from(catMap.values()).sort((a, b) => b.revenue - a.revenue);
 
+    const categories = Array.from(catMap.values()).sort((a, b) => b.revenue - a.revenue);
     const idMainRev = categories
       .filter((c) => c.source === 'id-main')
       .reduce((s, c) => s + c.revenue, 0);
@@ -117,63 +202,44 @@ export function OwnerApp() {
       .filter((c) => c.source === 'chaat')
       .reduce((s, c) => s + c.revenue, 0);
 
-    // Top dishes merge
-    const dishMap = new Map(baseline.topDishes.map((d) => [d.itemId, { ...d }]));
-    if (isToday) {
-      for (const ord of orders) {
-        for (const it of ord.items) {
-          const prev = dishMap.get(it.itemId);
-          if (prev) {
-            prev.units += it.quantity;
-            prev.revenue += it.lineTotal;
-          } else {
-            dishMap.set(it.itemId, {
-              itemId: it.itemId,
-              name: it.name,
-              category: it.category || 'Menu',
-              image: it.image || '/images/dishes/id-001.webp',
-              units: it.quantity,
-              revenue: it.lineTotal,
-            });
-          }
-        }
-      }
-    }
     const topDishes = Array.from(dishMap.values())
       .sort((a, b) => b.revenue - a.revenue)
       .slice(0, 6);
 
-    // Hourly chart
-    const hourly = baseline.hourly.map((h, idx) =>
-      isToday && idx === baseline.hourly.length - 1
-        ? {
-            ...h,
-            customersIn: h.customersIn + liveCustomersIn,
-            sales: h.sales + liveRevenue,
-          }
-        : h
-    );
+    // 7-slot hourly breakdown across 10 AM - 11 PM IST
+    const hourly: HourlyPoint[] = HOUR_SLOT_LABELS.map((hourLabel) => ({
+      hourLabel,
+      customersIn: 0,
+      sales: 0,
+    }));
+    for (const s of scopedSessions) {
+      const idx = getHourSlotIndex(getIstHour(s.checkInAt));
+      hourly[idx].customersIn += s.guestCount;
+    }
+    for (const o of scopedOrders) {
+      const idx = getHourSlotIndex(getIstHour(o.createdAt));
+      hourly[idx].sales += o.totalAmount;
+    }
 
-    // Unified In / Out activity rows
-    const liveRows = isToday
-      ? sessions.map((s) => ({
-          id: s.id,
-          tableNumber: s.tableNumber,
-          guestCount: s.guestCount,
-          customerName: s.customerName || 'Walk-in Guest',
-          checkInLabel: formatTime(s.checkInAt),
-          checkOutLabel: s.status === 'out' ? formatTime(s.checkOutAt) : 'Dining Now',
-          isIn: s.status === 'in',
-          durationMins: calcMins(s.checkInAt, s.checkOutAt),
-          orderCount: s.orderIds.length,
-          totalSpent: s.totalSpent,
-        }))
-      : [];
+    // Order count per session (scoped + cross-checked against order.sessionId)
+    const orderCountBySession = new Map<string, number>();
+    for (const o of scopedOrders) {
+      if (o.sessionId) {
+        orderCountBySession.set(o.sessionId, (orderCountBySession.get(o.sessionId) ?? 0) + 1);
+      }
+    }
 
-    const historicalRows = baseline.recentOutSessions.map((r) => ({
-      ...r,
-      customerName: r.customerName || 'Walk-in Guest',
-      isIn: false,
+    const activityRows = scopedSessions.map((s) => ({
+      id: s.id,
+      tableNumber: s.tableNumber,
+      guestCount: s.guestCount,
+      customerName: s.customerName || 'Walk-in Guest',
+      checkInLabel: formatTime(s.checkInAt),
+      checkOutLabel: s.status === 'out' ? formatTime(s.checkOutAt) : 'Dining Now',
+      isIn: s.status === 'in',
+      durationMins: calcMins(s.checkInAt, s.checkOutAt),
+      orderCount: orderCountBySession.get(s.id) ?? s.orderIds.length,
+      totalSpent: s.totalSpent,
     }));
 
     return {
@@ -181,7 +247,7 @@ export function OwnerApp() {
       customersOut,
       totalFootfall,
       occupiedTables: isToday ? liveInSessions.length : 0,
-      avgDurationMins: baseline.avgDurationMins,
+      avgDurationMins,
       totalRevenue,
       totalOrders,
       avgOrderValue,
@@ -191,9 +257,9 @@ export function OwnerApp() {
       categories,
       topDishes,
       hourly,
-      activityRows: [...liveRows, ...historicalRows],
+      activityRows,
     };
-  }, [timeframe, baseline, orders, sessions]);
+  }, [timeframe, orders, sessions]);
 
   const handleExportCsv = () => {
     const header = 'Category,Menu Brand,Items Sold,Revenue (INR)\n';
@@ -290,7 +356,7 @@ export function OwnerApp() {
             </h2>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1E5631]/10 px-3 py-1 text-[11px] font-bold text-[#1E5631]">
               <span className="h-2 w-2 animate-pulse rounded-full bg-[#1E5631]" />
-              {analytics.occupiedTables} / 12 Tables Seated Now
+              {analytics.occupiedTables} / {tables.length} Tables Seated Now
             </span>
           </div>
 
@@ -353,7 +419,7 @@ export function OwnerApp() {
                 Live Table Occupancy Pulse
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
-                {TABLES.map((t) => {
+                {tables.map((t) => {
                   const ses = sessions.find(
                     (s) => s.tableNumber === t.number && s.status === 'in'
                   );
@@ -585,6 +651,69 @@ export function OwnerApp() {
                     </td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {/* SECTION 5: iD LOYALTY MEMBERS LEADERBOARD (LIVE DB) */}
+        <section className="rounded-2xl border border-[#E4D8C5] bg-white p-5 shadow-sm">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <Award className="h-4 w-4 text-[#C98A1C]" />
+                <h3 className="font-display text-base font-bold text-[#241914]">
+                  iD Loyalty Members
+                </h3>
+              </div>
+              <p className="text-xs text-[#6B5B4E]">
+                Enrolled diners earning 1 pt per ₹20 on eligible bills exceeding ₹100
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+              <span className="rounded-full bg-[#C98A1C]/15 px-3 py-1 text-[#94620D]">
+                {loyaltyMembers.length} Members
+              </span>
+              <span className="rounded-full bg-[#7A1F18]/10 px-3 py-1 text-[#7A1F18]">
+                {loyaltyMembers.reduce((s, m) => s + m.points, 0)} Active Points
+              </span>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[540px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#E4D8C5] text-[11px] uppercase tracking-wide text-[#6B5B4E]">
+                  <th className="py-2.5 pr-3">Member</th>
+                  <th className="py-2.5 px-3">Mobile</th>
+                  <th className="py-2.5 px-3">Visits</th>
+                  <th className="py-2.5 px-3">Points Balance</th>
+                  <th className="py-2.5 pl-3 text-right">Lifetime Spend</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F2EAE0]">
+                {loyaltyMembers.map((member) => (
+                  <tr key={member.phone} className="hover:bg-[#FAF6F0]">
+                    <td className="py-2.5 pr-3 font-extrabold text-[#241914]">{member.name}</td>
+                    <td className="py-2.5 px-3 tabular-nums text-[#5C4E44]">{member.phone}</td>
+                    <td className="py-2.5 px-3 tabular-nums">{member.visitsCount}</td>
+                    <td className="py-2.5 px-3">
+                      <span className="rounded-full bg-[#1E5631]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#1E5631]">
+                        {member.points} pts
+                      </span>
+                    </td>
+                    <td className="py-2.5 pl-3 text-right tabular-nums font-extrabold text-[#7A1F18]">
+                      ₹{member.totalSpend.toLocaleString('en-IN')}
+                    </td>
+                  </tr>
+                ))}
+                {loyaltyMembers.length === 0 && (
+                  <tr>
+                    <td colSpan={5} className="py-6 text-center text-[#8C7B6E]">
+                      No loyalty members recorded yet.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
