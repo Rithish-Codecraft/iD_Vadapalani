@@ -144,10 +144,10 @@ export function ShopFloorCanvas({
   };
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#E2ECE5] bg-white shadow-xs select-none">
+    <div className="relative overflow-hidden rounded-2xl border border-[#CFE5D5] bg-white shadow-xs select-none">
       {/* Minimal Drag Coordinate HUD (only while dragging) */}
       {drag?.moved && dragPreviewTable && (
-        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-[#1B2A1E]/90 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-[#0F2918]/90 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-sm">
           X {dragPreviewTable.x.toFixed(1)}m · Y {dragPreviewTable.y.toFixed(1)}m
           {drag.activeWall ? ` · ${drag.activeWall}` : ''}
         </div>
@@ -167,16 +167,16 @@ export function ShopFloorCanvas({
             <polygon points="0,0 16,0 16,10 0,7" />
           </clipPath>
           <pattern id="grid-1m" width="1" height="1" patternUnits="userSpaceOnUse">
-            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#E2ECE5" strokeWidth="0.02" />
+            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#D7E9DC" strokeWidth="0.02" />
           </pattern>
           <filter id="table-shadow" x="-15%" y="-15%" width="130%" height="130%">
-            <feDropShadow dx="0" dy="0.04" stdDeviation="0.045" floodColor="#1B2A1E" floodOpacity="0.08" />
+            <feDropShadow dx="0" dy="0.04" stdDeviation="0.045" floodColor="#0F2918" floodOpacity="0.08" />
           </filter>
         </defs>
 
         {/* Clean Floor Surface & 1m Hairline Grid */}
         <g clipPath="url(#shop-floor-clip)">
-          <polygon points="0,0 16,0 16,10 0,7" fill="#F6FAF7" />
+          <polygon points="0,0 16,0 16,10 0,7" fill="#F4FAF6" />
           <rect x="0" y="0" width="16" height="10" fill="url(#grid-1m)" />
         </g>
 
@@ -190,7 +190,7 @@ export function ShopFloorCanvas({
               y1={wall.y1}
               x2={wall.x2}
               y2={wall.y2}
-              stroke={isSnapping ? '#F59F00' : '#1B2A1E'}
+              stroke={isSnapping ? '#D97706' : '#0F2918'}
               strokeWidth={isSnapping ? '0.16' : '0.11'}
               strokeLinecap="round"
             />
@@ -198,7 +198,7 @@ export function ShopFloorCanvas({
         })}
 
         {/* Minimal Outer Dimension Guides */}
-        <g fill="#526657" stroke="#D1E2D6" strokeWidth="0.025">
+        <g fill="#3F5E4A" stroke="#B7D9C1" strokeWidth="0.025">
           {/* Top A-B: 16 m */}
           <line x1="0" y1="-0.45" x2="16" y2="-0.45" />
           <text
@@ -270,7 +270,7 @@ export function ShopFloorCanvas({
             y={c.y + c.dy}
             textAnchor="middle"
             dominantBaseline="central"
-            fill="#526657"
+            fill="#3F5E4A"
             fontSize="0.34"
             fontWeight="700"
           >
@@ -326,7 +326,7 @@ export function ShopFloorCanvas({
                     rx={table.width / 2 + 0.11}
                     ry={table.depth / 2 + 0.11}
                     fill="none"
-                    stroke="#1B2A1E"
+                    stroke="#0F2918"
                     strokeWidth="0.045"
                   />
                 ) : (
@@ -337,7 +337,7 @@ export function ShopFloorCanvas({
                     height={table.depth + 0.22}
                     rx="0.24"
                     fill="none"
-                    stroke="#1B2A1E"
+                    stroke="#0F2918"
                     strokeWidth="0.045"
                   />
                 ))}

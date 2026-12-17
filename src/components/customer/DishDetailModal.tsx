@@ -40,24 +40,24 @@ export function DishDetailModal({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-[2px] sm:items-center sm:p-4">
       <div className="w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl">
-        <div className="relative aspect-[16/10] w-full bg-[#F4F8F5]">
+        <div className="relative aspect-[16/10] w-full bg-[#E6F3EA]">
           <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20" />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dish preview"
-            className="absolute right-3.5 top-3.5 rounded-full bg-white/95 p-2 text-[#1B2A1E] shadow-md hover:bg-white cursor-pointer"
+            className="absolute right-3.5 top-3.5 rounded-full bg-white/95 p-2 text-[#0F2918] shadow-md hover:bg-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="absolute bottom-3 left-4 flex items-center gap-2">
-            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#1B2A1E]">
+            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-[#0F2918]">
               {item.category}
             </span>
             {item.isSignature && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#F59F00] px-2.5 py-1 text-[11px] font-bold text-white">
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#D97706] px-2.5 py-1 text-[11px] font-bold text-white">
                 <Star className="h-3 w-3 fill-white text-white" />
                 Bestseller
               </span>
@@ -69,30 +69,30 @@ export function DishDetailModal({
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] border border-[#2F9E44]">
-                  <span className="h-2 w-2 rounded-full bg-[#2F9E44]" />
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] border border-[#16A34A]">
+                  <span className="h-2 w-2 rounded-full bg-[#16A34A]" />
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#526657]">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#3F5E4A]">
                   {isChaat ? 'Chaat by iD' : 'iD Vadapalani'}
                 </span>
                 {item.spiceLevel && (
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#FFF9DB] px-2 py-0.5 text-[10px] font-bold text-[#B37400]">
+                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
                     <Flame className="h-2.5 w-2.5" />
                     {SPICE_LABELS[item.spiceLevel]}
                   </span>
                 )}
               </div>
-              <h2 className="font-display mt-1.5 text-xl font-bold text-[#1B2A1E]">{item.name}</h2>
+              <h2 className="font-display mt-1.5 text-xl font-bold text-[#0F2918]">{item.name}</h2>
               {item.shortDesc && (
-                <p className="mt-1 text-xs font-medium text-[#526657]">{item.shortDesc}</p>
+                <p className="mt-1 text-xs font-medium text-[#3F5E4A]">{item.shortDesc}</p>
               )}
             </div>
-            <span className="tabular-nums text-xl font-extrabold text-[#2F9E44]">₹{total}</span>
+            <span className="tabular-nums text-xl font-extrabold text-[#15803D]">₹{total}</span>
           </div>
 
           {item.addons && item.addons.length > 0 && (
-            <div className="mt-4 border-t border-[#E2ECE5] pt-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-[#526657]">
+            <div className="mt-4 border-t border-[#CFE5D5] pt-3">
+              <p className="text-xs font-bold uppercase tracking-wide text-[#3F5E4A]">
                 Customize Add-ons
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -106,8 +106,8 @@ export function DishDetailModal({
                       onClick={() => toggleAddon(addon)}
                       className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                         active
-                          ? 'border-[#F59F00] bg-[#F59F00] text-white'
-                          : 'border-[#E2ECE5] bg-[#F4F8F5] text-[#1B2A1E]'
+                          ? 'border-[#15803D] bg-[#15803D] text-white'
+                          : 'border-[#CFE5D5] bg-[#E6F3EA] text-[#0F2918]'
                       } disabled:cursor-not-allowed`}
                     >
                       {active ? '✓ ' : '+ '}
@@ -128,13 +128,13 @@ export function DishDetailModal({
                   setSelectedAddons([]);
                   onClose();
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2F9E44] py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#258237] cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#15803D] py-3.5 text-sm font-extrabold text-white shadow-lg transition hover:bg-[#14532D] cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 Add to Order · ₹{total}
               </button>
             ) : (
-              <div className="rounded-full bg-[#F4F8F5] py-3 text-center text-xs font-bold text-[#526657]">
+              <div className="rounded-full bg-[#E6F3EA] py-3 text-center text-xs font-bold text-[#3F5E4A]">
                 Closed - Open in {durationToOpen}
               </div>
             )}

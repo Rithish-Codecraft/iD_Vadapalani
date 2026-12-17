@@ -33,7 +33,10 @@ export function CategoryShowcase({
   accentSource,
   onSelectCategory,
 }: CategoryShowcaseProps) {
-  const railColor = accentSource === 'chaat' ? 'bg-[#F59F00]' : 'bg-[#2F9E44]';
+  const railColor =
+    accentSource === 'chaat'
+      ? 'bg-gradient-to-b from-[#B45309] to-[#D97706]'
+      : 'bg-gradient-to-b from-[#14532D] to-[#16A34A]';
 
   return (
     <div className="relative mx-auto mt-4 max-w-xl py-4">
@@ -52,10 +55,10 @@ export function CategoryShowcase({
               key={cat.name}
               type="button"
               onClick={() => onSelectCategory(cat.name)}
-              className="group relative flex w-full items-center rounded-2xl border border-[#E2ECE5] bg-white py-4 pl-14 pr-12 text-left shadow-[0_8px_24px_rgba(27,42,30,0.06)] transition-all hover:-translate-y-0.5 hover:border-[#2F9E44]/40 hover:shadow-[0_12px_28px_rgba(47,158,68,0.12)] active:scale-[0.99] cursor-pointer"
+              className="group relative flex w-full items-center rounded-2xl border border-[#CFE5D5] bg-white py-4 pl-14 pr-12 text-left shadow-[0_8px_24px_rgba(15,41,24,0.07)] transition-all hover:-translate-y-0.5 hover:border-[#15803D]/50 hover:shadow-[0_12px_28px_rgba(21,128,61,0.14)] active:scale-[0.99] cursor-pointer"
             >
               {/* Overhanging Left Circular Dish Photo */}
-              <div className="absolute -left-9 top-1/2 h-[70px] w-[70px] -translate-y-1/2 overflow-hidden rounded-full border-4 border-white bg-[#F4F8F5] shadow-[0_6px_18px_rgba(27,42,30,0.16)] sm:-left-10 sm:h-[78px] sm:w-[78px]">
+              <div className="absolute -left-9 top-1/2 h-[70px] w-[70px] -translate-y-1/2 overflow-hidden rounded-full border-4 border-white bg-[#E6F3EA] shadow-[0_6px_18px_rgba(15,41,24,0.16)] sm:-left-10 sm:h-[78px] sm:w-[78px]">
                 <img
                   src={cat.image}
                   alt={cat.name}
@@ -67,24 +70,24 @@ export function CategoryShowcase({
               {/* Center Title & Count */}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-lg font-bold tracking-tight text-[#1B2A1E] sm:text-xl">
+                  <h2 className="font-display text-lg font-bold tracking-tight text-[#0F2918] sm:text-xl">
                     {cat.name}
                   </h2>
                   {accentSource === 'all' && isChaat && (
-                    <span className="rounded-full border border-[#FFE066] bg-[#FFF9DB] px-2 py-0.5 text-[10px] font-bold text-[#B37400]">
+                    <span className="rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
                       Chaat by iD
                     </span>
                   )}
                 </div>
-                <p className="mt-0.5 text-xs font-semibold text-[#526657]">
+                <p className="mt-0.5 text-xs font-semibold text-[#3F5E4A]">
                   {cat.count} {cat.count === 1 ? 'item' : 'items'}
                 </p>
               </div>
 
               {/* Overhanging Right Circular Chevron */}
               <span
-                className={`absolute -right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_5px_14px_rgba(27,42,30,0.1)] ring-1 ring-[#E2ECE5] transition-transform group-hover:translate-x-0.5 ${
-                  isChaat ? 'text-[#F59F00]' : 'text-[#2F9E44]'
+                className={`absolute -right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_5px_14px_rgba(15,41,24,0.1)] ring-1 ring-[#CFE5D5] transition-transform group-hover:translate-x-0.5 ${
+                  isChaat ? 'text-[#D97706]' : 'text-[#15803D]'
                 }`}
               >
                 <ChevronRight className="h-5 w-5 stroke-[2.5]" />

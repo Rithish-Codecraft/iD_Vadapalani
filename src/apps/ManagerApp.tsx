@@ -245,8 +245,8 @@ export function ManagerApp() {
       title: 'Order Received',
       subtitle: 'Awaiting manager accept',
       items: received,
-      accent: 'border-t-4 border-t-[#F59F00]',
-      badge: 'bg-[#F59F00] text-white',
+      accent: 'border-t-4 border-t-[#D97706]',
+      badge: 'bg-[#D97706] text-white',
       icon: ClipboardCheck,
     },
     {
@@ -254,8 +254,8 @@ export function ManagerApp() {
       title: 'In Kitchen',
       subtitle: 'Cooking at station',
       items: kitchen,
-      accent: 'border-t-4 border-t-[#2F9E44]',
-      badge: 'bg-[#2F9E44] text-white',
+      accent: 'border-t-4 border-t-[#15803D]',
+      badge: 'bg-[#15803D] text-white',
       icon: ChefHat,
     },
     {
@@ -263,19 +263,19 @@ export function ManagerApp() {
       title: 'Order Delivered',
       subtitle: 'Served at guest table',
       items: delivered,
-      accent: 'border-t-4 border-t-[#3B82F6]',
-      badge: 'bg-[#3B82F6] text-white',
+      accent: 'border-t-4 border-t-[#2563EB]',
+      badge: 'bg-[#2563EB] text-white',
       icon: CheckCircle2,
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7FAF8]">
-      {/* Isolated Manager Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-[#E2ECE5] bg-white/95 backdrop-blur-md">
+    <div className="min-h-screen bg-[#F0F7F2]">
+      {/* Signature Deep Botanical Green Manager Header */}
+      <header className="no-print sticky top-0 z-30 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#15803D] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-[#2F9E44] px-1.5 shadow-sm">
+            <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
               <img
                 src="/images/id-logo-white.png"
                 alt="iD"
@@ -283,24 +283,24 @@ export function ManagerApp() {
               />
             </span>
             <div>
-              <h1 className="font-display text-lg font-bold leading-tight text-[#1B2A1E]">
+              <h1 className="font-display text-lg font-bold leading-tight text-white">
                 Manager &amp; Kitchen Portal
               </h1>
-              <p className="text-[11px] font-medium text-[#526657]">
+              <p className="text-[11px] font-medium text-[#DCFCE7]">
                 iD Vadapalani · Nexus Vijaya Mall Operations
               </p>
             </div>
           </div>
 
           {/* Manager-Only Tabs */}
-          <div className="flex items-center gap-1 rounded-xl border border-[#E2ECE5] bg-[#F4F8F5] p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-white/20 bg-white/15 p-1 backdrop-blur-xs">
             <button
               type="button"
               onClick={() => setTab('orders')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'orders'
-                  ? 'bg-[#2F9E44] text-white shadow-sm'
-                  : 'text-[#526657] hover:text-[#1B2A1E]'
+                  ? 'bg-white text-[#14532D] shadow-xs'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <ChefHat className="h-3.5 w-3.5" />
@@ -311,8 +311,8 @@ export function ManagerApp() {
               onClick={() => setTab('tables')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'tables'
-                  ? 'bg-[#2F9E44] text-white shadow-sm'
-                  : 'text-[#526657] hover:text-[#1B2A1E]'
+                  ? 'bg-white text-[#14532D] shadow-xs'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -323,8 +323,8 @@ export function ManagerApp() {
               onClick={() => setTab('menu')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'menu'
-                  ? 'bg-[#2F9E44] text-white shadow-sm'
-                  : 'text-[#526657] hover:text-[#1B2A1E]'
+                  ? 'bg-white text-[#14532D] shadow-xs'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <UtensilsCrossed className="h-3.5 w-3.5" />
@@ -340,8 +340,8 @@ export function ManagerApp() {
               onClick={() => setTab('qr')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'qr'
-                  ? 'bg-[#2F9E44] text-white shadow-sm'
-                  : 'text-[#526657] hover:text-[#1B2A1E]'
+                  ? 'bg-white text-[#14532D] shadow-xs'
+                  : 'text-white/90 hover:text-white'
               }`}
             >
               <QrCode className="h-3.5 w-3.5" />
@@ -355,20 +355,20 @@ export function ManagerApp() {
         {tab === 'orders' && (
           <>
             {/* Operations Toolbar */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E2ECE5] bg-white p-4 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#CFE5D5] bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EBFBEE] px-2.5 py-1 text-[11px] font-bold text-[#2F9E44]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#2F9E44]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-2.5 py-1 text-[11px] font-bold text-[#15803D]">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#16A34A]" />
                   {isSupabaseConfigured ? 'Cloud DB Live' : 'Live KOT Sync'}
                 </span>
 
                 <div className="flex items-center gap-1.5">
-                  <Filter className="h-3.5 w-3.5 text-[#526657]" />
+                  <Filter className="h-3.5 w-3.5 text-[#3F5E4A]" />
                   <select
                     aria-label="Filter by table number"
                     value={tableFilter}
                     onChange={(e) => setTableFilter(e.target.value)}
-                    className="rounded-xl border border-[#D1E2D6] bg-[#F4F8F5] px-2.5 py-1.5 text-xs font-bold text-[#1B2A1E] focus:outline-none cursor-pointer"
+                    className="rounded-xl border border-[#B7D9C1] bg-[#E6F3EA] px-2.5 py-1.5 text-xs font-bold text-[#0F2918] focus:outline-none cursor-pointer"
                   >
                     <option value="ALL">All Tables ({orders.length})</option>
                     {floorTables.map((t) => (
@@ -386,8 +386,8 @@ export function ManagerApp() {
                   onClick={() => setSoundOn((s) => !s)}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                     soundOn
-                      ? 'border-[#2F9E44]/30 bg-[#EBFBEE] text-[#2F9E44]'
-                      : 'border-[#E2ECE5] bg-[#F4F8F5] text-[#526657]'
+                      ? 'border-[#15803D]/30 bg-[#DCFCE7] text-[#15803D]'
+                      : 'border-[#CFE5D5] bg-[#E6F3EA] text-[#3F5E4A]'
                   }`}
                 >
                   {soundOn ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
@@ -397,7 +397,7 @@ export function ManagerApp() {
                 <button
                   type="button"
                   onClick={handleAddSampleOrder}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#2F9E44]/30 bg-[#EBFBEE] px-3 py-1.5 text-xs font-bold text-[#2F9E44] hover:bg-[#D3F9D8] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#15803D]/30 bg-[#E6F3EA] px-3 py-1.5 text-xs font-bold text-[#15803D] hover:bg-[#DCFCE7] transition cursor-pointer"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   Add Sample Order
@@ -407,7 +407,7 @@ export function ManagerApp() {
                   <button
                     type="button"
                     onClick={handleClearDemo}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#D1E2D6] bg-white px-3 py-1.5 text-xs font-bold text-[#526657] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#B7D9C1] bg-white px-3 py-1.5 text-xs font-bold text-[#3F5E4A] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Reset Queue
@@ -423,14 +423,14 @@ export function ManagerApp() {
                 return (
                   <div
                     key={col.status}
-                    className={`flex flex-col rounded-2xl border border-[#E2ECE5] bg-[#F4F8F5] p-3.5 ${col.accent}`}
+                    className={`flex flex-col rounded-2xl border border-[#CFE5D5] bg-[#E6F3EA] p-3.5 ${col.accent}`}
                   >
                     <div className="mb-3 flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-[#1B2A1E]" />
+                        <Icon className="h-4 w-4 text-[#0F2918]" />
                         <div>
-                          <h2 className="text-sm font-bold text-[#1B2A1E]">{col.title}</h2>
-                          <p className="text-[11px] text-[#526657]">{col.subtitle}</p>
+                          <h2 className="text-sm font-bold text-[#0F2918]">{col.title}</h2>
+                          <p className="text-[11px] text-[#3F5E4A]">{col.subtitle}</p>
                         </div>
                       </div>
                       <span
@@ -442,32 +442,32 @@ export function ManagerApp() {
 
                     <div className="space-y-3">
                       {col.items.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-[#D1E2D6] bg-white/80 p-6 text-center text-xs text-[#7A8E7E]">
+                        <div className="rounded-xl border border-dashed border-[#B7D9C1] bg-white/80 p-6 text-center text-xs text-[#688773]">
                           No orders in {col.title}
                         </div>
                       ) : (
                         col.items.map((order) => (
                           <div
                             key={order.id}
-                            className="rounded-2xl border border-[#E2ECE5] bg-white p-4 shadow-sm"
+                            className="rounded-2xl border border-[#CFE5D5] bg-white p-4 shadow-sm"
                           >
                             {/* Organized by Table No. & Table Order No. */}
-                            <div className="flex items-center justify-between border-b border-[#E2ECE5] pb-2.5">
+                            <div className="flex items-center justify-between border-b border-[#CFE5D5] pb-2.5">
                               <div className="flex items-center gap-2">
-                                <span className="rounded-xl bg-[#1B2A1E] px-2.5 py-1 text-xs font-extrabold text-white">
+                                <span className="rounded-xl bg-[#14532D] px-2.5 py-1 text-xs font-extrabold text-white">
                                   Table {order.tableNumber}
                                 </span>
-                                <span className="rounded-lg bg-[#FFF9DB] px-2 py-1 text-xs font-extrabold text-[#B37400]">
+                                <span className="rounded-lg bg-[#DCFCE7] px-2 py-1 text-xs font-extrabold text-[#15803D]">
                                   Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
                                 </span>
                               </div>
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#526657]">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#3F5E4A]">
                                 <Clock className="h-3 w-3" />
                                 {formatElapsed(order.createdAt)}
                               </span>
                             </div>
 
-                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#7A8E7E]">
+                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#688773]">
                               <span>
                                 Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} ·{' '}
                                 {order.id}
@@ -486,21 +486,21 @@ export function ManagerApp() {
                                       <img
                                         src={it.image}
                                         alt={it.name}
-                                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-[#E2ECE5]"
+                                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-[#CFE5D5]"
                                       />
                                     )}
                                     <div className="min-w-0">
-                                      <p className="truncate font-bold text-[#1B2A1E]">
+                                      <p className="truncate font-bold text-[#0F2918]">
                                         {it.quantity}× {it.name}
                                       </p>
                                       {it.addons && it.addons.length > 0 && (
-                                        <p className="text-[11px] text-[#B37400]">
+                                        <p className="text-[11px] text-[#92400E]">
                                           + {it.addons.join(', ')}
                                         </p>
                                       )}
                                     </div>
                                   </div>
-                                  <span className="tabular-nums shrink-0 font-bold text-[#526657]">
+                                  <span className="tabular-nums shrink-0 font-bold text-[#3F5E4A]">
                                     ₹{it.lineTotal}
                                   </span>
                                 </li>
@@ -508,13 +508,13 @@ export function ManagerApp() {
                             </ul>
 
                             {order.notes && (
-                              <div className="mt-2.5 rounded-lg bg-[#FFF9DB] px-2.5 py-1.5 text-[11px] font-semibold text-[#B37400]">
+                              <div className="mt-2.5 rounded-lg bg-[#FEF3C7] px-2.5 py-1.5 text-[11px] font-semibold text-[#92400E]">
                                 Note: {order.notes}
                               </div>
                             )}
 
                             {order.loyalty && (order.loyalty.name || order.loyalty.phone) && (
-                              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#EBFBEE] px-2.5 py-1.5 text-[11px] font-semibold text-[#2F9E44]">
+                              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#DCFCE7] px-2.5 py-1.5 text-[11px] font-semibold text-[#15803D]">
                                 <Award className="h-3.5 w-3.5 shrink-0" />
                                 <span>
                                   {order.loyalty.name || 'Guest'}{' '}
@@ -523,8 +523,8 @@ export function ManagerApp() {
                               </div>
                             )}
 
-                            <div className="mt-3 flex items-center justify-between border-t border-[#E2ECE5] pt-3">
-                              <span className="tabular-nums text-sm font-extrabold text-[#1B2A1E]">
+                            <div className="mt-3 flex items-center justify-between border-t border-[#CFE5D5] pt-3">
+                              <span className="tabular-nums text-sm font-extrabold text-[#0F2918]">
                                 ₹{order.totalAmount}
                               </span>
 
@@ -533,7 +533,7 @@ export function ManagerApp() {
                                   type="button"
                                   disabled={updatingId === order.id}
                                   onClick={() => handleAdvance(order.id, 'kitchen')}
-                                  className="rounded-xl bg-[#F59F00] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#D98C00] disabled:opacity-50 cursor-pointer"
+                                  className="rounded-xl bg-[#D97706] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B45309] disabled:opacity-50 cursor-pointer"
                                 >
                                   Accept → Send to Kitchen
                                 </button>
@@ -544,14 +544,14 @@ export function ManagerApp() {
                                   type="button"
                                   disabled={updatingId === order.id}
                                   onClick={() => handleAdvance(order.id, 'delivered')}
-                                  className="rounded-xl bg-[#2F9E44] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#258237] disabled:opacity-50 cursor-pointer"
+                                  className="rounded-xl bg-[#15803D] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#14532D] disabled:opacity-50 cursor-pointer"
                                 >
                                   Mark Order Delivered ✓
                                 </button>
                               )}
 
                               {order.status === 'delivered' && (
-                                <span className="rounded-xl bg-[#EFF6FF] px-3 py-1.5 text-xs font-bold text-[#1E3A8A]">
+                                <span className="rounded-xl bg-[#DBEAFE] px-3 py-1.5 text-xs font-bold text-[#1E3A8A]">
                                   Delivered ✓
                                 </span>
                               )}

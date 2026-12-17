@@ -423,18 +423,18 @@ export function CustomerApp() {
     selectedCategory === null && !search.trim() && quickFilter === null;
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] pb-32">
+    <div className="min-h-screen bg-[#F0F7F2] pb-32">
       {toast && (
-        <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full bg-[#2F9E44] px-4 py-1.5 text-xs font-bold text-white shadow-lg">
+        <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full bg-[#14532D] px-4 py-1.5 text-xs font-bold text-white shadow-lg">
           {toast}
         </div>
       )}
 
-      {/* 1. Compressed Single-Row Top Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E2ECE5] bg-white/95 backdrop-blur-md">
+      {/* 1. Signature Deep Botanical Green Single-Row Header */}
+      <header className="sticky top-0 z-40 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#15803D] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-[#2F9E44] px-1.5 shadow-sm">
+            <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
               <img
                 src="/images/id-logo-white.png"
                 alt={settings.name}
@@ -443,17 +443,17 @@ export function CustomerApp() {
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-display truncate text-base font-bold tracking-tight text-[#1B2A1E]">
+                <span className="font-display truncate text-base font-bold tracking-tight text-white">
                   Vadapalani
                 </span>
                 <span
                   title="100% Pure Veg"
-                  className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border border-[#2F9E44]"
+                  className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border border-white/80"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2F9E44]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
                 </span>
               </div>
-              <p className="truncate text-[10px] font-medium text-[#526657]">
+              <p className="truncate text-[10px] font-medium text-[#DCFCE7]">
                 Nexus Vijaya Mall · Pure Veg
               </p>
             </div>
@@ -462,9 +462,9 @@ export function CustomerApp() {
           <button
             type="button"
             onClick={() => setBookingModalOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2F9E44] px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-[#258237] transition cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#14532D] shadow-sm hover:bg-[#DCFCE7] transition cursor-pointer"
           >
-            <UtensilsCrossed className="h-3.5 w-3.5 text-[#FFF9DB]" />
+            <UtensilsCrossed className="h-3.5 w-3.5 text-[#15803D]" />
             <span>
               Table {tableNumber} · {guestCount}G
             </span>
@@ -476,9 +476,9 @@ export function CustomerApp() {
           <button
             type="button"
             onClick={() => setClosedPopupOpen(true)}
-            className="flex w-full items-center justify-center gap-2 border-t border-[#FFE066] bg-[#FFF9DB] px-4 py-1.5 text-[11px] font-bold text-[#1B2A1E] cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 border-t border-[#FDE68A] bg-[#FEF3C7] px-4 py-1.5 text-[11px] font-bold text-[#92400E] cursor-pointer"
           >
-            <Clock className="h-3.5 w-3.5 text-[#F59F00]" />
+            <Clock className="h-3.5 w-3.5 text-[#D97706]" />
             <span>
               Closed - Open in {durationToOpen} · Kitchen opens at 10:00 AM — Browse menu below
             </span>
@@ -495,7 +495,7 @@ export function CustomerApp() {
         />
 
         {/* 2. Consolidated Smart Search, South Indian | Chaat Switch & Quick Filters */}
-        <div className="sticky top-[54px] z-30 -mx-4 border-b border-[#E2ECE5]/90 bg-[#FFFFFF]/95 px-4 py-2.5 backdrop-blur-md">
+        <div className="sticky top-[54px] z-30 -mx-4 border-b border-[#CFE5D5] bg-[#F0F7F2]/95 px-4 py-2.5 backdrop-blur-md">
           {/* Category Back Bar when inside a category */}
           {selectedCategory !== null && (
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -506,12 +506,12 @@ export function CustomerApp() {
                   setSearch('');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#E2ECE5] bg-white px-3 py-1 text-xs font-bold text-[#2F9E44] shadow-sm hover:bg-[#2F9E44] hover:text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE5D5] bg-white px-3 py-1 text-xs font-bold text-[#15803D] shadow-sm hover:bg-[#15803D] hover:text-white transition cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Categories
               </button>
-              <span className="font-display text-sm font-bold text-[#1B2A1E]">
+              <span className="font-display text-sm font-bold text-[#0F2918]">
                 {selectedCategory}
               </span>
             </div>
@@ -520,7 +520,7 @@ export function CustomerApp() {
           {/* Row 1: Search + South Indian | Chaat Toggle Switch */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[180px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#7A8E7E]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#688773]" />
               <input
                 type="text"
                 value={search}
@@ -528,20 +528,20 @@ export function CustomerApp() {
                 placeholder={
                   selectedCategory ? `Search ${selectedCategory}...` : 'Search idli, dosa, chaat...'
                 }
-                className="w-full rounded-full border border-[#E2ECE5] bg-[#F4F8F5] py-2 pl-8 pr-7 text-xs font-medium text-[#1B2A1E] placeholder:text-[#7A8E7E] focus:border-[#2F9E44] focus:bg-white focus:outline-none"
+                className="w-full rounded-full border border-[#CFE5D5] bg-white py-2 pl-8 pr-7 text-xs font-medium text-[#0F2918] placeholder:text-[#688773] focus:border-[#15803D] focus:outline-none"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#7A8E7E] hover:text-[#1B2A1E] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#688773] hover:text-[#0F2918] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="inline-flex shrink-0 items-center rounded-full border border-[#E2ECE5] bg-[#F4F8F5] p-0.5 shadow-xs">
+            <div className="inline-flex shrink-0 items-center rounded-full border border-[#CFE5D5] bg-white p-0.5 shadow-xs">
               {(
                 [
                   { id: 'all', label: 'All' },
@@ -561,9 +561,9 @@ export function CustomerApp() {
                     className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
                       active
                         ? opt.id === 'chaat'
-                          ? 'bg-[#F59F00] text-white'
-                          : 'bg-[#2F9E44] text-white'
-                        : 'text-[#526657] hover:text-[#1B2A1E]'
+                          ? 'bg-[#D97706] text-white'
+                          : 'bg-[#15803D] text-white'
+                        : 'text-[#3F5E4A] hover:text-[#0F2918]'
                     }`}
                   >
                     {opt.label}
@@ -588,8 +588,8 @@ export function CustomerApp() {
                     }}
                     className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                       active
-                        ? 'bg-[#2F9E44] text-white'
-                        : 'border border-[#E2ECE5] bg-white text-[#526657] hover:border-[#2F9E44]'
+                        ? 'bg-[#15803D] text-white'
+                        : 'border border-[#CFE5D5] bg-white text-[#3F5E4A] hover:border-[#15803D]'
                     }`}
                   >
                     {cat.name}
@@ -605,15 +605,15 @@ export function CustomerApp() {
                   }
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                     quickFilter === 'bestseller'
-                      ? 'bg-[#F59F00] text-white'
-                      : 'border border-[#E2ECE5] bg-white text-[#1B2A1E] hover:border-[#F59F00]'
+                      ? 'bg-[#15803D] text-white'
+                      : 'border border-[#CFE5D5] bg-white text-[#0F2918] hover:border-[#15803D]'
                   }`}
                 >
                   <Star
                     className={`h-3 w-3 ${
                       quickFilter === 'bestseller'
                         ? 'fill-white text-white'
-                        : 'fill-[#F59F00] text-[#F59F00]'
+                        : 'fill-[#D97706] text-[#D97706]'
                     }`}
                   />
                   Bestseller
@@ -625,8 +625,8 @@ export function CustomerApp() {
                   }
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                     quickFilter === 'under120'
-                      ? 'bg-[#F59F00] text-white'
-                      : 'border border-[#E2ECE5] bg-white text-[#1B2A1E] hover:border-[#F59F00]'
+                      ? 'bg-[#15803D] text-white'
+                      : 'border border-[#CFE5D5] bg-white text-[#0F2918] hover:border-[#15803D]'
                   }`}
                 >
                   Under ₹120
@@ -636,11 +636,15 @@ export function CustomerApp() {
                   onClick={() => setQuickFilter((f) => (f === 'combos' ? null : 'combos'))}
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                     quickFilter === 'combos'
-                      ? 'bg-[#F59F00] text-white'
-                      : 'border border-[#E2ECE5] bg-white text-[#1B2A1E] hover:border-[#F59F00]'
+                      ? 'bg-[#15803D] text-white'
+                      : 'border border-[#CFE5D5] bg-white text-[#0F2918] hover:border-[#15803D]'
                   }`}
                 >
-                  <Sparkles className="h-3 w-3 text-[#F59F00]" />
+                  <Sparkles
+                    className={`h-3 w-3 ${
+                      quickFilter === 'combos' ? 'text-white' : 'text-[#15803D]'
+                    }`}
+                  />
                   Combos
                 </button>
               </>
@@ -661,8 +665,8 @@ export function CustomerApp() {
         ) : (
           <div className="mt-4 space-y-6">
             {groupedSections.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D1E2D6] bg-white p-8 text-center">
-                <p className="font-display text-base font-bold text-[#1B2A1E]">
+              <div className="rounded-2xl border border-dashed border-[#B7D9C1] bg-white p-8 text-center">
+                <p className="font-display text-base font-bold text-[#0F2918]">
                   No dishes match your filter
                 </p>
                 <button
@@ -672,7 +676,7 @@ export function CustomerApp() {
                     setQuickFilter(null);
                     setSelectedCategory(null);
                   }}
-                  className="mt-3 rounded-full bg-[#2F9E44] px-4 py-2 text-xs font-bold text-white hover:bg-[#258237] cursor-pointer"
+                  className="mt-3 rounded-full bg-[#15803D] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D] cursor-pointer"
                 >
                   Back to Categories
                 </button>
@@ -681,8 +685,8 @@ export function CustomerApp() {
               groupedSections.map(([category, items]) => (
                 <section key={category}>
                   <div className="mb-2.5 flex items-baseline justify-between">
-                    <h2 className="font-display text-lg font-bold text-[#1B2A1E]">{category}</h2>
-                    <span className="text-[11px] font-bold text-[#526657]">
+                    <h2 className="font-display text-lg font-bold text-[#0F2918]">{category}</h2>
+                    <span className="text-[11px] font-bold text-[#3F5E4A]">
                       {items.length} {items.length === 1 ? 'dish' : 'dishes'}
                     </span>
                   </div>
@@ -713,15 +717,15 @@ export function CustomerApp() {
             cartCount > 0 ? 'bottom-[82px]' : 'bottom-4'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 rounded-full border border-[#FFE066] bg-[#FFF9DB] px-4 py-2 shadow-lg">
-            <span className="truncate text-xs font-bold text-[#1B2A1E]">
+          <div className="flex items-center justify-between gap-2 rounded-full border border-[#B7D9C1] bg-[#E6F3EA] px-4 py-2 shadow-lg">
+            <span className="truncate text-xs font-bold text-[#0F2918]">
               Add Cheese to {addonPrompt.item.name}? (+₹{addonPrompt.addon.price})
             </span>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleUpgradeWithAddon}
-                className="rounded-full bg-[#F59F00] px-3 py-1 text-[11px] font-extrabold text-white hover:bg-[#D98C00] cursor-pointer"
+                className="rounded-full bg-[#15803D] px-3 py-1 text-[11px] font-extrabold text-white hover:bg-[#14532D] cursor-pointer"
               >
                 + Add
               </button>
@@ -729,7 +733,7 @@ export function CustomerApp() {
                 type="button"
                 aria-label="Dismiss"
                 onClick={() => setAddonPrompt(null)}
-                className="rounded-full p-1 text-[#526657] hover:bg-black/5 cursor-pointer"
+                className="rounded-full p-1 text-[#3F5E4A] hover:bg-black/5 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -744,7 +748,7 @@ export function CustomerApp() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex w-full items-center justify-between rounded-2xl bg-[#2F9E44] px-4 py-3 text-white shadow-xl shadow-[#2F9E44]/25 transition hover:bg-[#258237] cursor-pointer"
+            className="flex w-full items-center justify-between rounded-2xl bg-[#14532D] px-4 py-3 text-white shadow-xl shadow-[#14532D]/30 transition hover:bg-[#0F3F22] cursor-pointer"
           >
             <div className="flex items-center gap-3 text-left">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
@@ -754,15 +758,15 @@ export function CustomerApp() {
                 <p className="tabular-nums text-sm font-extrabold">
                   {cartCount} {cartCount === 1 ? 'item' : 'items'} · ₹{cartSubtotal}
                 </p>
-                <p className="flex items-center gap-1 text-[10px] font-medium text-[#FFF9DB]">
-                  <Award className="h-3 w-3" />
+                <p className="flex items-center gap-1 text-[10px] font-medium text-[#DCFCE7]">
+                  <Award className="h-3 w-3 text-[#FDE68A]" />
                   {amountNeededForLoyalty > 0
                     ? `Add ₹${amountNeededForLoyalty} more for Loyalty Rewards`
                     : 'Loyalty Rewards Unlocked!'}
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-[#F59F00] px-4 py-2 text-xs font-extrabold text-white shadow-sm">
+            <span className="rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#14532D] shadow-sm">
               View Cart →
             </span>
           </button>
@@ -797,19 +801,19 @@ export function CustomerApp() {
       {!shopOpen && closedPopupOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EBFBEE] text-[#2F9E44]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DCFCE7] text-[#15803D]">
               <Clock className="h-6 w-6" />
             </div>
-            <h2 className="font-display mt-3 text-xl font-bold text-[#1B2A1E]">
+            <h2 className="font-display mt-3 text-xl font-bold text-[#0F2918]">
               Closed - Open in {durationToOpen}
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#526657]">
+            <p className="mt-2 text-xs leading-relaxed text-[#3F5E4A]">
               iD Vadapalani (Nexus Vijaya Mall) serves daily from 10:00 AM to 11:00 PM.
             </p>
             <button
               type="button"
               onClick={() => setClosedPopupOpen(false)}
-              className="mt-5 w-full rounded-full bg-[#2F9E44] py-3 text-xs font-bold text-white shadow-md hover:bg-[#258237] cursor-pointer"
+              className="mt-5 w-full rounded-full bg-[#15803D] py-3 text-xs font-bold text-white shadow-md hover:bg-[#14532D] cursor-pointer"
             >
               Browse Menu
             </button>
@@ -823,24 +827,24 @@ export function CustomerApp() {
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#1B2A1E]">
+                <h2 className="font-display text-xl font-bold text-[#0F2918]">
                   iD Vadapalani · Table Check-In
                 </h2>
-                <p className="text-xs text-[#526657]">
+                <p className="text-xs text-[#3F5E4A]">
                   Select your table number &amp; party size
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(false)}
-                className="rounded-full p-1.5 text-[#526657] hover:bg-[#F4F8F5] cursor-pointer"
+                className="rounded-full p-1.5 text-[#3F5E4A] hover:bg-[#E6F3EA] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-bold uppercase tracking-wide text-[#526657]">
+              <label className="block text-xs font-bold uppercase tracking-wide text-[#3F5E4A]">
                 Table Number
               </label>
               <div className="mt-2 grid grid-cols-4 gap-2">
@@ -853,8 +857,8 @@ export function CustomerApp() {
                       onClick={() => setTableNumber(t.number)}
                       className={`rounded-xl border py-2 text-xs font-bold transition cursor-pointer ${
                         selected
-                          ? 'border-[#2F9E44] bg-[#2F9E44] text-white shadow-sm'
-                          : 'border-[#E2ECE5] bg-[#F4F8F5] text-[#1B2A1E] hover:border-[#2F9E44]'
+                          ? 'border-[#15803D] bg-[#15803D] text-white shadow-sm'
+                          : 'border-[#CFE5D5] bg-[#E6F3EA] text-[#0F2918] hover:border-[#15803D]'
                       }`}
                     >
                       T-{t.number}
@@ -865,7 +869,7 @@ export function CustomerApp() {
             </div>
 
             <div className="mt-4">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#526657]">
+              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#3F5E4A]">
                 <Users className="h-3.5 w-3.5" />
                 Guests
               </label>
@@ -877,8 +881,8 @@ export function CustomerApp() {
                     onClick={() => setGuestCount(n)}
                     className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                       guestCount === n
-                        ? 'border-[#2F9E44] bg-[#2F9E44] text-white'
-                        : 'border-[#E2ECE5] bg-[#F4F8F5] text-[#1B2A1E]'
+                        ? 'border-[#15803D] bg-[#15803D] text-white'
+                        : 'border-[#CFE5D5] bg-[#E6F3EA] text-[#0F2918]'
                     }`}
                   >
                     {n}
@@ -890,7 +894,7 @@ export function CustomerApp() {
             <button
               type="button"
               onClick={() => selectTableAndGuests(tableNumber, guestCount)}
-              className="mt-6 w-full rounded-full bg-[#2F9E44] py-3 text-sm font-extrabold text-white shadow-lg hover:bg-[#258237] cursor-pointer"
+              className="mt-6 w-full rounded-full bg-[#15803D] py-3 text-sm font-extrabold text-white shadow-lg hover:bg-[#14532D] cursor-pointer"
             >
               Start Ordering · Table {tableNumber} ({guestCount}{' '}
               {guestCount === 1 ? 'Guest' : 'Guests'})
