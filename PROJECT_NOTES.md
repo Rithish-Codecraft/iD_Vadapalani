@@ -3,7 +3,7 @@
 > **Last Updated:** `2026-12-17`  
 > **Repository:** [`Rithish-Codecraft/iD_Vadapalani`](https://github.com/Rithish-Codecraft/iD_Vadapalani)  
 > **Vercel Project:** `id-vadapalani`  
-> **Related Docs:** [`README.md`](./README.md) · [`WORKS.md`](./WORKS.md) · [`AGENTS.md`](./AGENTS.md)
+> **Related Docs:** [`README.md`](./README.md) · [`WORKS.md`](./WORKS.md) · [`EMPLOYEE_INSTRUCTIONS.md`](./EMPLOYEE_INSTRUCTIONS.md) · [`AGENTS.md`](./AGENTS.md)
 
 ---
 
@@ -81,7 +81,8 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
-| `2026-12-17` | *docs/works-setup* | Rithish / AI | Added `README.md`, living `PROJECT_NOTES.md`, `WORKS.md` (Project Head → Employee task board), GitHub Issue/PR templates, and `AGENTS.md` auto-update rules; untracked `tsconfig.app.tsbuildinfo` via `.gitignore`. |
+| `2026-12-17` | *docs/employee-1* | Rithish / AI | Activated **Employee No. 1**; added `EMPLOYEE_INSTRUCTIONS.md` with local setup, Sprint 1 implementation specs (`W-003` → `W-002` → `W-005` → `W-004`), product guardrails, and push workflow; updated `WORKS.md` & `README.md`. |
+| `2026-12-17` | `b9c6dfb` | Rithish / AI | Added `README.md`, living `PROJECT_NOTES.md`, `WORKS.md` (Project Head → Employee task board), GitHub Issue/PR templates, and `AGENTS.md` auto-update rules; untracked `tsconfig.app.tsbuildinfo` via `.gitignore`. |
 | `2026-12-17` | `c00eac7` | Rithish | Connected Supabase PostgreSQL (`place_table_order` RPC, `orders`, `order_items`, `table_sessions`) and Realtime sync across Customer, Manager, and Owner portals. |
 | `2026-12-17` | `7657b6f` | Rithish | Replaced all 68 dish images with unique real food photographs (`/images/dishes/*.webp`). |
 | `2026-12-17` | `1a6d447` | Rithish | Added official iD logo (`id-logo-maroon.png`, `id-logo-white.png`) to top nav bars and favicon (`id-favicon.png`). |

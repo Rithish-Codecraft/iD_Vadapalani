@@ -12,6 +12,7 @@ A three-portal web application for QR-based dine-in table ordering, live Kitchen
 | :--- | :--- |
 | [**`PROJECT_NOTES.md`**](./PROJECT_NOTES.md) | Living project description, architecture map, design decisions & chronological update log |
 | [**`WORKS.md`**](./WORKS.md) | **Works Tab** — future tasks, roadmap & Project Head → Employee task assignments |
+| [**`EMPLOYEE_INSTRUCTIONS.md`**](./EMPLOYEE_INSTRUCTIONS.md) | **Employee No. 1 Guide** — local setup, Sprint 1 coding instructions, product rules & push workflow |
 | [**`AGENTS.md`**](./AGENTS.md) | Always-on rules for updating notes/tasks and pushing changes directly to GitHub |
 
 ---
@@ -45,7 +46,7 @@ The application routes into three isolated portals from [`src/App.tsx`](./src/Ap
 | Role | Person / Handle | Responsibilities |
 | :--- | :--- | :--- |
 | **Project Head** | Rithish (`@Rithish-Codecraft`) | Owns product direction, updates [`PROJECT_NOTES.md`](./PROJECT_NOTES.md), assigns tasks in [`WORKS.md`](./WORKS.md) & GitHub Issues, reviews & approves work |
-| **Assigned Employee / Developer** | *TBD (add name & `@github-handle` in [`WORKS.md`](./WORKS.md))* | Picks up `Assigned` tasks from [`WORKS.md`](./WORKS.md), implements & builds, updates task status & [`PROJECT_NOTES.md`](./PROJECT_NOTES.md), commits with Task IDs (`feat(W-001): ...`), and pushes to GitHub |
+| **Employee No. 1** | *Active / Available (add name & `@github-handle` in [`WORKS.md`](./WORKS.md))* | Follows [`EMPLOYEE_INSTRUCTIONS.md`](./EMPLOYEE_INSTRUCTIONS.md), picks up `Assigned` tasks from [`WORKS.md`](./WORKS.md), implements & builds, updates task status & [`PROJECT_NOTES.md`](./PROJECT_NOTES.md), commits with Task IDs (`feat(W-003): ...`), and pushes to GitHub |
 
 ---
 

@@ -2,9 +2,11 @@
 
 > **Last Updated:** `2026-12-17`  
 > **Project:** iD Vadapalani (`Everyday Soulfull · Nexus Vijaya Mall`)  
-> **Related Docs:** [`README.md`](./README.md) · [`PROJECT_NOTES.md`](./PROJECT_NOTES.md) · [`AGENTS.md`](./AGENTS.md)
+> **Related Docs:** [`EMPLOYEE_INSTRUCTIONS.md`](./EMPLOYEE_INSTRUCTIONS.md) · [`README.md`](./README.md) · [`PROJECT_NOTES.md`](./PROJECT_NOTES.md) · [`AGENTS.md`](./AGENTS.md)
 
-This file acts as the live **Works Tab** for tracking upcoming features, bug fixes, and direct task assignments between the **Project Head** and the **Assigned Employee**. All updates MUST be committed and pushed to GitHub.
+> **Onboarding Notice:** **Employee No. 1 is now active/available.** Start with [`EMPLOYEE_INSTRUCTIONS.md`](./EMPLOYEE_INSTRUCTIONS.md) and execute Sprint 1 in order: **`W-003` → `W-002` → `W-005` → `W-004`**.
+
+This file acts as the live **Works Tab** for tracking upcoming features, bug fixes, and direct task assignments between the **Project Head** and **Employee No. 1**. All updates MUST be committed and pushed to GitHub.
 
 ---
 
@@ -13,7 +15,7 @@ This file acts as the live **Works Tab** for tracking upcoming features, bug fix
 | Role | Name | GitHub Handle | Responsibilities |
 | :--- | :--- | :--- | :--- |
 | **Project Head** | Rithish | `@Rithish-Codecraft` | Defines priorities, assigns `W-XXX` tasks here and via GitHub Issues, reviews PRs/commits, approves releases |
-| **Developer / Employee** | *TBD (Update with name)* | *`@github-handle`* | Pulls latest `main`, implements assigned `W-XXX` tasks, updates `WORKS.md` & `PROJECT_NOTES.md`, pushes code to GitHub |
+| **Developer / Employee No. 1** | *Employee No. 1 (Active / Available — update with name)* | *`@github-handle`* | Pulls latest `main`, follows [`EMPLOYEE_INSTRUCTIONS.md`](./EMPLOYEE_INSTRUCTIONS.md), implements assigned `W-XXX` tasks, updates `WORKS.md` & `PROJECT_NOTES.md`, pushes code to GitHub |
 
 ---
 
@@ -32,14 +34,23 @@ This file acts as the live **Works Tab** for tracking upcoming features, bug fix
 
 | ID | Task | Area | Priority | Assigned To | Status | Acceptance Criteria / Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **W-001** | Sync all 68 dish prices & GST rules with official Nexus Vijaya Mall printed menu PDF (`src/data/menuData.ts`) | Menu / Data | High | Employee | `Assigned` | Verify and update every `MENU_ITEMS` price against the official PDF menu; update or remove `MENU_META.priceNote` once rates match production. |
-| **W-002** | Add PIN or Supabase Auth login protection for `/manager` and `/owner` portals | Auth / Security | High | Employee | `Assigned` | Gate `/manager` and `/owner` routes behind authentication or a configurable staff PIN so customers scanning QR codes cannot access internal portals. |
-| **W-003** | Hide or environment-gate "Clear All Demo Data" & "Add Sample Order" buttons in production (`src/apps/ManagerApp.tsx`) | Manager Portal | High | Employee | `Assigned` | Only show demo reset/seed actions in development (`import.meta.env.DEV`) or behind an explicit admin confirmation/flag so live store data cannot be wiped accidentally. |
-| **W-004** | Replace `OWNER_BASELINES` mock figures with live Supabase historical date-range queries (`src/apps/OwnerApp.tsx`) | Owner Analytics | High | Employee | `Backlog` | Query real daily, weekly, and monthly totals from Supabase `orders` & `table_sessions` instead of static baseline numbers in `src/data/ownerBaselineData.ts`. |
-| **W-005** | Enforce Table QR token validation (`tbl_vdp_01`..`tbl_vdp_12` from `src/data/tablesData.ts`) | Customer Portal | Medium | Employee | `Backlog` | Include and validate `?table=` + `?token=` URL parameters against `TABLES` so arbitrary URL edits cannot spoof another table's active session. |
-| **W-006** | Persist iD Loyalty Program points balance & redemption in Supabase | Loyalty / Backend | Medium | Employee | `Backlog` | Create loyalty ledger table/queries keyed by customer 10-digit mobile number; enforce `> ₹100` rule and display earned/redeemable points at checkout. |
-| **W-007** | Add item out-of-stock (86) toggle and order cancellation flow in Manager Portal | Manager Portal | Medium | Employee | `Backlog` | Allow manager to mark dishes unavailable in real time (reflected immediately on Customer Portal) and void/cancel orders with a reason. |
+| **W-003** | Hide or environment-gate "Add Sample Order" & "Reset Queue" demo buttons in production (`src/apps/ManagerApp.tsx`) | Manager Portal | High | Employee No. 1 | `Assigned` | **Start #1.** Only show demo seed/reset buttons when `import.meta.env.DEV \|\| import.meta.env.VITE_ENABLE_DEMO_TOOLS === 'true'` so live Supabase data cannot be wiped in production. |
+| **W-002** | Add PIN or Supabase Auth login protection for `/manager` and `/owner` portals | Auth / Security | High | Employee No. 1 | `Assigned` | **Start #2.** Gate `/manager` and `/owner` routes behind a `PortalGuard` (`VITE_MANAGER_PIN` / `VITE_OWNER_PIN`), persist session in `sessionStorage`, and add a Lock button. Keep `/` public. |
+| **W-005** | Enforce Table QR token validation (`tbl_vdp_01`..`tbl_vdp_12` from `src/data/tablesData.ts`) | Customer Portal | Medium | Employee No. 1 | `Assigned` | **Start #3.** Update `ManagerQrSheet.tsx` to generate `/?table=XX&token=tbl_vdp_XX` and validate both params in `CustomerApp.tsx` so URL tampering cannot spoof another table. |
+| **W-004** | Replace `OWNER_BASELINES` mock figures with live Supabase historical date-range queries (`src/apps/OwnerApp.tsx`) | Owner Analytics | High | Employee No. 1 | `Assigned` | **Start #4.** Compute `today`, `yesterday`, and `week` metrics purely from live Supabase `orders` & `table_sessions` instead of static mock baselines in `src/data/ownerBaselineData.ts`. |
+| **W-001** | Sync all 68 dish prices & GST rules with official Nexus Vijaya Mall printed menu PDF (`src/data/menuData.ts`) | Menu / Data | High | Employee No. 1 | `Blocked` | **Waiting on official menu PDF from Project Head.** Verify and update every `MENU_ITEMS` price against the official PDF menu; update/remove `MENU_META.priceNote` once rates match production. |
+| **W-006** | Persist iD Loyalty Program points balance & redemption in Supabase | Loyalty / Backend | Medium | Employee No. 1 | `Backlog` | Create loyalty ledger table/queries keyed by customer 10-digit mobile number; enforce `> ₹100` rule and display earned/redeemable points at checkout. |
+| **W-007** | Add item out-of-stock (86) toggle and order cancellation flow in Manager Portal | Manager Portal | Medium | Employee No. 1 | `Backlog` | Allow manager to mark dishes unavailable in real time (reflected immediately on Customer Portal) and void/cancel orders with a reason. |
 | **W-008** | Add customer bill request & UPI/counter payment status before table checkout | Payments / UX | Low | Unassigned | `Backlog` | Allow guests to tap "Request Bill" from `OrderTracker` and display bill/payment status (`Requested` / `Paid`) in Manager `TableFloorView`. |
+
+### Sprint 1 Execution Order for Employee No. 1
+1. **`W-003`** → Quick production safety fix (`src/apps/ManagerApp.tsx`)
+2. **`W-002`** → Protect `/manager` and `/owner` behind staff PIN (`PortalGuard`)
+3. **`W-005`** → Include & verify `tbl_vdp_XX` QR tokens (`ManagerQrSheet.tsx` + `CustomerApp.tsx`)
+4. **`W-004`** → Replace hardcoded `OWNER_BASELINES` with live Supabase queries (`OwnerApp.tsx`)
+5. **`W-001`** → Unblocked as soon as Project Head provides the printed menu PDF
+
+See [`EMPLOYEE_INSTRUCTIONS.md`](./EMPLOYEE_INSTRUCTIONS.md) for full step-by-step technical instructions and build/push checks.
 
 ---
 
