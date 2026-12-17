@@ -1,8 +1,9 @@
 # Project Notes — iD Vadapalani (`Everyday Soulfull`)
 
-> **Last Updated:** `2026-12-17`  
+> **Last Updated:** `2026-12-18`  
 > **Repository:** [`Rithish-Codecraft/iD_Vadapalani`](https://github.com/Rithish-Codecraft/iD_Vadapalani)  
 > **Vercel Project:** `id-vadapalani`  
+> **Live URL:** [https://id-vadapalani.vercel.app](https://id-vadapalani.vercel.app) (`/`, `/manager`, `/owner`)  
 > **Related Docs:** [`README.md`](./README.md) · [`WORKS.md`](./WORKS.md) · [`EMPLOYEE_INSTRUCTIONS.md`](./EMPLOYEE_INSTRUCTIONS.md) · [`AGENTS.md`](./AGENTS.md)
 
 ---
@@ -88,7 +89,8 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
-| `2026-12-18` | *theme/botanical-emerald* | Rithish / AI | Made **Botanical Emerald & Sage Green** the main shade across the entire app (`#14532D` → `#15803D` headers, `#15803D` primary CTAs, `#F0F7F2` sage canvas, `#E6F3EA` / `#DCFCE7` wells, `#CFE5D5` borders, `#0F2918` evergreen text) with restrained `#D97706` saffron & `#2563EB` delivered accents. |
+| `2026-12-18` | `vercel-prod` (`dpl_9oA6A7P5...`) | Rithish / AI | Deployed `f12b046` to Vercel Production (`https://id-vadapalani.vercel.app`) and verified HTTP 200 SPA delivery across `/`, `/manager`, and `/owner`. |
+| `2026-12-18` | `f12b046` | Rithish / AI | Made **Botanical Emerald & Sage Green** the main shade across the entire app (`#14532D` → `#15803D` headers, `#15803D` primary CTAs, `#F0F7F2` sage canvas, `#E6F3EA` / `#DCFCE7` wells, `#CFE5D5` borders, `#0F2918` evergreen text) with restrained `#D97706` saffron & `#2563EB` delivered accents. |
 | `2026-12-17` | `57d89bb` | Rithish / AI | Applied **Fresh & Modern** color palette (`#2F9E44` primary/CTA, `#F59F00` accent/badges, `#FFFFFF` surface, `#1B2A1E` body text) across `index.html`, `src/index.css`, Customer, Manager (including 2D Floor Map), and Owner portals. |
 | `2026-12-17` | `f8c47c9` | Rithish / AI | Refined Manager **Floor Map** & Inspector into a clean, minimalist POS layout (`ShopFloorCanvas.tsx`, `TableFloorView.tsx`, `floorGeometry.ts`, `ManagerApp.tsx`): removed overlapping overlays, watermarks, protruding chairs, and redundant bars; kept `0.16m` wall clearance and refined 3-color **Free / Order / Delivered** surfaces. |
 | `2026-12-17` | `a125799` | Rithish / AI | Upgraded Manager **2D Surface Map** (`A–B 16m, B–C 10m, A–D 7m, ∠A/∠B 90°`) with 3 distinct table colors (**Green = Free**, **Orange = Order**, **Blue = Delivered**), clickable live filter strip, and direct order-status transitions (`Send to Kitchen →`, `Mark Delivered ✓`) in `TableFloorView.tsx` & `ShopFloorCanvas.tsx`. |

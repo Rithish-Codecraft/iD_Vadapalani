@@ -6,6 +6,16 @@ A three-portal web application for QR-based dine-in table ordering, live Kitchen
 
 ---
 
+## Live Production URLs
+
+| Portal | Live URL | Purpose |
+| :--- | :--- | :--- |
+| **Customer Ordering** | [`https://id-vadapalani.vercel.app/`](https://id-vadapalani.vercel.app/) | QR dine-in menu & table ordering (supports `?table=01`) |
+| **Manager Console** | [`https://id-vadapalani.vercel.app/manager`](https://id-vadapalani.vercel.app/manager) | Live KDS orders, 2D floor map, menu/stock & table QRs |
+| **Owner Dashboard** | [`https://id-vadapalani.vercel.app/owner`](https://id-vadapalani.vercel.app/owner) | Real-time revenue, footfall, category breakdown & CSV export |
+
+---
+
 ## Quick Navigation
 
 | Document | Purpose |
