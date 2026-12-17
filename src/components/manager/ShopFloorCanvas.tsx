@@ -4,9 +4,7 @@ import {
   alignTableToWall,
   clampTableToShop,
   findNearestWall,
-  getSeatPositions,
   getTableSurfaceInfo,
-  SHOP_AREA_SQM,
   SHOP_CORNERS,
   SHOP_WALLS,
   snapCoord,
@@ -145,34 +143,19 @@ export function ShopFloorCanvas({
     setDragPreviewTable(null);
   };
 
-  const activeTableForHud = dragPreviewTable;
-
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#DFD2BE] bg-[#F7F1E5] shadow-inner select-none">
-      {/* Top-Left Floor Badge */}
-      <div className="pointer-events-none absolute left-3 top-3 z-10 flex flex-wrap items-center gap-1.5">
-        <span className="rounded-lg border border-[#E4D8C5] bg-white/90 px-2.5 py-1 text-[10px] font-bold text-[#241914] shadow-xs backdrop-blur-xs">
-          2D Surface Map · A–B 16m · B–C 10m · A–D 7m · {SHOP_AREA_SQM} m²
-        </span>
-        {editMode && (
-          <span className="rounded-lg bg-[#7A1F18] px-2.5 py-1 text-[10px] font-bold text-white shadow-xs">
-            Drag tables to move · Drop near wall to align
-          </span>
-        )}
-      </div>
-
-      {/* Live Drag Coordinate HUD */}
-      {drag?.moved && activeTableForHud && (
-        <div className="pointer-events-none absolute bottom-3 left-3 z-10 rounded-xl bg-[#241914]/90 px-3 py-1.5 text-[11px] font-semibold text-white shadow-md">
-          {activeTableForHud.label} · X: {activeTableForHud.x.toFixed(2)}m · Y:{' '}
-          {activeTableForHud.y.toFixed(2)}m · {activeTableForHud.rotation.toFixed(1)}°
-          {drag.activeWall ? ` · Aligned ${drag.activeWall}` : ''}
+    <div className="relative overflow-hidden rounded-2xl border border-[#E7E2D8] bg-white shadow-xs select-none">
+      {/* Minimal Drag Coordinate HUD (only while dragging) */}
+      {drag?.moved && dragPreviewTable && (
+        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-[#18181B]/85 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-sm">
+          X {dragPreviewTable.x.toFixed(1)}m · Y {dragPreviewTable.y.toFixed(1)}m
+          {drag.activeWall ? ` · ${drag.activeWall}` : ''}
         </div>
       )}
 
       <svg
         ref={svgRef}
-        viewBox="-1.6 -1.45 19.2 13.05"
+        viewBox="-1.25 -1.1 18.5 12.3"
         className={`block w-full h-auto touch-none ${editMode ? 'cursor-crosshair' : 'cursor-default'}`}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -184,49 +167,18 @@ export function ShopFloorCanvas({
             <polygon points="0,0 16,0 16,10 0,7" />
           </clipPath>
           <pattern id="grid-1m" width="1" height="1" patternUnits="userSpaceOnUse">
-            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#E8DEC9" strokeWidth="0.03" />
+            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#EFECE6" strokeWidth="0.02" />
           </pattern>
-          <pattern id="grid-half-m" width="0.5" height="0.5" patternUnits="userSpaceOnUse">
-            <path d="M 0.5 0 L 0 0 0 0.5" fill="none" stroke="#EFE6D6" strokeWidth="0.018" />
-          </pattern>
-          <filter id="table-shadow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="0.06" stdDeviation="0.06" floodColor="#241914" floodOpacity="0.14" />
+          <filter id="table-shadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="0.04" stdDeviation="0.045" floodColor="#18181B" floodOpacity="0.08" />
           </filter>
         </defs>
 
-        {/* Shop Floor Polygon & Grid */}
+        {/* Clean Floor Surface & 1m Hairline Grid */}
         <g clipPath="url(#shop-floor-clip)">
-          <polygon points="0,0 16,0 16,10 0,7" fill="#FCF9F3" />
-          {editMode && <rect x="0" y="0" width="16" height="10" fill="url(#grid-half-m)" />}
+          <polygon points="0,0 16,0 16,10 0,7" fill="#FAF8F5" />
           <rect x="0" y="0" width="16" height="10" fill="url(#grid-1m)" />
-
-          {/* Subtle Architectural Watermark */}
-          <text
-            x="8"
-            y="5.1"
-            textAnchor="middle"
-            fill="#E9DFCE"
-            fontSize="0.65"
-            fontWeight="700"
-            letterSpacing="0.08"
-          >
-            iD VADAPALANI · {SHOP_AREA_SQM} m²
-          </text>
         </g>
-
-        {/* Right-Angle Architectural Markers at Corner A (90°) and Corner B (90°) */}
-        <polyline
-          points="0.45,0 0.45,0.45 0,0.45"
-          fill="none"
-          stroke="#9D8C7B"
-          strokeWidth="0.04"
-        />
-        <polyline
-          points="15.55,0 15.55,0.45 16,0.45"
-          fill="none"
-          stroke="#9D8C7B"
-          strokeWidth="0.04"
-        />
 
         {/* Shop Perimeter Walls */}
         {SHOP_WALLS.map((wall) => {
@@ -238,134 +190,120 @@ export function ShopFloorCanvas({
               y1={wall.y1}
               x2={wall.x2}
               y2={wall.y2}
-              stroke={isSnapping ? '#D97706' : '#241914'}
-              strokeWidth={isSnapping ? '0.24' : '0.16'}
+              stroke={isSnapping ? '#F59E0B' : '#1C1917'}
+              strokeWidth={isSnapping ? '0.16' : '0.11'}
               strokeLinecap="round"
             />
           );
         })}
 
-        {/* Outer Dimension Lines */}
-        {/* Top A-B: 16m */}
-        <g fill="#5C4E44" stroke="#B7A694" strokeWidth="0.03">
-          <line x1="0" y1="-0.55" x2="16" y2="-0.55" />
-          <line x1="0" y1="-0.72" x2="0" y2="-0.38" />
-          <line x1="16" y1="-0.72" x2="16" y2="-0.38" />
+        {/* Minimal Outer Dimension Guides */}
+        <g fill="#78716C" stroke="#D6D0C4" strokeWidth="0.025">
+          {/* Top A-B: 16 m */}
+          <line x1="0" y1="-0.45" x2="16" y2="-0.45" />
           <text
             x="8"
-            y="-0.72"
+            y="-0.62"
             textAnchor="middle"
             stroke="none"
-            fontSize="0.42"
-            fontWeight="700"
+            fontSize="0.34"
+            fontWeight="600"
           >
-            A–B · 16.0 m
+            16 m
           </text>
-        </g>
 
-        {/* Left A-D: 7m */}
-        <g fill="#5C4E44" stroke="#B7A694" strokeWidth="0.03">
-          <line x1="-0.65" y1="0" x2="-0.65" y2="7" />
-          <line x1="-0.82" y1="0" x2="-0.48" y2="0" />
-          <line x1="-0.82" y1="7" x2="-0.48" y2="7" />
+          {/* Left A-D: 7 m */}
+          <line x1="-0.5" y1="0" x2="-0.5" y2="7" />
           <text
-            x="-0.88"
+            x="-0.74"
             y="3.5"
             textAnchor="middle"
             stroke="none"
-            fontSize="0.42"
-            fontWeight="700"
-            transform="rotate(-90 -0.88 3.5)"
+            fontSize="0.34"
+            fontWeight="600"
+            transform="rotate(-90 -0.74 3.5)"
           >
-            A–D · 7.0 m
+            7 m
           </text>
-        </g>
 
-        {/* Right B-C: 10m */}
-        <g fill="#5C4E44" stroke="#B7A694" strokeWidth="0.03">
-          <line x1="16.65" y1="0" x2="16.65" y2="10" />
-          <line x1="16.48" y1="0" x2="16.82" y2="0" />
-          <line x1="16.48" y1="10" x2="16.82" y2="10" />
+          {/* Right B-C: 10 m */}
+          <line x1="16.5" y1="0" x2="16.5" y2="10" />
           <text
-            x="16.92"
+            x="16.78"
             y="5"
             textAnchor="middle"
             stroke="none"
-            fontSize="0.42"
-            fontWeight="700"
-            transform="rotate(90 16.92 5)"
+            fontSize="0.34"
+            fontWeight="600"
+            transform="rotate(90 16.78 5)"
           >
-            B–C · 10.0 m
+            10 m
           </text>
-        </g>
 
-        {/* Bottom Angled C-D: ~16.28m */}
-        <g fill="#5C4E44" stroke="#B7A694" strokeWidth="0.03">
-          <line x1="-0.11" y1="7.58" x2="15.89" y2="10.58" />
+          {/* Bottom Angled C-D: ~16.3 m */}
+          <line x1="-0.08" y1="7.48" x2="15.92" y2="10.48" />
           <text
-            x="7.8"
-            y="9.6"
+            x="7.85"
+            y="9.42"
             textAnchor="middle"
             stroke="none"
-            fontSize="0.42"
-            fontWeight="700"
-            transform={`rotate(${WALL_CD_ANGLE_DEG} 7.8 9.6)`}
+            fontSize="0.34"
+            fontWeight="600"
+            transform={`rotate(${WALL_CD_ANGLE_DEG} 7.85 9.42)`}
           >
-            C–D · {WALL_CD_LENGTH.toFixed(2)} m ({WALL_CD_ANGLE_DEG}°)
+            {WALL_CD_LENGTH.toFixed(1)} m
           </text>
         </g>
 
-        {/* Corner Badges A, B, C, D */}
+        {/* Subtle Corner Markers A, B, C, D */}
         {(
           [
-            { key: 'A', ...SHOP_CORNERS.A, dx: -0.25, dy: -0.25 },
-            { key: 'B', ...SHOP_CORNERS.B, dx: 0.25, dy: -0.25 },
-            { key: 'C', ...SHOP_CORNERS.C, dx: 0.28, dy: 0.28 },
-            { key: 'D', ...SHOP_CORNERS.D, dx: -0.28, dy: 0.28 },
+            { key: 'A', ...SHOP_CORNERS.A, dx: -0.26, dy: -0.2 },
+            { key: 'B', ...SHOP_CORNERS.B, dx: 0.26, dy: -0.2 },
+            { key: 'C', ...SHOP_CORNERS.C, dx: 0.28, dy: 0.26 },
+            { key: 'D', ...SHOP_CORNERS.D, dx: -0.28, dy: 0.26 },
           ] as const
         ).map((c) => (
-          <g key={c.key} transform={`translate(${c.x + c.dx}, ${c.y + c.dy})`}>
-            <circle r="0.32" fill="#241914" />
-            <text
-              y="0.11"
-              textAnchor="middle"
-              fill="#FFFFFF"
-              fontSize="0.32"
-              fontWeight="800"
-            >
-              {c.key}
-            </text>
-          </g>
+          <text
+            key={c.key}
+            x={c.x + c.dx}
+            y={c.y + c.dy}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#78716C"
+            fontSize="0.34"
+            fontWeight="700"
+          >
+            {c.key}
+          </text>
         ))}
 
-        {/* Tables Layer */}
+        {/* Clean Architectural Tables Layer */}
         {tables.map((table) => {
           const info = getTableSurfaceInfo(table.number, sessions, orders);
           const theme = SURFACE_STATUS_COLORS[info.status];
           const isSelected = selectedTableNo === table.number;
           const isDraggingThis = drag?.tableNumber === table.number;
-          const seatPositions = getSeatPositions(table);
           const isDimmed = statusFilter !== 'all' && info.status !== statusFilter;
-
-          const fillColor = theme.fill;
-          const strokeColor = isSelected ? '#7A1F18' : theme.stroke;
 
           const subLabel =
             info.status === 'free'
-              ? `Free · ${table.seats}S`
+              ? `${table.seats} seats`
               : info.status === 'order'
               ? info.runningBill > 0
-                ? `Order · ₹${info.runningBill}`
-                : `${info.pendingOrders.length} Order`
-              : info.deliveredOrders.length > 0
-              ? `Delivered · ₹${info.runningBill}`
-              : `Delivered · ${info.activeSession?.guestCount ?? 2}G`;
+                ? `₹${info.runningBill}`
+                : 'Order'
+              : info.runningBill > 0
+              ? `₹${info.runningBill}`
+              : 'Served';
+
+          const cornerRadius = table.shape === 'booth' ? '0.24' : '0.16';
 
           return (
             <g
               key={table.number}
               transform={`translate(${table.x}, ${table.y}) rotate(${table.rotation})`}
-              opacity={isDimmed ? 0.28 : 1}
+              opacity={isDimmed ? 0.24 : 1}
               onPointerDown={(e) => handlePointerDownTable(e, table)}
               onClick={(e) => {
                 e.stopPropagation();
@@ -381,79 +319,38 @@ export function ShopFloorCanvas({
                   : 'cursor-pointer'
               }
             >
-              {/* Selection Halo */}
+              {/* Crisp Solid Outer Selection Ring */}
               {isSelected &&
                 (table.shape === 'round' ? (
                   <ellipse
-                    rx={table.width / 2 + 0.16}
-                    ry={table.depth / 2 + 0.16}
+                    rx={table.width / 2 + 0.11}
+                    ry={table.depth / 2 + 0.11}
                     fill="none"
-                    stroke="#7A1F18"
-                    strokeWidth="0.06"
-                    strokeDasharray="0.18 0.12"
+                    stroke="#18181B"
+                    strokeWidth="0.045"
                   />
                 ) : (
                   <rect
-                    x={-table.width / 2 - 0.14}
-                    y={-table.depth / 2 - 0.14}
-                    width={table.width + 0.28}
-                    height={table.depth + 0.28}
-                    rx="0.22"
+                    x={-table.width / 2 - 0.11}
+                    y={-table.depth / 2 - 0.11}
+                    width={table.width + 0.22}
+                    height={table.depth + 0.22}
+                    rx="0.24"
                     fill="none"
-                    stroke="#7A1F18"
-                    strokeWidth="0.06"
-                    strokeDasharray="0.18 0.12"
+                    stroke="#18181B"
+                    strokeWidth="0.045"
                   />
                 ))}
 
-              {/* Chairs / Seats */}
-              {seatPositions.map((seat, idx) => (
-                <rect
-                  key={idx}
-                  x={seat.rx - 0.14}
-                  y={seat.ry - 0.08}
-                  width="0.28"
-                  height="0.16"
-                  rx="0.06"
-                  transform={`rotate(${seat.angleDeg} ${seat.rx} ${seat.ry})`}
-                  fill={theme.chair}
-                  opacity={0.9}
-                />
-              ))}
-
-              {/* Booth Backrests */}
-              {table.shape === 'booth' && (
-                <>
-                  <rect
-                    x={-table.width / 2}
-                    y={-table.depth / 2 - 0.11}
-                    width={table.width}
-                    height="0.09"
-                    rx="0.04"
-                    fill={theme.stroke}
-                    opacity="0.75"
-                  />
-                  <rect
-                    x={-table.width / 2}
-                    y={table.depth / 2 + 0.02}
-                    width={table.width}
-                    height="0.09"
-                    rx="0.04"
-                    fill={theme.stroke}
-                    opacity="0.75"
-                  />
-                </>
-              )}
-
-              {/* Table Top */}
+              {/* Clean Table Surface */}
               <g filter="url(#table-shadow)">
                 {table.shape === 'round' ? (
                   <ellipse
                     rx={table.width / 2}
                     ry={table.depth / 2}
-                    fill={fillColor}
-                    stroke={strokeColor}
-                    strokeWidth={isSelected ? '0.1' : '0.07'}
+                    fill={theme.fill}
+                    stroke={theme.stroke}
+                    strokeWidth="0.065"
                   />
                 ) : (
                   <rect
@@ -461,55 +358,36 @@ export function ShopFloorCanvas({
                     y={-table.depth / 2}
                     width={table.width}
                     height={table.depth}
-                    rx={table.shape === 'booth' ? '0.18' : '0.12'}
-                    fill={fillColor}
-                    stroke={strokeColor}
-                    strokeWidth={isSelected ? '0.1' : '0.07'}
+                    rx={cornerRadius}
+                    fill={theme.fill}
+                    stroke={theme.stroke}
+                    strokeWidth="0.065"
                   />
                 )}
               </g>
 
-              {/* Upright Readable Table Label (Counter-rotated) */}
+              {/* Upright Centered Typography */}
               <g transform={`rotate(${-table.rotation})`}>
                 <text
                   y="-0.06"
                   textAnchor="middle"
                   fill={theme.text}
-                  fontSize="0.33"
-                  fontWeight="800"
+                  fontSize="0.34"
+                  fontWeight="700"
                 >
                   T{table.number}
                 </text>
                 <text
-                  y="0.25"
+                  y="0.24"
                   textAnchor="middle"
                   fill={theme.subtext}
-                  fontSize="0.18"
-                  fontWeight="700"
+                  fontSize="0.19"
+                  fontWeight="600"
+                  opacity="0.9"
                 >
                   {subLabel}
                 </text>
               </g>
-
-              {/* 3-Color Status Indicator Dot */}
-              <circle
-                cx={table.width / 2 - 0.1}
-                cy={-table.depth / 2 + 0.1}
-                r="0.13"
-                fill={theme.badgeBg}
-                stroke="#FFFFFF"
-                strokeWidth="0.04"
-              />
-              {editMode && table.isLocked && (
-                <circle
-                  cx={-table.width / 2 + 0.1}
-                  cy={-table.depth / 2 + 0.1}
-                  r="0.12"
-                  fill="#241914"
-                  stroke="#FFFFFF"
-                  strokeWidth="0.04"
-                />
-              )}
             </g>
           );
         })}

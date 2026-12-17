@@ -316,7 +316,7 @@ export function ManagerApp() {
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
-              2D Surface Map ({activeTablesCount}/{floorTables.length})
+              Floor Map ({activeTablesCount}/{floorTables.length})
             </button>
             <button
               type="button"

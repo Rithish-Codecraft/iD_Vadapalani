@@ -137,7 +137,7 @@ export function signedInwardDistanceToWall(px: number, py: number, wallId: WallI
   }
 }
 
-export function clampTableToShop(table: FloorTable, wallMargin = 0.08): FloorTable {
+export function clampTableToShop(table: FloorTable, wallMargin = 0.16): FloorTable {
   let x = table.x;
   let y = table.depth > 0 ? table.y : 3.5;
 
@@ -175,7 +175,7 @@ export function clampTableToShop(table: FloorTable, wallMargin = 0.08): FloorTab
 export function alignTableToWall(
   table: FloorTable,
   wallId: WallId,
-  wallGap = 0.08
+  wallGap = 0.16
 ): FloorTable {
   let nextRotation = 0;
   let nextX = table.x;
@@ -350,30 +350,30 @@ export const SURFACE_STATUS_COLORS: Record<
 > = {
   free: {
     label: 'Free',
-    fill: '#DCFCE7',
-    stroke: '#15803D',
-    chair: '#22C55E',
-    text: '#14532D',
-    subtext: '#166534',
-    badgeBg: '#16A34A',
+    fill: '#ECFDF5',
+    stroke: '#10B981',
+    chair: '#34D399',
+    text: '#065F46',
+    subtext: '#047857',
+    badgeBg: '#10B981',
   },
   order: {
     label: 'Order',
-    fill: '#FFEDD5',
-    stroke: '#EA580C',
-    chair: '#F97316',
+    fill: '#FFF7ED',
+    stroke: '#F97316',
+    chair: '#FB923C',
     text: '#9A3412',
     subtext: '#C2410C',
-    badgeBg: '#EA580C',
+    badgeBg: '#F97316',
   },
   delivered: {
     label: 'Delivered',
-    fill: '#DBEAFE',
-    stroke: '#1D4ED8',
-    chair: '#3B82F6',
+    fill: '#EFF6FF',
+    stroke: '#3B82F6',
+    chair: '#60A5FA',
     text: '#1E3A8A',
     subtext: '#1D4ED8',
-    badgeBg: '#2563EB',
+    badgeBg: '#3B82F6',
   },
 };
 
