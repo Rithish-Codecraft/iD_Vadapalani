@@ -1,0 +1,65 @@
+name: Assign Task (Project Head → Employee)
+description: Assign a tracked W-XXX task from WORKS.md to a team member
+title: "[W-XXX] "
+labels: ["task", "assigned"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this template to assign a task from the Project Head to an employee. Make sure the matching `W-XXX` entry is also tracked in `WORKS.md`.
+  - type: input
+    id: task_id
+    attributes:
+      label: Task ID (from WORKS.md)
+      description: Enter the sequential Task ID (e.g., W-001, W-009)
+      placeholder: "W-001"
+    validations:
+      required: true
+  - type: dropdown
+    id: priority
+    attributes:
+      label: Priority
+      options:
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Portal / Area
+      options:
+        - Customer Portal
+        - Manager Portal
+        - Owner Dashboard
+        - Menu / Data
+        - Supabase / Backend
+        - Docs / Ops
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Task Description
+      description: Clear summary of what needs to be built or updated
+      placeholder: Describe the requirement, user flow, or edge cases...
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance_criteria
+    attributes:
+      label: Acceptance Criteria
+      description: Exact conditions required to mark this task Done
+      placeholder: |
+        - [ ] Change implemented and verified locally
+        - [ ] `npm run build` succeeds with zero errors
+        - [ ] `WORKS.md` and `PROJECT_NOTES.md` updated and pushed
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: Files & References
+      description: Relevant source files, menu PDFs, or screenshots (optional)
+      placeholder: "src/data/menuData.ts, src/apps/CustomerApp.tsx"

@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug in Customer, Manager, or Owner portal
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: portal
+    attributes:
+      label: Affected Portal
+      options:
+        - Customer Portal (/)
+        - Manager Portal (/manager)
+        - Owner Dashboard (/owner)
+        - Supabase / Sync Layer
+        - Build / Deployment
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open /?table=01
+        2. Tap ...
+        3. Observe error
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: Expected vs Actual Behavior
+      placeholder: Expected X to happen, but Y happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots / Console Logs
+      description: Paste any browser console errors, network responses, or screenshots

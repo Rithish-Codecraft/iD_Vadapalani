@@ -1,0 +1,93 @@
+# Project Notes — iD Vadapalani (`Everyday Soulfull`)
+
+> **Last Updated:** `2026-12-17`  
+> **Repository:** [`Rithish-Codecraft/iD_Vadapalani`](https://github.com/Rithish-Codecraft/iD_Vadapalani)  
+> **Vercel Project:** `id-vadapalani`  
+> **Related Docs:** [`README.md`](./README.md) · [`WORKS.md`](./WORKS.md) · [`AGENTS.md`](./AGENTS.md)
+
+---
+
+## 1. Project Overview & Client Context
+
+- **Client / Brand:** iD — *Everyday Soulfull*
+- **Location:** Nexus Vijaya Mall, Vadapalani, Chennai
+- **Goal:** Provide a fast, frictionless QR table-ordering experience for dine-in guests while giving floor managers live kitchen/table control and giving the owner real-time revenue, footfall, and category insights.
+
+---
+
+## 2. Architecture & File Map
+
+### Routing & Hosting
+- [`src/App.tsx`](./src/App.tsx): Client-side path router resolving `window.location.pathname`:
+  - `/` (default) → `<CustomerApp />`
+  - `/manager` → `<ManagerApp />`
+  - `/owner` → `<OwnerApp />`
+- [`vercel.json`](./vercel.json): Rewrites all non-`/api/` paths to `/index.html` for SPA routing.
+
+### Portal 1: Customer App (`/`)
+- Entry: [`src/apps/CustomerApp.tsx`](./src/apps/CustomerApp.tsx)
+- Components (`src/components/customer/`): `CategoryShowcase.tsx`, `DishCard.tsx`, `DishDetailModal.tsx`, `CartDrawer.tsx`, `OrderTracker.tsx`
+- Menu Data ([`src/data/menuData.ts`](./src/data/menuData.ts)):
+  - **68 total dishes**: **41** `id-main` (`ID-001`..`ID-041` series) + **27** `chaat` (`CHT-001`..`CHT-027` series).
+  - **11 categories:** `Soft Idlis`, `Fresh Vadas`, `Crisp Dosas`, `Tasty Tiffins & Parottas`, `Combos & Lunch`, `Desserts`, `Beverages`, `Laccha Paratha Rolls`, `Chaat`, `Chaat Combos & Desserts`, `Chaat Beverages & Mojitos`.
+  - **Operating hours (`SHOP_HOURS`):** `10:00` to `23:00` (`10:00 AM – 11:00 PM`). Checked via `isShopOpenAt`, `getDurationUntilOpen`, and per-item `isItemAvailableAt`.
+  - Supports `?table=XX` and `?time=HH:MM` query parameters.
+- Loyalty ([`src/data/loyaltyData.ts`](./src/data/loyaltyData.ts)):
+  - `LOYALTY_PROGRAM`: Minimum bill amount `> ₹100` (`minBillAmount: 100`) to earn/redeem points using customer name and 10-digit mobile number.
+
+### Portal 2: Manager App (`/manager`)
+- Entry: [`src/apps/ManagerApp.tsx`](./src/apps/ManagerApp.tsx)
+- Components (`src/components/manager/`): `TableFloorView.tsx`, `ManagerQrSheet.tsx`
+- Features:
+  - 3 tabs: `orders`, `tables`, `qr`.
+  - Order lifecycle progression: `received` → `kitchen` → `delivered` with Web Audio chime alert on newly received orders.
+  - 12 tables ([`src/data/tablesData.ts`](./src/data/tablesData.ts)): `01`–`12` (`tbl_vdp_01`..`tbl_vdp_12`) across 3 zones (`Main Dining`, `Family Booth`, `Mall Atrium`) supporting check-in, guest count updates, and check-out.
+
+### Portal 3: Owner Dashboard (`/owner`)
+- Entry: [`src/apps/OwnerApp.tsx`](./src/apps/OwnerApp.tsx)
+- Components (`src/components/owner/`): `HourlySalesChart.tsx`
+- Baseline Data ([`src/data/ownerBaselineData.ts`](./src/data/ownerBaselineData.ts)): Provides baseline snapshots (`OWNER_BASELINES`) that `OwnerApp` merges with live Supabase orders and sessions for the `today` timeframe.
+
+---
+
+## 3. 3-Tier Data & Realtime Sync Layer
+
+Implemented across [`src/services/orderService.ts`](./src/services/orderService.ts), [`src/lib/supabase.ts`](./src/lib/supabase.ts), and [`vite.config.ts`](./vite.config.ts):
+
+1. **Tier 1 — Primary (Supabase PostgreSQL & Realtime):**
+   - Active when `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` are configured.
+   - Tables queried: `orders`, `order_items`, `table_sessions`.
+   - Order placement calls Supabase RPC `place_table_order`.
+   - Realtime updates subscribe to `postgres_changes` on `orders` and `table_sessions`.
+2. **Tier 2 — Dev Server Fallback (Vite Middleware):**
+   - `ordersApiPlugin()` in `vite.config.ts` handles `/api/orders` and `/api/sessions` (`/checkin`, `/checkout`) and persists JSON state to `data/store.json` (gitignored).
+3. **Tier 3 — Offline / Browser Fallback:**
+   - Uses `localStorage` keys `id_vadapalani_orders_v2` and `id_vadapalani_sessions_v2` paired with `BroadcastChannel` (`id-vadapalani-sync`) and `storage` event listeners.
+
+---
+
+## 4. Key Product & Design Decisions
+
+- **No verbose dish descriptions in Customer UI:** Long dish descriptions are intentionally hidden from customer-facing menu cards (commit `386c863`) to keep ordering fast (2–3 taps).
+- **Strict live time-window filtering:** Dishes are filtered by live store/window time without displaying raw timing strings on cards; outside `10:00 AM – 11:00 PM`, a shop-closed modal is displayed (commit `1065d72`).
+- **Prototype menu pricing:** `MENU_META.priceNote` currently notes sample prototype pricing pending final sync with the printed Nexus Vijaya Mall PDF menu (tracked as `W-001` in [`WORKS.md`](./WORKS.md)).
+- **Ignore TypeScript incremental build cache:** `*.tsbuildinfo` is ignored in `.gitignore` so local builds do not pollute team commits.
+
+---
+
+## 5. Chronological Update Log
+
+> **Rule:** Every code change, feature addition, or task completion MUST append a row below before pushing to GitHub.
+
+| Date | Commit / Ref | Author | Summary of Changes |
+| :--- | :--- | :--- | :--- |
+| `2026-12-17` | *docs/works-setup* | Rithish / AI | Added `README.md`, living `PROJECT_NOTES.md`, `WORKS.md` (Project Head → Employee task board), GitHub Issue/PR templates, and `AGENTS.md` auto-update rules; untracked `tsconfig.app.tsbuildinfo` via `.gitignore`. |
+| `2026-12-17` | `c00eac7` | Rithish | Connected Supabase PostgreSQL (`place_table_order` RPC, `orders`, `order_items`, `table_sessions`) and Realtime sync across Customer, Manager, and Owner portals. |
+| `2026-12-17` | `7657b6f` | Rithish | Replaced all 68 dish images with unique real food photographs (`/images/dishes/*.webp`). |
+| `2026-12-17` | `1a6d447` | Rithish | Added official iD logo (`id-logo-maroon.png`, `id-logo-white.png`) to top nav bars and favicon (`id-favicon.png`). |
+| `2026-12-17` | `0a4be47` | Rithish | Overhauled customer ordering UX: 2–3 tap flow, compact horizontal cards, quick filters (`bestseller`, `under120`, `combos`), and refined theme. |
+| `2026-12-17` | `b81a8ef` | Rithish | Added category-first showcase menu landing (`CategoryShowcase.tsx`). |
+| `2026-12-16` | `1065d72` | Rithish | Filtered customer menu strictly by live time, hid dish timing text, and added shop-closed popup (`10:00 AM – 11:00 PM`). |
+| `2026-12-16` | `386c863` | Rithish | Removed dish description text from customer menu UI. |
+| `2026-12-16` | `3c5d448` | Rithish | Isolated Customer (`/`), Manager (`/manager`), and Owner (`/owner`) web apps with dish photos and analytics. |
+| `2026-12-16` | `5494fdd` | Rithish | Initial commit: iD Vadapalani QR table ordering prototype. |
