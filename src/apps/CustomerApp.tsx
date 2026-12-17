@@ -392,22 +392,29 @@ export function CustomerApp() {
 
       {/* 1. Compressed Single-Row Top Header */}
       <header className="sticky top-0 z-40 border-b border-[#EDE6DD] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2.5">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <h1 className="font-display truncate text-xl font-bold tracking-tight text-[#6B1D1D]">
-                {MENU_META.name}
-              </h1>
-              <span
-                title="100% Pure Veg"
-                className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border border-[#1B7F3A]"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1B7F3A]" />
-              </span>
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <img
+              src="/images/id-logo-maroon.png"
+              alt={MENU_META.name}
+              className="h-9 w-auto shrink-0 object-contain"
+            />
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="font-display truncate text-base font-bold tracking-tight text-[#6B1D1D]">
+                  Vadapalani
+                </span>
+                <span
+                  title="100% Pure Veg"
+                  className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border border-[#1B7F3A]"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#1B7F3A]" />
+                </span>
+              </div>
+              <p className="truncate text-[10px] font-medium text-[#6E6057]">
+                Nexus Vijaya Mall · Pure Veg
+              </p>
             </div>
-            <p className="truncate text-[10px] font-medium text-[#6E6057]">
-              Nexus Vijaya Mall · Pure Veg
-            </p>
           </div>
 
           <button

@@ -221,8 +221,12 @@ export function OwnerApp() {
       <header className="sticky top-0 z-30 border-b border-[#E4D8C5] bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#241914] font-display text-base font-bold text-[#F4D08A] shadow-sm">
-              iD
+            <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-[#241914] px-1.5 shadow-sm">
+              <img
+                src="/images/id-logo-white.png"
+                alt="iD"
+                className="h-6 w-auto object-contain"
+              />
             </span>
             <div>
               <h1 className="font-display text-xl font-bold leading-tight text-[#241914]">
