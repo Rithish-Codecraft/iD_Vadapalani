@@ -24,7 +24,7 @@ export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
             Table QR Tent Cards
           </div>
           <p className="mt-1 text-xs text-[#3F5E4A]">
-            Print and place each unique QR on its dining table ({tables.length} tables configured).
+            Prints 1 individual QR card per page (A6 card size · {tables.length} tables configured).
           </p>
         </div>
 
@@ -55,30 +55,42 @@ export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
         {tables.map((t) => {
           const tableUrl = `${normalizedBase}/?table=${t.number}`;
           return (
-            <div
-              key={t.number}
-              className="print-card flex flex-col items-center rounded-3xl border border-[#CFE5D5] bg-white p-5 text-center shadow-sm"
-            >
-              <span className="text-[10px] font-bold uppercase tracking-widest text-[#15803D]">
-                iD Vadapalani · Everyday Soulfull
-              </span>
-              <h2 className="font-display mt-1 text-xl font-bold text-[#0F2918]">{t.label}</h2>
-              <p className="text-[11px] font-medium text-[#3F5E4A]">
-                {t.zone} · {t.seats} Seats
-              </p>
+            <div key={t.number} className="print-page">
+              <div className="print-card flex h-full w-full flex-col items-center justify-center rounded-3xl border border-[#CFE5D5] bg-white p-5 text-center shadow-sm">
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#15803D] print:text-[11px]">
+                  iD Vadapalani · Everyday Soulfull
+                </span>
+                <h2 className="font-display mt-1 text-xl font-bold text-[#0F2918] print:mt-1.5 print:text-2xl">
+                  {t.label}
+                </h2>
+                <p className="text-[11px] font-medium text-[#3F5E4A] print:text-xs">
+                  {t.zone} · {t.seats} Seats
+                </p>
 
-              <div className="my-4 rounded-2xl border border-[#CFE5D5] bg-[#FFFFFF] p-3">
-                <QRCodeSVG
-                  value={tableUrl}
-                  size={148}
-                  bgColor="#FFFFFF"
-                  fgColor="#0F2918"
-                  level="M"
-                />
+                <div className="relative my-4 inline-flex items-center justify-center rounded-2xl border border-[#CFE5D5] bg-white p-3.5 print:my-6 print:p-4">
+                  <QRCodeSVG
+                    value={tableUrl}
+                    size={172}
+                    bgColor="#FFFFFF"
+                    fgColor="#0F2918"
+                    level="H"
+                    className="h-[172px] w-[172px] print:h-[212px] print:w-[212px]"
+                  />
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <span className="flex h-8 w-11 items-center justify-center rounded-lg border-[3px] border-white bg-[#14532D] px-1.5 py-1 shadow-xs print:h-10 print:w-14 print:rounded-xl print:border-4">
+                      <img
+                        src="/images/id-logo-white.png"
+                        alt="iD"
+                        className="h-full w-auto object-contain"
+                      />
+                    </span>
+                  </div>
+                </div>
+
+                <p className="text-xs font-bold text-[#0F2918] print:text-sm">
+                  Scan to Browse &amp; Order
+                </p>
               </div>
-
-              <p className="text-xs font-bold text-[#0F2918]">Scan to Browse &amp; Order</p>
-              <p className="mt-1 max-w-full truncate text-[10px] text-[#688773]">{tableUrl}</p>
             </div>
           );
         })}

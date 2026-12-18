@@ -37,22 +37,53 @@
   scrollbar-width: none;
 }
 
+@page {
+  size: 105mm 148mm;
+  margin: 0;
+}
+
 @media print {
+  html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
   .no-print {
     display: none !important;
   }
   .print-grid {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 16px !important;
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .print-page {
+    width: 100% !important;
+    height: 100vh !important;
+    box-sizing: border-box !important;
+    padding: 7mm !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+  .print-page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
   }
   .print-card {
-    break-inside: avoid;
-    page-break-inside: avoid;
+    width: 100% !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+    justify-content: center !important;
     box-shadow: none !important;
     border: 1.5px solid #B7D9C1 !important;
+    border-radius: 18px !important;
+    padding: 8mm !important;
   }
 }

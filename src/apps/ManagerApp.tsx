@@ -402,7 +402,7 @@ export function ManagerApp() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F0F7F2]">
+    <div className="min-h-screen bg-[#F0F7F2] print:min-h-0 print:bg-white">
       {/* Signature Deep Botanical Green Manager Header */}
       <header className="no-print sticky top-0 z-30 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#15803D] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
@@ -483,7 +483,7 @@ export function ManagerApp() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-5">
+      <main className="mx-auto max-w-7xl px-4 py-5 print:m-0 print:max-w-none print:p-0">
         {tab === 'orders' && (
           <>
             {/* Operations Toolbar */}
