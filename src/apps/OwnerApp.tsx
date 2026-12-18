@@ -277,9 +277,9 @@ export function OwnerApp() {
   const chaatPct = rawBrandTotal > 0 ? 100 - idMainPct : 0;
 
   return (
-    <div className="min-h-screen bg-[#F0F7F2] pb-14">
+    <div className="min-h-screen bg-[#E3F4E8] pb-14">
       {/* Signature Deep Botanical Green Owner Executive Header */}
-      <header className="sticky top-0 z-30 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#15803D] text-white shadow-sm backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-[#1E824C]/35 border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
@@ -293,7 +293,7 @@ export function OwnerApp() {
               <h1 className="font-display text-xl font-bold leading-tight text-white">
                 Owner Executive Dashboard
               </h1>
-              <p className="text-[11px] font-semibold text-[#DCFCE7]">
+              <p className="text-[11px] font-semibold text-[#E3F4E8]">
                 iD Vadapalani · Nexus Vijaya Mall · Footfall &amp; Sales Analytics
               </p>
             </div>
@@ -301,8 +301,8 @@ export function OwnerApp() {
 
           <div className="flex flex-wrap items-center gap-2.5">
             {isSupabaseConfigured && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-[#DCFCE7] ring-1 ring-white/20">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-[#4ADE80]" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-[#E3F4E8] ring-1 ring-white/20">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#E3F4E8]" />
                 Cloud DB Live
               </span>
             )}
@@ -345,62 +345,62 @@ export function OwnerApp() {
         {/* SECTION 1: CUSTOMERS IN / OUT & OCCUPANCY */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="font-display text-lg font-bold text-[#0F2918]">
+            <h2 className="font-display text-lg font-bold text-[#14532D]">
               Customers In / Out &amp; Dining Footfall
             </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#DCFCE7] px-3 py-1 text-[11px] font-bold text-[#15803D]">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#16A34A]" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F4E8] px-3 py-1 text-[11px] font-bold text-[#1E824C]">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#1E824C]" />
               {analytics.occupiedTables} / {tables.length} Tables Seated Now
             </span>
           </div>
 
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[#15803D]/30 bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#3F5E4A]">
+            <div className="rounded-2xl border border-[#1E824C]/30 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#1E824C]">
                 <span>Customers In (Seated)</span>
-                <LogIn className="h-4 w-4 text-[#15803D]" />
+                <LogIn className="h-4 w-4 text-[#1E824C]" />
               </div>
-              <p className="tabular-nums mt-2 text-3xl font-extrabold text-[#15803D]">
+              <p className="tabular-nums mt-2 text-[#14532D]/70xl font-extrabold text-[#1E824C]">
                 {analytics.customersIn}
               </p>
-              <p className="mt-1 text-[11px] text-[#3F5E4A]">
+              <p className="mt-1 text-[11px] text-[#1E824C]">
                 Across {analytics.occupiedTables} active tables
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#CFE5D5] bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#3F5E4A]">
+            <div className="rounded-2xl border border-[#1E824C]/25 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#1E824C]">
                 <span>Customers Out (Served)</span>
-                <LogOut className="h-4 w-4 text-[#15803D]" />
+                <LogOut className="h-4 w-4 text-[#1E824C]" />
               </div>
-              <p className="tabular-nums mt-2 text-3xl font-extrabold text-[#0F2918]">
+              <p className="tabular-nums mt-2 text-[#14532D]/70xl font-extrabold text-[#14532D]">
                 {analytics.customersOut}
               </p>
-              <p className="mt-1 text-[11px] text-[#3F5E4A]">Completed dining sessions</p>
+              <p className="mt-1 text-[11px] text-[#1E824C]">Completed dining sessions</p>
             </div>
 
-            <div className="rounded-2xl border border-[#CFE5D5] bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#3F5E4A]">
+            <div className="rounded-2xl border border-[#1E824C]/25 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#1E824C]">
                 <span>Total Guest Footfall</span>
-                <Users className="h-4 w-4 text-[#15803D]" />
+                <Users className="h-4 w-4 text-[#1E824C]" />
               </div>
-              <p className="tabular-nums mt-2 text-3xl font-extrabold text-[#0F2918]">
+              <p className="tabular-nums mt-2 text-[#14532D]/70xl font-extrabold text-[#14532D]">
                 {analytics.totalFootfall}
               </p>
-              <p className="mt-1 text-[11px] text-[#3F5E4A]">
+              <p className="mt-1 text-[11px] text-[#1E824C]">
                 Avg. stay {analytics.avgDurationMins} mins
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#15803D]/30 bg-white p-4 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#3F5E4A]">
+            <div className="rounded-2xl border border-[#1E824C]/30 bg-white p-4 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#1E824C]">
                 <span>Gross Sales</span>
-                <IndianRupee className="h-4 w-4 text-[#15803D]" />
+                <IndianRupee className="h-4 w-4 text-[#1E824C]" />
               </div>
-              <p className="tabular-nums mt-2 text-3xl font-extrabold text-[#14532D]">
+              <p className="tabular-nums mt-2 text-[#14532D]/70xl font-extrabold text-[#14532D]">
                 ₹{analytics.totalRevenue.toLocaleString('en-IN')}
               </p>
-              <p className="mt-1 text-[11px] text-[#3F5E4A]">
+              <p className="mt-1 text-[11px] text-[#1E824C]">
                 {analytics.totalOrders} orders · Avg ₹{analytics.avgOrderValue}
               </p>
             </div>
@@ -408,8 +408,8 @@ export function OwnerApp() {
 
           {/* Live 12-Table Occupancy Pulse */}
           {timeframe === 'today' && (
-            <div className="mt-4 rounded-2xl border border-[#CFE5D5] bg-white p-4 shadow-sm">
-              <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-[#3F5E4A]">
+            <div className="mt-4 rounded-2xl border border-[#1E824C]/25 bg-white p-4 shadow-sm">
+              <p className="mb-2.5 text-xs font-bold uppercase tracking-wide text-[#1E824C]">
                 Live Table Occupancy Pulse
               </p>
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
@@ -422,14 +422,14 @@ export function OwnerApp() {
                       key={t.number}
                       className={`rounded-xl border px-2 py-2 text-center ${
                         ses
-                          ? 'border-[#15803D] bg-[#DCFCE7]'
-                          : 'border-[#CFE5D5] bg-[#E6F3EA]'
+                          ? 'border-[#1E824C] bg-[#E3F4E8]'
+                          : 'border-[#1E824C]/25 bg-[#E3F4E8]'
                       }`}
                     >
-                      <p className="text-xs font-extrabold text-[#0F2918]">T-{t.number}</p>
+                      <p className="text-xs font-extrabold text-[#14532D]">T-{t.number}</p>
                       <p
                         className={`mt-0.5 text-[10px] font-bold ${
-                          ses ? 'text-[#15803D]' : 'text-[#688773]'
+                          ses ? 'text-[#1E824C]' : 'text-[#14532D]/70'
                         }`}
                       >
                         {ses ? `${ses.guestCount} In` : 'Open'}
@@ -449,47 +449,47 @@ export function OwnerApp() {
           </div>
 
           {/* Brand Split & Loyalty KPIs */}
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#CFE5D5] bg-white p-5 shadow-sm">
+          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#1E824C]/25 bg-white p-5 shadow-sm">
             <div>
-              <h3 className="font-display text-base font-bold text-[#0F2918]">
+              <h3 className="font-display text-base font-bold text-[#14532D]">
                 Revenue by Menu Brand
               </h3>
-              <p className="text-xs text-[#3F5E4A]">iD Main Menu vs Chaat by iD</p>
+              <p className="text-xs text-[#1E824C]">iD Main Menu vs Chaat by iD</p>
 
-              <div className="mt-4 h-4 w-full overflow-hidden rounded-full bg-[#E6F3EA] flex">
-                <div style={{ width: `${idMainPct}%` }} className="bg-[#15803D]" />
+              <div className="mt-4 h-4 w-full overflow-hidden rounded-full bg-[#E3F4E8] flex">
+                <div style={{ width: `${idMainPct}%` }} className="bg-[#1E824C]" />
                 <div style={{ width: `${chaatPct}%` }} className="bg-[#D97706]" />
               </div>
 
               <div className="mt-3 space-y-2 text-xs">
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 font-bold text-[#0F2918]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]" />
+                  <span className="inline-flex items-center gap-2 font-bold text-[#14532D]">
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#1E824C]" />
                     iD Vadapalani Main ({idMainPct}%)
                   </span>
-                  <span className="tabular-nums font-extrabold text-[#0F2918]">
+                  <span className="tabular-nums font-extrabold text-[#14532D]">
                     ₹{analytics.idMainRev.toLocaleString('en-IN')}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 font-bold text-[#0F2918]">
+                  <span className="inline-flex items-center gap-2 font-bold text-[#14532D]">
                     <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" />
                     Chaat by iD ({chaatPct}%)
                   </span>
-                  <span className="tabular-nums font-extrabold text-[#0F2918]">
+                  <span className="tabular-nums font-extrabold text-[#14532D]">
                     ₹{analytics.chaatRev.toLocaleString('en-IN')}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 border-t border-[#CFE5D5] pt-4">
-              <div className="rounded-xl bg-[#E6F3EA] p-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#3F5E4A]">
-                  <Receipt className="h-3.5 w-3.5 text-[#15803D]" />
+            <div className="grid grid-cols-2 gap-3 border-t border-[#1E824C]/25 pt-4">
+              <div className="rounded-xl bg-[#E3F4E8] p-3">
+                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#1E824C]">
+                  <Receipt className="h-3.5 w-3.5 text-[#1E824C]" />
                   Avg. Order
                 </div>
-                <p className="tabular-nums mt-1 text-lg font-extrabold text-[#0F2918]">
+                <p className="tabular-nums mt-1 text-lg font-extrabold text-[#14532D]">
                   ₹{analytics.avgOrderValue}
                 </p>
               </div>
@@ -509,20 +509,20 @@ export function OwnerApp() {
         {/* SECTION 3: CATEGORY SALES & TOP SELLING DISHES */}
         <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           {/* Category Breakdown */}
-          <div className="rounded-2xl border border-[#CFE5D5] bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-[#1E824C]/25 bg-white p-5 shadow-sm">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h3 className="font-display text-base font-bold text-[#0F2918]">
+                <h3 className="font-display text-base font-bold text-[#14532D]">
                   Sales by PDF Menu Category
                 </h3>
-                <p className="text-xs text-[#3F5E4A]">Item volume &amp; category share</p>
+                <p className="text-xs text-[#1E824C]">Item volume &amp; category share</p>
               </div>
-              <TrendingUp className="h-4 w-4 text-[#15803D]" />
+              <TrendingUp className="h-4 w-4 text-[#1E824C]" />
             </div>
 
             <div className="space-y-3">
               {analytics.categories.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#688773]">
+                <p className="py-6 text-center text-xs text-[#14532D]/70">
                   No category sales recorded in this period yet.
                 </p>
               ) : (
@@ -532,21 +532,21 @@ export function OwnerApp() {
                   return (
                     <div key={cat.category}>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-bold text-[#0F2918]">
+                        <span className="font-bold text-[#14532D]">
                           {cat.category}{' '}
-                          <span className="font-medium text-[#3F5E4A]">
+                          <span className="font-medium text-[#1E824C]">
                             ({cat.itemsSold} sold)
                           </span>
                         </span>
-                        <span className="tabular-nums font-extrabold text-[#0F2918]">
+                        <span className="tabular-nums font-extrabold text-[#14532D]">
                           ₹{cat.revenue.toLocaleString('en-IN')}
                         </span>
                       </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#E6F3EA]">
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#E3F4E8]">
                         <div
                           style={{ width: `${pct}%` }}
                           className={`h-full rounded-full ${
-                            cat.source === 'chaat' ? 'bg-[#D97706]' : 'bg-[#15803D]'
+                            cat.source === 'chaat' ? 'bg-[#D97706]' : 'bg-[#1E824C]'
                           }`}
                         />
                       </div>
@@ -558,37 +558,37 @@ export function OwnerApp() {
           </div>
 
           {/* Top Dishes Leaderboard */}
-          <div className="rounded-2xl border border-[#CFE5D5] bg-white p-5 shadow-sm">
-            <h3 className="font-display text-base font-bold text-[#0F2918]">
+          <div className="rounded-2xl border border-[#1E824C]/25 bg-white p-5 shadow-sm">
+            <h3 className="font-display text-base font-bold text-[#14532D]">
               Top Selling Dishes
             </h3>
-            <p className="mb-4 text-xs text-[#3F5E4A]">Best performers across iD &amp; Chaat</p>
+            <p className="mb-4 text-xs text-[#1E824C]">Best performers across iD &amp; Chaat</p>
 
-            <div className="divide-y divide-[#CFE5D5]">
+            <div className="divide-y divide-[#1E824C]/25">
               {analytics.topDishes.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#688773]">
+                <p className="py-6 text-center text-xs text-[#14532D]/70">
                   No dishes ordered in this period yet.
                 </p>
               ) : (
                 analytics.topDishes.map((dish, idx) => (
                   <div key={dish.itemId} className="flex items-center justify-between gap-3 py-2.5">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#DCFCE7] text-[11px] font-extrabold text-[#15803D]">
+                      <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E3F4E8] text-[11px] font-extrabold text-[#1E824C]">
                         {idx + 1}
                       </span>
                       <img
                         src={dish.image}
                         alt={dish.name}
-                        className="h-10 w-12 shrink-0 rounded-xl object-cover border border-[#CFE5D5]"
+                        className="h-10 w-12 shrink-0 rounded-xl object-cover border border-[#1E824C]/25"
                       />
                       <div className="min-w-0">
-                        <p className="truncate text-xs font-bold text-[#0F2918]">{dish.name}</p>
-                        <p className="text-[11px] text-[#3F5E4A]">
+                        <p className="truncate text-xs font-bold text-[#14532D]">{dish.name}</p>
+                        <p className="text-[11px] text-[#1E824C]">
                           {dish.category} · {dish.units} orders
                         </p>
                       </div>
                     </div>
-                    <span className="tabular-nums shrink-0 text-xs font-extrabold text-[#0F2918]">
+                    <span className="tabular-nums shrink-0 text-xs font-extrabold text-[#14532D]">
                       ₹{dish.revenue.toLocaleString('en-IN')}
                     </span>
                   </div>
@@ -599,13 +599,13 @@ export function OwnerApp() {
         </section>
 
         {/* SECTION 4: CUSTOMERS IN / OUT LOG TABLE */}
-        <section className="rounded-2xl border border-[#CFE5D5] bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-[#1E824C]/25 bg-white p-5 shadow-sm">
           <div className="mb-4 flex items-center justify-between">
             <div>
-              <h3 className="font-display text-base font-bold text-[#0F2918]">
+              <h3 className="font-display text-base font-bold text-[#14532D]">
                 Customer In / Out Dining Log
               </h3>
-              <p className="text-xs text-[#3F5E4A]">
+              <p className="text-xs text-[#1E824C]">
                 Live guest check-ins, active seated tables, and checked-out bills
               </p>
             </div>
@@ -614,7 +614,7 @@ export function OwnerApp() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#CFE5D5] text-[11px] uppercase tracking-wide text-[#3F5E4A]">
+                <tr className="border-[#1E824C]/35 border-[#1E824C]/25 text-[11px] uppercase tracking-wide text-[#1E824C]">
                   <th className="py-2.5 pr-3">Table</th>
                   <th className="py-2.5 px-3">Guest</th>
                   <th className="py-2.5 px-3">Guests In</th>
@@ -625,41 +625,41 @@ export function OwnerApp() {
                   <th className="py-2.5 pl-3 text-right">Bill Total</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#CFE5D5]">
+              <tbody className="divide-y divide-[#1E824C]/25">
                 {analytics.activityRows.map((row) => (
-                  <tr key={row.id} className="hover:bg-[#E6F3EA]">
-                    <td className="py-2.5 pr-3 font-extrabold text-[#0F2918]">
+                  <tr key={row.id} className="hover:bg-[#E3F4E8]">
+                    <td className="py-2.5 pr-3 font-extrabold text-[#14532D]">
                       Table {row.tableNumber}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-[#0F2918]">
+                    <td className="py-2.5 px-3 font-semibold text-[#14532D]">
                       {row.customerName}
                     </td>
                     <td className="py-2.5 px-3 tabular-nums">{row.guestCount}</td>
-                    <td className="py-2.5 px-3 tabular-nums text-[#3F5E4A]">
+                    <td className="py-2.5 px-3 tabular-nums text-[#1E824C]">
                       {row.checkInLabel}
                     </td>
                     <td className="py-2.5 px-3">
                       {row.isIn ? (
-                        <span className="inline-flex items-center gap-1 rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[10px] font-bold text-[#15803D]">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#16A34A]" />
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#E3F4E8] px-2.5 py-0.5 text-[10px] font-bold text-[#1E824C]">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#1E824C]" />
                           Dining Now
                         </span>
                       ) : (
-                        <span className="tabular-nums text-[#3F5E4A]">{row.checkOutLabel}</span>
+                        <span className="tabular-nums text-[#1E824C]">{row.checkOutLabel}</span>
                       )}
                     </td>
-                    <td className="py-2.5 px-3 tabular-nums text-[#3F5E4A]">
+                    <td className="py-2.5 px-3 tabular-nums text-[#1E824C]">
                       {row.durationMins}m
                     </td>
                     <td className="py-2.5 px-3 tabular-nums">{row.orderCount}</td>
-                    <td className="py-2.5 pl-3 text-right tabular-nums font-extrabold text-[#0F2918]">
+                    <td className="py-2.5 pl-3 text-right tabular-nums font-extrabold text-[#14532D]">
                       ₹{row.totalSpent.toLocaleString('en-IN')}
                     </td>
                   </tr>
                 ))}
                 {analytics.activityRows.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="py-6 text-center text-[#688773]">
+                    <td colSpan={8} className="py-6 text-center text-[#14532D]/70">
                       No dining sessions recorded in this period yet.
                     </td>
                   </tr>

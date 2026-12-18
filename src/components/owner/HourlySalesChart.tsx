@@ -9,19 +9,19 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
   const maxCustomers = Math.max(1, ...data.map((d) => d.customersIn));
 
   return (
-    <div className="rounded-2xl border border-[#CFE5D5] bg-white p-5 shadow-sm">
+    <div className="rounded-2xl border border-[#1E824C]/25 bg-white p-5 shadow-sm">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="font-display text-base font-bold text-[#0F2918]">
+          <h3 className="font-display text-base font-bold text-[#14532D]">
             Sales Revenue &amp; Customers In Trend
           </h3>
-          <p className="text-xs text-[#3F5E4A]">
+          <p className="text-xs text-[#1E824C]">
             Revenue (₹) bars paired with guest arrivals (Customers In)
           </p>
         </div>
         <div className="flex items-center gap-4 text-[11px] font-semibold">
-          <span className="inline-flex items-center gap-1.5 text-[#15803D]">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#15803D]" />
+          <span className="inline-flex items-center gap-1.5 text-[#1E824C]">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#1E824C]" />
             Sales (₹)
           </span>
           <span className="inline-flex items-center gap-1.5 text-[#92400E]">
@@ -38,14 +38,14 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
 
           return (
             <div key={pt.hourLabel} className="flex flex-col items-center gap-1.5">
-              <span className="tabular-nums text-[10px] font-bold text-[#15803D]">
+              <span className="tabular-nums text-[10px] font-bold text-[#1E824C]">
                 {pt.customersIn} in
               </span>
-              <div className="relative flex h-32 w-full max-w-[44px] items-end justify-center rounded-xl bg-[#E6F3EA] p-1">
+              <div className="relative flex h-32 w-full max-w-[44px] items-end justify-center rounded-xl bg-[#E3F4E8] p-1">
                 <div
                   title={`${pt.hourLabel}: ₹${pt.sales.toLocaleString('en-IN')} · ${pt.customersIn} guests`}
                   style={{ height: `${barPct}%` }}
-                  className="w-full rounded-lg bg-gradient-to-t from-[#14532D] via-[#15803D] to-[#22C55E] transition-all"
+                  className="w-full rounded-lg bg-gradient-to-t from-[#14532D] to-[#1E824C] transition-all"
                 />
                 {pt.customersIn > 0 && (
                   <span
@@ -54,10 +54,10 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
                   />
                 )}
               </div>
-              <span className="tabular-nums text-[10px] font-bold text-[#0F2918]">
+              <span className="tabular-nums text-[10px] font-bold text-[#14532D]">
                 ₹{pt.sales >= 1000 ? `${(pt.sales / 1000).toFixed(1)}k` : pt.sales}
               </span>
-              <span className="text-[10px] font-semibold text-[#3F5E4A]">{pt.hourLabel}</span>
+              <span className="text-[10px] font-semibold text-[#1E824C]">{pt.hourLabel}</span>
             </div>
           );
         })}

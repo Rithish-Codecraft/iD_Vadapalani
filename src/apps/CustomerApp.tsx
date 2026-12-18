@@ -423,7 +423,7 @@ export function CustomerApp() {
     selectedCategory === null && !search.trim() && quickFilter === null;
 
   return (
-    <div className="min-h-screen bg-[#F0F7F2] pb-32">
+    <div className="min-h-screen bg-[#E3F4E8] pb-32">
       {toast && (
         <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full bg-[#14532D] px-4 py-1.5 text-xs font-bold text-white shadow-lg">
           {toast}
@@ -431,7 +431,7 @@ export function CustomerApp() {
       )}
 
       {/* 1. Signature Deep Botanical Green Single-Row Header */}
-      <header className="sticky top-0 z-40 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#15803D] text-white shadow-sm backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-[#1E824C]/35 border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
@@ -450,10 +450,10 @@ export function CustomerApp() {
                   title="100% Pure Veg"
                   className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border border-white/80"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#4ADE80]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#E3F4E8]" />
                 </span>
               </div>
-              <p className="truncate text-[10px] font-medium text-[#DCFCE7]">
+              <p className="truncate text-[10px] font-medium text-[#E3F4E8]">
                 Nexus Vijaya Mall · Pure Veg
               </p>
             </div>
@@ -462,9 +462,9 @@ export function CustomerApp() {
           <button
             type="button"
             onClick={() => setBookingModalOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#14532D] shadow-sm hover:bg-[#DCFCE7] transition cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#14532D] shadow-sm hover:bg-[#E3F4E8] transition cursor-pointer"
           >
-            <UtensilsCrossed className="h-3.5 w-3.5 text-[#15803D]" />
+            <UtensilsCrossed className="h-3.5 w-3.5 text-[#1E824C]" />
             <span>
               Table {tableNumber} · {guestCount}G
             </span>
@@ -495,7 +495,7 @@ export function CustomerApp() {
         />
 
         {/* 2. Consolidated Smart Search, South Indian | Chaat Switch & Quick Filters */}
-        <div className="sticky top-[54px] z-30 -mx-4 border-b border-[#CFE5D5] bg-[#F0F7F2]/95 px-4 py-2.5 backdrop-blur-md">
+        <div className="sticky top-[54px] z-30 -mx-4 border-[#1E824C]/35 border-[#1E824C]/25 bg-[#E3F4E8]/95 px-4 py-2.5 backdrop-blur-md">
           {/* Category Back Bar when inside a category */}
           {selectedCategory !== null && (
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -506,12 +506,12 @@ export function CustomerApp() {
                   setSearch('');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE5D5] bg-white px-3 py-1 text-xs font-bold text-[#15803D] shadow-sm hover:bg-[#15803D] hover:text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#1E824C]/25 bg-white px-3 py-1 text-xs font-bold text-[#1E824C] shadow-sm hover:bg-[#1E824C] hover:text-white transition cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Categories
               </button>
-              <span className="font-display text-sm font-bold text-[#0F2918]">
+              <span className="font-display text-sm font-bold text-[#14532D]">
                 {selectedCategory}
               </span>
             </div>
@@ -520,7 +520,7 @@ export function CustomerApp() {
           {/* Row 1: Search + South Indian | Chaat Toggle Switch */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[180px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#688773]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#14532D]/70" />
               <input
                 type="text"
                 value={search}
@@ -528,20 +528,20 @@ export function CustomerApp() {
                 placeholder={
                   selectedCategory ? `Search ${selectedCategory}...` : 'Search idli, dosa, chaat...'
                 }
-                className="w-full rounded-full border border-[#CFE5D5] bg-white py-2 pl-8 pr-7 text-xs font-medium text-[#0F2918] placeholder:text-[#688773] focus:border-[#15803D] focus:outline-none"
+                className="w-full rounded-full border border-[#1E824C]/25 bg-white py-2 pl-8 pr-7 text-xs font-medium text-[#14532D] placeholder:text-[#14532D]/60 focus:border-[#1E824C] focus:outline-none"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#688773] hover:text-[#0F2918] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#14532D]/70 hover:text-[#14532D] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="inline-flex shrink-0 items-center rounded-full border border-[#CFE5D5] bg-white p-0.5 shadow-xs">
+            <div className="inline-flex shrink-0 items-center rounded-full border border-[#1E824C]/25 bg-white p-0.5 shadow-xs">
               {(
                 [
                   { id: 'all', label: 'All' },
@@ -562,8 +562,8 @@ export function CustomerApp() {
                       active
                         ? opt.id === 'chaat'
                           ? 'bg-[#D97706] text-white'
-                          : 'bg-[#15803D] text-white'
-                        : 'text-[#3F5E4A] hover:text-[#0F2918]'
+                          : 'bg-[#1E824C] text-white'
+                        : 'text-[#1E824C] hover:text-[#14532D]'
                     }`}
                   >
                     {opt.label}
@@ -588,8 +588,8 @@ export function CustomerApp() {
                     }}
                     className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                       active
-                        ? 'bg-[#15803D] text-white'
-                        : 'border border-[#CFE5D5] bg-white text-[#3F5E4A] hover:border-[#15803D]'
+                        ? 'bg-[#1E824C] text-white'
+                        : 'border border-[#1E824C]/25 bg-white text-[#1E824C] hover:border-[#1E824C]'
                     }`}
                   >
                     {cat.name}
@@ -605,8 +605,8 @@ export function CustomerApp() {
                   }
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                     quickFilter === 'bestseller'
-                      ? 'bg-[#15803D] text-white'
-                      : 'border border-[#CFE5D5] bg-white text-[#0F2918] hover:border-[#15803D]'
+                      ? 'bg-[#1E824C] text-white'
+                      : 'border border-[#1E824C]/25 bg-white text-[#14532D] hover:border-[#1E824C]'
                   }`}
                 >
                   <Star
@@ -625,8 +625,8 @@ export function CustomerApp() {
                   }
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                     quickFilter === 'under120'
-                      ? 'bg-[#15803D] text-white'
-                      : 'border border-[#CFE5D5] bg-white text-[#0F2918] hover:border-[#15803D]'
+                      ? 'bg-[#1E824C] text-white'
+                      : 'border border-[#1E824C]/25 bg-white text-[#14532D] hover:border-[#1E824C]'
                   }`}
                 >
                   Under ₹120
@@ -636,13 +636,13 @@ export function CustomerApp() {
                   onClick={() => setQuickFilter((f) => (f === 'combos' ? null : 'combos'))}
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
                     quickFilter === 'combos'
-                      ? 'bg-[#15803D] text-white'
-                      : 'border border-[#CFE5D5] bg-white text-[#0F2918] hover:border-[#15803D]'
+                      ? 'bg-[#1E824C] text-white'
+                      : 'border border-[#1E824C]/25 bg-white text-[#14532D] hover:border-[#1E824C]'
                   }`}
                 >
                   <Sparkles
                     className={`h-3 w-3 ${
-                      quickFilter === 'combos' ? 'text-white' : 'text-[#15803D]'
+                      quickFilter === 'combos' ? 'text-white' : 'text-[#1E824C]'
                     }`}
                   />
                   Combos
@@ -665,8 +665,8 @@ export function CustomerApp() {
         ) : (
           <div className="mt-4 space-y-6">
             {groupedSections.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#B7D9C1] bg-white p-8 text-center">
-                <p className="font-display text-base font-bold text-[#0F2918]">
+              <div className="rounded-2xl border border-[#1E824C]/35ashed border-[#1E824C]/35 bg-white p-8 text-center">
+                <p className="font-display text-base font-bold text-[#14532D]">
                   No dishes match your filter
                 </p>
                 <button
@@ -676,7 +676,7 @@ export function CustomerApp() {
                     setQuickFilter(null);
                     setSelectedCategory(null);
                   }}
-                  className="mt-3 rounded-full bg-[#15803D] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D] cursor-pointer"
+                  className="mt-3 rounded-full bg-[#1E824C] px-4 py-2 text-xs font-bold text-white hover:bg-[#14532D] cursor-pointer"
                 >
                   Back to Categories
                 </button>
@@ -685,8 +685,8 @@ export function CustomerApp() {
               groupedSections.map(([category, items]) => (
                 <section key={category}>
                   <div className="mb-2.5 flex items-baseline justify-between">
-                    <h2 className="font-display text-lg font-bold text-[#0F2918]">{category}</h2>
-                    <span className="text-[11px] font-bold text-[#3F5E4A]">
+                    <h2 className="font-display text-lg font-bold text-[#14532D]">{category}</h2>
+                    <span className="text-[11px] font-bold text-[#1E824C]">
                       {items.length} {items.length === 1 ? 'dish' : 'dishes'}
                     </span>
                   </div>
@@ -717,15 +717,15 @@ export function CustomerApp() {
             cartCount > 0 ? 'bottom-[82px]' : 'bottom-4'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 rounded-full border border-[#B7D9C1] bg-[#E6F3EA] px-4 py-2 shadow-lg">
-            <span className="truncate text-xs font-bold text-[#0F2918]">
+          <div className="flex items-center justify-between gap-2 rounded-full border border-[#1E824C]/35 bg-[#E3F4E8] px-4 py-2 shadow-lg">
+            <span className="truncate text-xs font-bold text-[#14532D]">
               Add Cheese to {addonPrompt.item.name}? (+₹{addonPrompt.addon.price})
             </span>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleUpgradeWithAddon}
-                className="rounded-full bg-[#15803D] px-3 py-1 text-[11px] font-extrabold text-white hover:bg-[#14532D] cursor-pointer"
+                className="rounded-full bg-[#1E824C] px-3 py-1 text-[11px] font-extrabold text-white hover:bg-[#14532D] cursor-pointer"
               >
                 + Add
               </button>
@@ -733,7 +733,7 @@ export function CustomerApp() {
                 type="button"
                 aria-label="Dismiss"
                 onClick={() => setAddonPrompt(null)}
-                className="rounded-full p-1 text-[#3F5E4A] hover:bg-black/5 cursor-pointer"
+                className="rounded-full p-1 text-[#1E824C] hover:bg-[#1E824C]/20lack/5 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -748,7 +748,7 @@ export function CustomerApp() {
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex w-full items-center justify-between rounded-2xl bg-[#14532D] px-4 py-3 text-white shadow-xl shadow-[#14532D]/30 transition hover:bg-[#0F3F22] cursor-pointer"
+            className="flex w-full items-center justify-between rounded-2xl bg-[#14532D] px-4 py-3 text-white shadow-xl shadow-[#14532D]/30 transition hover:bg-[#14532D] cursor-pointer"
           >
             <div className="flex items-center gap-3 text-left">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
@@ -758,7 +758,7 @@ export function CustomerApp() {
                 <p className="tabular-nums text-sm font-extrabold">
                   {cartCount} {cartCount === 1 ? 'item' : 'items'} · ₹{cartSubtotal}
                 </p>
-                <p className="flex items-center gap-1 text-[10px] font-medium text-[#DCFCE7]">
+                <p className="flex items-center gap-1 text-[10px] font-medium text-[#E3F4E8]">
                   <Award className="h-3 w-3 text-[#FDE68A]" />
                   {amountNeededForLoyalty > 0
                     ? `Add ₹${amountNeededForLoyalty} more for Loyalty Rewards`
@@ -801,19 +801,19 @@ export function CustomerApp() {
       {!shopOpen && closedPopupOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
           <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#DCFCE7] text-[#15803D]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E3F4E8] text-[#1E824C]">
               <Clock className="h-6 w-6" />
             </div>
-            <h2 className="font-display mt-3 text-xl font-bold text-[#0F2918]">
+            <h2 className="font-display mt-3 text-xl font-bold text-[#14532D]">
               Closed - Open in {durationToOpen}
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#3F5E4A]">
+            <p className="mt-2 text-xs leading-relaxed text-[#1E824C]">
               iD Vadapalani (Nexus Vijaya Mall) serves daily from 10:00 AM to 11:00 PM.
             </p>
             <button
               type="button"
               onClick={() => setClosedPopupOpen(false)}
-              className="mt-5 w-full rounded-full bg-[#15803D] py-3 text-xs font-bold text-white shadow-md hover:bg-[#14532D] cursor-pointer"
+              className="mt-5 w-full rounded-full bg-[#1E824C] py-3 text-xs font-bold text-white shadow-md hover:bg-[#14532D] cursor-pointer"
             >
               Browse Menu
             </button>
@@ -827,24 +827,24 @@ export function CustomerApp() {
           <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#0F2918]">
+                <h2 className="font-display text-xl font-bold text-[#14532D]">
                   iD Vadapalani · Table Check-In
                 </h2>
-                <p className="text-xs text-[#3F5E4A]">
+                <p className="text-xs text-[#1E824C]">
                   Select your table number &amp; party size
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(false)}
-                className="rounded-full p-1.5 text-[#3F5E4A] hover:bg-[#E6F3EA] cursor-pointer"
+                className="rounded-full p-1.5 text-[#1E824C] hover:bg-[#E3F4E8] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="mt-4">
-              <label className="block text-xs font-bold uppercase tracking-wide text-[#3F5E4A]">
+              <label className="block text-xs font-bold uppercase tracking-wide text-[#1E824C]">
                 Table Number
               </label>
               <div className="mt-2 grid grid-cols-4 gap-2">
@@ -857,8 +857,8 @@ export function CustomerApp() {
                       onClick={() => setTableNumber(t.number)}
                       className={`rounded-xl border py-2 text-xs font-bold transition cursor-pointer ${
                         selected
-                          ? 'border-[#15803D] bg-[#15803D] text-white shadow-sm'
-                          : 'border-[#CFE5D5] bg-[#E6F3EA] text-[#0F2918] hover:border-[#15803D]'
+                          ? 'border-[#1E824C] bg-[#1E824C] text-white shadow-sm'
+                          : 'border-[#1E824C]/25 bg-[#E3F4E8] text-[#14532D] hover:border-[#1E824C]'
                       }`}
                     >
                       T-{t.number}
@@ -869,7 +869,7 @@ export function CustomerApp() {
             </div>
 
             <div className="mt-4">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#3F5E4A]">
+              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#1E824C]">
                 <Users className="h-3.5 w-3.5" />
                 Guests
               </label>
@@ -881,8 +881,8 @@ export function CustomerApp() {
                     onClick={() => setGuestCount(n)}
                     className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
                       guestCount === n
-                        ? 'border-[#15803D] bg-[#15803D] text-white'
-                        : 'border-[#CFE5D5] bg-[#E6F3EA] text-[#0F2918]'
+                        ? 'border-[#1E824C] bg-[#1E824C] text-white'
+                        : 'border-[#1E824C]/25 bg-[#E3F4E8] text-[#14532D]'
                     }`}
                   >
                     {n}
@@ -894,7 +894,7 @@ export function CustomerApp() {
             <button
               type="button"
               onClick={() => selectTableAndGuests(tableNumber, guestCount)}
-              className="mt-6 w-full rounded-full bg-[#15803D] py-3 text-sm font-extrabold text-white shadow-lg hover:bg-[#14532D] cursor-pointer"
+              className="mt-6 w-full rounded-full bg-[#1E824C] py-3 text-sm font-extrabold text-white shadow-lg hover:bg-[#14532D] cursor-pointer"
             >
               Start Ordering · Table {tableNumber} ({guestCount}{' '}
               {guestCount === 1 ? 'Guest' : 'Guests'})

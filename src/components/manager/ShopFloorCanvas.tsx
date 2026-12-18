@@ -173,10 +173,10 @@ export function ShopFloorCanvas({
   const jambHalf = 0.1;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#CFE5D5] bg-white shadow-xs select-none">
+    <div className="relative overflow-hidden rounded-2xl border border-[#1E824C]/25 bg-white shadow-xs select-none">
       {/* Minimal Drag Coordinate HUD (only while dragging) */}
       {drag?.moved && dragPreviewTable && (
-        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-[#0F2918]/90 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-[#14532D]/90 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-sm">
           X {dragPreviewTable.x.toFixed(1)}m · Y {dragPreviewTable.y.toFixed(1)}m
           {drag.activeWall ? ` · ${drag.activeWall}` : ''}
         </div>
@@ -197,16 +197,16 @@ export function ShopFloorCanvas({
             <polygon points="0,0 16,0 16,10 0,7" />
           </clipPath>
           <pattern id="grid-1m" width="1" height="1" patternUnits="userSpaceOnUse">
-            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#D7E9DC" strokeWidth="0.02" />
+            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#E3F4E8" strokeWidth="0.035" />
           </pattern>
           <filter id="table-shadow" x="-15%" y="-15%" width="130%" height="130%">
-            <feDropShadow dx="0" dy="0.04" stdDeviation="0.045" floodColor="#0F2918" floodOpacity="0.08" />
+            <feDropShadow dx="0" dy="0.04" stdDeviation="0.045" floodColor="#14532D" floodOpacity="0.08" />
           </filter>
         </defs>
 
         {/* Clean Floor Surface & 1m Hairline Grid */}
         <g clipPath="url(#shop-floor-clip)">
-          <polygon points="0,0 16,0 16,10 0,7" fill="#F4FAF6" />
+          <polygon points="0,0 16,0 16,10 0,7" fill="#FFFFFF" />
           <rect x="0" y="0" width="16" height="10" fill="url(#grid-1m)" />
 
           {/* Subtle architectural door swing arcs clipped neatly inside shop */}
@@ -232,16 +232,18 @@ export function ShopFloorCanvas({
           <path
             d={`M ${leftLeafEdge.x} ${leftLeafEdge.y} A ${leafR} ${leafR} 0 0 0 ${leftLeafIn.x} ${leftLeafIn.y}`}
             fill="none"
-            stroke="#86C39A"
+            stroke="#1E824C"
             strokeWidth="0.03"
             strokeDasharray="0.12 0.09"
+            opacity="0.45"
           />
           <path
             d={`M ${rightLeafEdge.x} ${rightLeafEdge.y} A ${leafR} ${leafR} 0 0 1 ${rightLeafIn.x} ${rightLeafIn.y}`}
             fill="none"
-            stroke="#86C39A"
+            stroke="#1E824C"
             strokeWidth="0.03"
             strokeDasharray="0.12 0.09"
+            opacity="0.45"
           />
         </g>
 
@@ -252,7 +254,7 @@ export function ShopFloorCanvas({
           y1={0}
           x2={16}
           y2={0}
-          stroke={drag?.activeWall === 'AB' ? '#D97706' : '#0F2918'}
+          stroke={drag?.activeWall === 'AB' ? '#D97706' : '#14532D'}
           strokeWidth={drag?.activeWall === 'AB' ? '0.16' : '0.11'}
           strokeLinecap="round"
         />
@@ -263,7 +265,7 @@ export function ShopFloorCanvas({
           y1={0}
           x2={16}
           y2={10}
-          stroke={drag?.activeWall === 'BC' ? '#D97706' : '#0F2918'}
+          stroke={drag?.activeWall === 'BC' ? '#D97706' : '#14532D'}
           strokeWidth={drag?.activeWall === 'BC' ? '0.16' : '0.11'}
           strokeLinecap="round"
         />
@@ -282,7 +284,7 @@ export function ShopFloorCanvas({
             y1={y1}
             x2={0}
             y2={y2}
-            stroke={drag?.activeWall === 'AD' ? '#D97706' : '#0F2918'}
+            stroke={drag?.activeWall === 'AD' ? '#D97706' : '#14532D'}
             strokeWidth={drag?.activeWall === 'AD' ? '0.16' : '0.11'}
             strokeLinecap="round"
           />
@@ -294,7 +296,7 @@ export function ShopFloorCanvas({
           y1={7}
           x2={entE1.x}
           y2={entE1.y}
-          stroke={drag?.activeWall === 'CD' ? '#D97706' : '#0F2918'}
+          stroke={drag?.activeWall === 'CD' ? '#D97706' : '#14532D'}
           strokeWidth={drag?.activeWall === 'CD' ? '0.16' : '0.11'}
           strokeLinecap="round"
         />
@@ -303,7 +305,7 @@ export function ShopFloorCanvas({
           y1={entE2.y}
           x2={16}
           y2={10}
-          stroke={drag?.activeWall === 'CD' ? '#D97706' : '#0F2918'}
+          stroke={drag?.activeWall === 'CD' ? '#D97706' : '#14532D'}
           strokeWidth={drag?.activeWall === 'CD' ? '0.16' : '0.11'}
           strokeLinecap="round"
         />
@@ -311,8 +313,8 @@ export function ShopFloorCanvas({
         {/* Doorway Thresholds, Jambs & Minimalist Labels */}
         {/* Kitchen Entrance near A */}
         <g>
-          <line x1={-jambHalf} y1={0.55} x2={jambHalf} y2={0.55} stroke="#0F2918" strokeWidth="0.06" />
-          <line x1={-jambHalf} y1={2.05} x2={jambHalf} y2={2.05} stroke="#0F2918" strokeWidth="0.06" />
+          <line x1={-jambHalf} y1={0.55} x2={jambHalf} y2={0.55} stroke="#14532D" strokeWidth="0.06" />
+          <line x1={-jambHalf} y1={2.05} x2={jambHalf} y2={2.05} stroke="#14532D" strokeWidth="0.06" />
           <line
             x1={0}
             y1={0.55}
@@ -337,8 +339,8 @@ export function ShopFloorCanvas({
 
         {/* Hand Wash Entrance near D */}
         <g>
-          <line x1={-jambHalf} y1={5.25} x2={jambHalf} y2={5.25} stroke="#0F2918" strokeWidth="0.06" />
-          <line x1={-jambHalf} y1={6.45} x2={jambHalf} y2={6.45} stroke="#0F2918" strokeWidth="0.06" />
+          <line x1={-jambHalf} y1={5.25} x2={jambHalf} y2={5.25} stroke="#14532D" strokeWidth="0.06" />
+          <line x1={-jambHalf} y1={6.45} x2={jambHalf} y2={6.45} stroke="#14532D" strokeWidth="0.06" />
           <line
             x1={0}
             y1={5.25}
@@ -368,7 +370,7 @@ export function ShopFloorCanvas({
             y1={entE1.y + cdInNy * jambHalf}
             x2={entE1.x + cdOutNx * jambHalf}
             y2={entE1.y + cdOutNy * jambHalf}
-            stroke="#0F2918"
+            stroke="#14532D"
             strokeWidth="0.06"
           />
           <line
@@ -376,7 +378,7 @@ export function ShopFloorCanvas({
             y1={entE2.y + cdInNy * jambHalf}
             x2={entE2.x + cdOutNx * jambHalf}
             y2={entE2.y + cdOutNy * jambHalf}
-            stroke="#0F2918"
+            stroke="#14532D"
             strokeWidth="0.06"
           />
           <line
@@ -384,7 +386,7 @@ export function ShopFloorCanvas({
             y1={entE1.y}
             x2={entE2.x}
             y2={entE2.y}
-            stroke="#15803D"
+            stroke="#1E824C"
             strokeWidth="0.07"
             strokeDasharray="0.18 0.14"
           />
@@ -450,7 +452,7 @@ export function ShopFloorCanvas({
                     rx={table.width / 2 + 0.11}
                     ry={table.depth / 2 + 0.11}
                     fill="none"
-                    stroke="#0F2918"
+                    stroke="#14532D"
                     strokeWidth="0.045"
                   />
                 ) : (
@@ -461,7 +463,7 @@ export function ShopFloorCanvas({
                     height={table.depth + 0.22}
                     rx="0.24"
                     fill="none"
-                    stroke="#0F2918"
+                    stroke="#14532D"
                     strokeWidth="0.045"
                   />
                 ))}

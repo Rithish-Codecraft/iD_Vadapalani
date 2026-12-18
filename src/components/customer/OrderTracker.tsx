@@ -51,10 +51,10 @@ export function OrderTracker({
   return (
     <section className="mb-4 space-y-3">
       <div className="flex items-center justify-between px-1">
-        <h2 className="font-display text-sm font-bold text-[#0F2918]">
+        <h2 className="font-display text-sm font-bold text-[#14532D]">
           Table {tableNumber} · Live Orders ({orders.length})
         </h2>
-        <span className="text-[11px] font-bold text-[#15803D]">Live Kitchen Status</span>
+        <span className="text-[11px] font-bold text-[#1E824C]">Live Kitchen Status</span>
       </div>
 
       {orders.map((order) => {
@@ -67,22 +67,22 @@ export function OrderTracker({
         return (
           <div
             key={order.id}
-            className="overflow-hidden rounded-2xl border border-[#15803D]/25 bg-white shadow-sm"
+            className="overflow-hidden rounded-2xl border border-[#1E824C]/25 bg-white shadow-sm"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#CFE5D5] bg-[#E6F3EA] px-4 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-[#1E824C]/35 border-[#1E824C]/25 bg-[#E3F4E8] px-4 py-2">
               <div className="flex items-center gap-2">
-                <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-[#16A34A]" />
-                <span className="text-xs font-extrabold text-[#0F2918]">
+                <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-[#1E824C]" />
+                <span className="text-xs font-extrabold text-[#14532D]">
                   Table {order.tableNumber} · Order #{String(order.tableOrderNumber).padStart(2, '0')}
                 </span>
-                <span className="rounded-full border border-[#CFE5D5] bg-white px-2 py-0.5 text-[10px] font-bold text-[#15803D]">
+                <span className="rounded-full border border-[#1E824C]/25 bg-white px-2 py-0.5 text-[10px] font-bold text-[#1E824C]">
                   {order.displayOrderNo}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#3F5E4A]">
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#1E824C]">
                 <Clock className="h-3 w-3" />
                 {timeStr} ·{' '}
-                <strong className="tabular-nums text-[#0F2918]">₹{order.totalAmount}</strong>
+                <strong className="tabular-nums text-[#14532D]">₹{order.totalAmount}</strong>
               </div>
             </div>
 
@@ -106,15 +106,15 @@ export function OrderTracker({
                               ? step.key === 'delivered'
                                 ? 'scale-105 border-[#14532D] bg-[#14532D] text-white shadow-sm'
                                 : 'scale-105 border-[#D97706] bg-[#D97706] text-white shadow-sm'
-                              : 'border-[#15803D] bg-[#15803D] text-white'
-                            : 'border-[#B7D9C1] bg-[#E6F3EA] text-[#688773]'
+                              : 'border-[#1E824C] bg-[#1E824C] text-white'
+                            : 'border-[#1E824C]/35 bg-[#E3F4E8] text-[#14532D]/70'
                         }`}
                       >
                         <Icon className="h-3.5 w-3.5" />
                       </div>
                       <p
                         className={`mt-1 text-[11px] font-bold leading-tight ${
-                          done ? 'text-[#0F2918]' : 'text-[#688773]'
+                          done ? 'text-[#14532D]' : 'text-[#14532D]/70'
                         }`}
                       >
                         {step.label}
@@ -124,7 +124,7 @@ export function OrderTracker({
                 })}
               </div>
 
-              <div className="mt-2.5 rounded-xl bg-[#E6F3EA] px-3 py-1.5 text-xs text-[#3F5E4A]">
+              <div className="mt-2.5 rounded-xl bg-[#E3F4E8] px-3 py-1.5 text-xs text-[#1E824C]">
                 {order.items
                   .map(
                     (it) =>

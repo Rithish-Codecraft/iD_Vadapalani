@@ -78,7 +78,10 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 - **No verbose dish descriptions in Customer UI:** Long dish descriptions are intentionally hidden from customer-facing menu cards (commit `386c863`) to keep ordering fast (2–3 taps).
 - **Strict live time-window filtering:** Dishes are filtered by live store/window time without displaying raw timing strings on cards; outside `10:00 AM – 11:00 PM`, a shop-closed modal is displayed (commit `1065d72`).
 - **Prototype menu pricing:** `MENU_META.priceNote` currently notes sample prototype pricing pending final sync with the printed Nexus Vijaya Mall PDF menu (tracked as `W-001` in [`WORKS.md`](./WORKS.md)).
-- **Botanical Emerald & Sage Global Color Palette:** Green is the primary shade across all three portals (`/`, `/manager`, `/owner`): deep botanical header gradient (`#14532D` → `#15803D`), primary action green (`#15803D` / `#16A34A`), soft sage-mint canvas (`#F0F7F2`), `#FFFFFF` elevated cards, `#E6F3EA` / `#DCFCE7` soft green wells, `#CFE5D5` borders, `#0F2918` deep evergreen text, and restrained warm saffron (`#D97706`) / clean blue (`#2563EB`) accents.
+- **3-Shade Botanical Green Palette & Times New Roman Global Typography:**
+  - **Typography:** `'Times New Roman', Times, serif` is configured globally across Tailwind v4 `--font-sans` / `--font-serif` / `--font-display`, base form elements, and all 3 portals (`/` Customer, `/manager` Manager & 2D Floor Map, `/owner` Owner).
+  - **3 Signature Shades of Green:** **Deep Forest (`#14532D`)** for headers/text/walls, **Rich Emerald (`#1E824C`)** for CTAs/active tabs/borders/Free stroke, and **Soft Mint Sage (`#E3F4E8`)** for page canvas/wells/Free fill (`#FFFFFF` cards + semantic amber/blue/red alerts).
+  - **Green Favicon:** Updated `public/images/id-favicon.png` (`128×128`) with a `#14532D` → `#1E824C` rounded gradient tile and centered white `iD` mark.
 - **Ignore TypeScript incremental build cache:** `*.tsbuildinfo` is ignored in `.gitignore` so local builds do not pollute team commits.
 
 ---
@@ -89,7 +92,8 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
-| `2026-12-18` | `feat/qr-card-print` | Rithish / AI | Updated Table QR card printing (`ManagerQrSheet.tsx`, `index.css`, `ManagerApp.tsx`) to print 1 individual card per page (`105mm × 148mm` A6 card default), embedded the centered `iD` logo inside every QR code (`level="H"`), and removed the raw URL text from the card footer. |
+| `2026-12-18` | `style/green-favicon-times` | Rithish / AI | Updated [`public/images/id-favicon.png`](./public/images/id-favicon.png) to a `#14532D` → `#1E824C` green rounded badge, unified the entire app strictly around 3 shades of green (`#14532D`, `#1E824C`, `#E3F4E8`), and set **Times New Roman** across the entire application. |
+| `2026-12-18` | `5fc6054` | Rithish / AI | Updated Table QR card printing (`ManagerQrSheet.tsx`, `index.css`, `ManagerApp.tsx`) to print 1 individual card per page (`105mm × 148mm` A6 card default), embedded the centered `iD` logo inside every QR code (`level="H"`), and removed the raw URL text from the card footer. |
 | `2026-12-18` | `8d40733` | Rithish / AI | Added private **Vercel Schedule** `supabase-keepalive` ([`api/db-keepalive.ts`](./api/db-keepalive.ts) + [`vercel.json`](./vercel.json)) running twice daily (`0 */12 * * *` IST) to query `public.restaurant_settings` and keep the Free-plan Supabase project active across idle periods. |
 | `2026-12-18` | `ff6e77f` | Rithish / AI | Simplified bottom opening label from `Entrance · 3m` to `Entrance` and applied `'Times New Roman', Times, serif` font styling across all 2D Floor Map SVG labels in `ShopFloorCanvas.tsx`. |
 | `2026-12-18` | `bcc5067` | Rithish / AI | Persisted Manager **2D Floor Map** rearrangements directly in **Supabase PostgreSQL** (`supabase/migrations/004_floor_layout_persistence.sql`, `save_floor_layout` RPC, Realtime subscription, polling/drag race-condition guards in `layoutService.ts`, `ManagerApp.tsx`, `TableFloorView.tsx`); removed outer corner/dimension texts and added **Kitchen** (near A on A–D), **Hand Wash** (near D on A–D), and **3m Entrance** (midpoint of D–C) openings in `ShopFloorCanvas.tsx`. |
