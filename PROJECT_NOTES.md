@@ -23,7 +23,7 @@
   - `/` (default) → `<CustomerApp />`
   - `/manager` → `<ManagerApp />`
   - `/owner` → `<OwnerApp />`
-- [`vercel.json`](./vercel.json): Rewrites all non-`/api/` paths to `/index.html` for SPA routing.
+- [`vercel.json`](./vercel.json): Rewrites all non-`/api/` paths to `/index.html` for SPA routing, and schedules private function [`api/db-keepalive.ts`](./api/db-keepalive.ts) (`supabase-keepalive`, `0 */12 * * *` `Asia/Kolkata`) to run a lightweight read-only check on `restaurant_settings`.
 
 ### Portal 1: Customer App (`/`)
 - Entry: [`src/apps/CustomerApp.tsx`](./src/apps/CustomerApp.tsx)
@@ -89,7 +89,8 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
-| `2026-12-18` | `style/floor-times-roman` | Rithish / AI | Simplified bottom opening label from `Entrance · 3m` to `Entrance` and applied `'Times New Roman', Times, serif` font styling across all 2D Floor Map SVG labels in `ShopFloorCanvas.tsx`. |
+| `2026-12-18` | `chore/supabase-keepalive` | Rithish / AI | Added private **Vercel Schedule** `supabase-keepalive` ([`api/db-keepalive.ts`](./api/db-keepalive.ts) + [`vercel.json`](./vercel.json)) running twice daily (`0 */12 * * *` IST) to query `public.restaurant_settings` and keep the Free-plan Supabase project active across idle periods. |
+| `2026-12-18` | `ff6e77f` | Rithish / AI | Simplified bottom opening label from `Entrance · 3m` to `Entrance` and applied `'Times New Roman', Times, serif` font styling across all 2D Floor Map SVG labels in `ShopFloorCanvas.tsx`. |
 | `2026-12-18` | `bcc5067` | Rithish / AI | Persisted Manager **2D Floor Map** rearrangements directly in **Supabase PostgreSQL** (`supabase/migrations/004_floor_layout_persistence.sql`, `save_floor_layout` RPC, Realtime subscription, polling/drag race-condition guards in `layoutService.ts`, `ManagerApp.tsx`, `TableFloorView.tsx`); removed outer corner/dimension texts and added **Kitchen** (near A on A–D), **Hand Wash** (near D on A–D), and **3m Entrance** (midpoint of D–C) openings in `ShopFloorCanvas.tsx`. |
 | `2026-12-18` | `e1df4e4` | Rithish / AI | Added per-column Up/Down (`ArrowUpDown`) sort controls on the 3 Manager KDS columns (`Order Received`, `In Kitchen`, `Order Delivered`) with options for `Last Order`, `First Order`, `Big Order`, `Small Order`, `Most Items`, and `Table No.`, persisted in `localStorage`. |
 | `2026-12-18` | `vercel-prod` (`dpl_9oA6A7P5...`) | Rithish / AI | Deployed `f12b046` to Vercel Production (`https://id-vadapalani.vercel.app`) and verified HTTP 200 SPA delivery across `/`, `/manager`, and `/owner`. |
