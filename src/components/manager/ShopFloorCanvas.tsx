@@ -185,6 +185,7 @@ export function ShopFloorCanvas({
       <svg
         ref={svgRef}
         viewBox="-2.1 -0.45 18.6 11.2"
+        style={{ fontFamily: "'Times New Roman', Times, serif" }}
         className={`block w-full h-auto touch-none ${editMode ? 'cursor-crosshair' : 'cursor-default'}`}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -397,7 +398,7 @@ export function ShopFloorCanvas({
             fontWeight="700"
             transform={`rotate(${WALL_CD_ANGLE_DEG} ${entLabelPos.x} ${entLabelPos.y})`}
           >
-            Entrance · 3m
+            Entrance
           </text>
         </g>
 
