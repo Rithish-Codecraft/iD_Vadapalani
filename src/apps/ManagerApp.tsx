@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowUpDown,
   Award,
   Bell,
   BellOff,
+  Check,
   CheckCircle2,
   ChefHat,
   ClipboardCheck,
@@ -51,6 +53,74 @@ import type {
 
 type ManagerTab = 'orders' | 'tables' | 'menu' | 'qr';
 
+type OrderSortKey = 'latest' | 'oldest' | 'big' | 'small' | 'items' | 'table';
+
+const ORDER_SORT_STORAGE_KEY = 'id_vadapalani_kds_sort_v1';
+
+const DEFAULT_COLUMN_SORT: Record<OrderStatus, OrderSortKey> = {
+  received: 'latest',
+  kitchen: 'latest',
+  delivered: 'latest',
+};
+
+const ORDER_SORT_OPTIONS: { key: OrderSortKey; label: string; hint: string }[] = [
+  { key: 'latest', label: 'Last Order', hint: 'Newest first' },
+  { key: 'oldest', label: 'First Order', hint: 'Oldest first' },
+  { key: 'big', label: 'Big Order', hint: 'Highest bill ₹' },
+  { key: 'small', label: 'Small Order', hint: 'Lowest bill ₹' },
+  { key: 'items', label: 'Most Items', hint: 'Largest qty' },
+  { key: 'table', label: 'Table No.', hint: 'Table 01 → 12' },
+];
+
+const VALID_SORT_KEYS = new Set<OrderSortKey>(ORDER_SORT_OPTIONS.map((opt) => opt.key));
+
+function readStoredColumnSort(): Record<OrderStatus, OrderSortKey> {
+  try {
+    const raw = window.localStorage.getItem(ORDER_SORT_STORAGE_KEY);
+    if (!raw) return { ...DEFAULT_COLUMN_SORT };
+    const parsed = JSON.parse(raw) as Partial<Record<OrderStatus, OrderSortKey>>;
+    return {
+      received: parsed.received && VALID_SORT_KEYS.has(parsed.received) ? parsed.received : 'latest',
+      kitchen: parsed.kitchen && VALID_SORT_KEYS.has(parsed.kitchen) ? parsed.kitchen : 'latest',
+      delivered:
+        parsed.delivered && VALID_SORT_KEYS.has(parsed.delivered) ? parsed.delivered : 'latest',
+    };
+  } catch {
+    return { ...DEFAULT_COLUMN_SORT };
+  }
+}
+
+function sortOrders(list: Order[], sortKey: OrderSortKey): Order[] {
+  const getTime = (o: Order) => new Date(o.createdAt).getTime() || 0;
+  const getQty = (o: Order) => o.items.reduce((sum, it) => sum + it.quantity, 0);
+
+  return [...list].sort((a, b) => {
+    switch (sortKey) {
+      case 'oldest':
+        return getTime(a) - getTime(b) || (a.tableOrderNumber || 0) - (b.tableOrderNumber || 0);
+      case 'big':
+        return b.totalAmount - a.totalAmount || getTime(b) - getTime(a);
+      case 'small':
+        return a.totalAmount - b.totalAmount || getTime(b) - getTime(a);
+      case 'items':
+        return (
+          getQty(b) - getQty(a) ||
+          b.totalAmount - a.totalAmount ||
+          getTime(b) - getTime(a)
+        );
+      case 'table':
+        return (
+          Number(a.tableNumber) - Number(b.tableNumber) ||
+          a.tableNumber.localeCompare(b.tableNumber) ||
+          (a.tableOrderNumber || 0) - (b.tableOrderNumber || 0)
+        );
+      case 'latest':
+      default:
+        return getTime(b) - getTime(a) || (b.tableOrderNumber || 0) - (a.tableOrderNumber || 0);
+    }
+  });
+}
+
 function playOrderChime() {
   try {
     const AudioCtx =
@@ -94,7 +164,36 @@ export function ManagerApp() {
   const [tableFilter, setTableFilter] = useState<string>('ALL');
   const [soundOn, setSoundOn] = useState(true);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [columnSort, setColumnSort] = useState<Record<OrderStatus, OrderSortKey>>(
+    readStoredColumnSort
+  );
+  const [openSortCol, setOpenSortCol] = useState<OrderStatus | null>(null);
   const seenIdsRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(ORDER_SORT_STORAGE_KEY, JSON.stringify(columnSort));
+    } catch {
+      // Ignore storage failures
+    }
+  }, [columnSort]);
+
+  useEffect(() => {
+    if (!openSortCol) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if ((e.target as HTMLElement | null)?.closest('[data-sort-menu]')) return;
+      setOpenSortCol(null);
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpenSortCol(null);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [openSortCol]);
 
   useEffect(() => {
     document.title = 'Manager Portal · iD Vadapalani';
@@ -226,9 +325,30 @@ export function ManagerApp() {
     return orders.filter((o) => o.tableNumber === tableFilter);
   }, [orders, tableFilter]);
 
-  const received = scopedOrders.filter((o) => o.status === 'received');
-  const kitchen = scopedOrders.filter((o) => o.status === 'kitchen');
-  const delivered = scopedOrders.filter((o) => o.status === 'delivered');
+  const received = useMemo(
+    () =>
+      sortOrders(
+        scopedOrders.filter((o) => o.status === 'received'),
+        columnSort.received
+      ),
+    [scopedOrders, columnSort.received]
+  );
+  const kitchen = useMemo(
+    () =>
+      sortOrders(
+        scopedOrders.filter((o) => o.status === 'kitchen'),
+        columnSort.kitchen
+      ),
+    [scopedOrders, columnSort.kitchen]
+  );
+  const delivered = useMemo(
+    () =>
+      sortOrders(
+        scopedOrders.filter((o) => o.status === 'delivered'),
+        columnSort.delivered
+      ),
+    [scopedOrders, columnSort.delivered]
+  );
   const activeTablesCount = sessions.filter((s) => s.status === 'in').length;
 
   const columns: {
@@ -425,19 +545,80 @@ export function ManagerApp() {
                     key={col.status}
                     className={`flex flex-col rounded-2xl border border-[#CFE5D5] bg-[#E6F3EA] p-3.5 ${col.accent}`}
                   >
-                    <div className="mb-3 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Icon className="h-4 w-4 text-[#0F2918]" />
-                        <div>
-                          <h2 className="text-sm font-bold text-[#0F2918]">{col.title}</h2>
-                          <p className="text-[11px] text-[#3F5E4A]">{col.subtitle}</p>
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <Icon className="h-4 w-4 shrink-0 text-[#0F2918]" />
+                        <div className="min-w-0">
+                          <h2 className="truncate text-sm font-bold text-[#0F2918]">{col.title}</h2>
+                          <p className="truncate text-[11px] text-[#3F5E4A]">{col.subtitle}</p>
                         </div>
                       </div>
-                      <span
-                        className={`tabular-nums rounded-full px-2.5 py-0.5 text-xs font-bold ${col.badge}`}
-                      >
-                        {col.items.length}
-                      </span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="relative" data-sort-menu>
+                          <button
+                            type="button"
+                            aria-haspopup="menu"
+                            aria-expanded={openSortCol === col.status}
+                            aria-label={`Sort ${col.title} orders`}
+                            onClick={() =>
+                              setOpenSortCol((prev) => (prev === col.status ? null : col.status))
+                            }
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#B7D9C1] bg-white px-2 py-1 text-[11px] font-bold text-[#0F2918] shadow-2xs transition hover:border-[#15803D] hover:bg-[#F0F7F2] cursor-pointer"
+                          >
+                            <ArrowUpDown className="h-3 w-3 shrink-0 text-[#15803D]" />
+                            <span>
+                              {ORDER_SORT_OPTIONS.find((opt) => opt.key === columnSort[col.status])
+                                ?.label ?? 'Last Order'}
+                            </span>
+                          </button>
+
+                          {openSortCol === col.status && (
+                            <div
+                              role="menu"
+                              aria-label={`${col.title} sort options`}
+                              className="absolute right-0 top-full z-20 mt-1.5 w-48 rounded-xl border border-[#CFE5D5] bg-white p-1.5 shadow-lg"
+                            >
+                              {ORDER_SORT_OPTIONS.map((opt) => {
+                                const isActive = columnSort[col.status] === opt.key;
+                                return (
+                                  <button
+                                    key={opt.key}
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => {
+                                      setColumnSort((prev) => ({
+                                        ...prev,
+                                        [col.status]: opt.key,
+                                      }));
+                                      setOpenSortCol(null);
+                                    }}
+                                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition cursor-pointer ${
+                                      isActive
+                                        ? 'bg-[#DCFCE7] text-[#14532D]'
+                                        : 'text-[#0F2918] hover:bg-[#F0F7F2]'
+                                    }`}
+                                  >
+                                    <div className="min-w-0">
+                                      <p className="text-xs font-bold leading-tight">{opt.label}</p>
+                                      <p className="text-[10px] font-medium text-[#688773]">
+                                        {opt.hint}
+                                      </p>
+                                    </div>
+                                    {isActive && (
+                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#15803D]" />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+                        <span
+                          className={`tabular-nums rounded-full px-2.5 py-0.5 text-xs font-bold ${col.badge}`}
+                        >
+                          {col.items.length}
+                        </span>
+                      </div>
                     </div>
 
                     <div className="space-y-3">

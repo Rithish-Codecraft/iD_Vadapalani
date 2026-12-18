@@ -41,7 +41,7 @@
 - Components (`src/components/manager/`): `TableFloorView.tsx`, `ShopFloorCanvas.tsx`, `MenuManagerView.tsx`, `ManagerQrSheet.tsx`
 - Utilities & Services: [`src/utils/floorGeometry.ts`](./src/utils/floorGeometry.ts), [`src/services/layoutService.ts`](./src/services/layoutService.ts), [`src/services/catalogService.ts`](./src/services/catalogService.ts)
 - Features:
-  - Order lifecycle progression: `received` → `kitchen` → `delivered` with Web Audio chime alert on newly received orders.
+  - Order lifecycle progression: `received` → `kitchen` → `delivered` with Web Audio chime alert on newly received orders and independent per-column Up/Down sort controls (`Last Order`, `First Order`, `Big Order`, `Small Order`, `Most Items`, `Table No.`) persisted in `localStorage`.
   - **Menu & Stock Tab (`MenuManagerView.tsx`):** Real-time dish stock availability (86) toggles and price updates synced via `catalogService.ts` and Supabase `menu_items`.
   - **Interactive 2D Surface Map & Booking Layout (`A–B–C–D`, `136 m²`):**
     - Exact 4-corner shop geometry: **A–B = 16m** (`∠A = 90°`), **B–C = 10m** (`∠B = 90°`), **A–D = 7m**, and slanted wall **C–D ≈ 16.28m** (`10.62°`).
@@ -89,6 +89,7 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
+| `2026-12-18` | `feat/kds-sort` | Rithish / AI | Added per-column Up/Down (`ArrowUpDown`) sort controls on the 3 Manager KDS columns (`Order Received`, `In Kitchen`, `Order Delivered`) with options for `Last Order`, `First Order`, `Big Order`, `Small Order`, `Most Items`, and `Table No.`, persisted in `localStorage`. |
 | `2026-12-18` | `vercel-prod` (`dpl_9oA6A7P5...`) | Rithish / AI | Deployed `f12b046` to Vercel Production (`https://id-vadapalani.vercel.app`) and verified HTTP 200 SPA delivery across `/`, `/manager`, and `/owner`. |
 | `2026-12-18` | `f12b046` | Rithish / AI | Made **Botanical Emerald & Sage Green** the main shade across the entire app (`#14532D` → `#15803D` headers, `#15803D` primary CTAs, `#F0F7F2` sage canvas, `#E6F3EA` / `#DCFCE7` wells, `#CFE5D5` borders, `#0F2918` evergreen text) with restrained `#D97706` saffron & `#2563EB` delivered accents. |
 | `2026-12-17` | `57d89bb` | Rithish / AI | Applied **Fresh & Modern** color palette (`#2F9E44` primary/CTA, `#F59F00` accent/badges, `#FFFFFF` surface, `#1B2A1E` body text) across `index.html`, `src/index.css`, Customer, Manager (including 2D Floor Map), and Owner portals. |
