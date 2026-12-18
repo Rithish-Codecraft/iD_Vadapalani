@@ -26,8 +26,10 @@ import {
 } from '../services/catalogService';
 import {
   fetchFloorLayout,
+  hasPendingLayoutSave,
   resetFloorLayout,
   saveFloorLayout,
+  subscribeToLayoutUpdates,
 } from '../services/layoutService';
 import {
   checkInTable,
@@ -203,7 +205,7 @@ export function ManagerApp() {
     const [oData, sData, layoutData] = await Promise.all([
       fetchOrders(),
       fetchSessions(),
-      fetchFloorLayout(),
+      hasPendingLayoutSave() ? Promise.resolve(null) : fetchFloorLayout(),
     ]);
     if (seenIdsRef.current === null) {
       seenIdsRef.current = new Set(oData.map((o) => o.id));
@@ -218,7 +220,9 @@ export function ManagerApp() {
     }
     setOrders(oData);
     setSessions(sData);
-    setFloorTables(layoutData);
+    if (layoutData && !hasPendingLayoutSave()) {
+      setFloorTables(layoutData);
+    }
   };
 
   const loadCatalog = async () => {
@@ -232,10 +236,18 @@ export function ManagerApp() {
     loadCatalog();
     const unsub = subscribeToStoreUpdates(loadAll);
     const unsubCatalog = subscribeToCatalogUpdates(loadCatalog);
+    const unsubLayout = subscribeToLayoutUpdates(async () => {
+      if (hasPendingLayoutSave()) return;
+      const latestLayout = await fetchFloorLayout();
+      if (!hasPendingLayoutSave()) {
+        setFloorTables(latestLayout);
+      }
+    });
     const timer = window.setInterval(loadAll, 2000);
     return () => {
       unsub();
       unsubCatalog();
+      unsubLayout();
       window.clearInterval(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

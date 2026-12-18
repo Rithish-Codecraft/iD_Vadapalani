@@ -1,9 +1,17 @@
 import { DEFAULT_FLOOR_TABLES } from '../data/tablesData';
-import type { FloorTable, TableShape } from '../types';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import type { FloorTable, TableShape, WallId } from '../types';
 import { clampTableToShop } from '../utils/floorGeometry';
 
 const LAYOUT_KEY = 'id_vadapalani_floor_layout_v1';
 const CHANNEL_NAME = 'id-vadapalani-sync';
+
+let saveQueue: Promise<unknown> = Promise.resolve();
+let inFlightSaves = 0;
+
+export function hasPendingLayoutSave(): boolean {
+  return inFlightSaves > 0;
+}
 
 function broadcastLayoutUpdate(): void {
   try {
@@ -15,6 +23,63 @@ function broadcastLayoutUpdate(): void {
   } catch {
     // Ignore broadcast failures
   }
+}
+
+interface DbFloorTableRow {
+  number: string;
+  label: string;
+  token: string;
+  zone: string;
+  seats: number;
+  is_active: boolean;
+  display_order: number;
+  x: number | null;
+  y: number | null;
+  width: number | null;
+  depth: number | null;
+  rotation: number | null;
+  shape: string | null;
+  aligned_wall: string | null;
+  is_locked: boolean | null;
+}
+
+function mapDbRowToFloorTable(row: DbFloorTableRow): FloorTable {
+  const numStr = String(row.number).padStart(2, '0');
+  const fallback =
+    DEFAULT_FLOOR_TABLES.find((d) => d.number === numStr) ?? DEFAULT_FLOOR_TABLES[0];
+  const shape: TableShape =
+    row.shape === 'round' || row.shape === 'booth' || row.shape === 'rect'
+      ? row.shape
+      : fallback.shape;
+  const alignedWall: WallId | null =
+    row.aligned_wall === 'AB' ||
+    row.aligned_wall === 'BC' ||
+    row.aligned_wall === 'CD' ||
+    row.aligned_wall === 'AD'
+      ? row.aligned_wall
+      : row.x === null || row.y === null
+      ? fallback.alignedWall ?? null
+      : null;
+
+  return clampTableToShop({
+    number: numStr,
+    label: row.label?.trim() ? row.label : `Table ${numStr}`,
+    token: row.token?.trim() ? row.token : `tbl_vdp_${numStr}`,
+    zone: row.zone?.trim() ? row.zone : fallback.zone,
+    seats: Math.max(1, Math.min(16, Number(row.seats ?? fallback.seats) || 4)),
+    isActive: row.is_active ?? true,
+    x: Number.isFinite(Number(row.x)) && row.x !== null ? Number(row.x) : fallback.x,
+    y: Number.isFinite(Number(row.y)) && row.y !== null ? Number(row.y) : fallback.y,
+    width: Math.max(0.7, Math.min(5, Number(row.width ?? fallback.width) || 1.5)),
+    depth: Math.max(0.7, Math.min(3.5, Number(row.depth ?? fallback.depth) || 1.0)),
+    rotation:
+      Number.isFinite(Number(row.rotation)) && row.rotation !== null
+        ? Number(row.rotation)
+        : fallback.rotation,
+    shape,
+    alignedWall,
+    isLocked: Boolean(row.is_locked),
+  });
 }
 
 function normalizeTables(raw: unknown): FloorTable[] {
@@ -66,13 +131,31 @@ function readLocalLayout(): FloorTable[] | null {
 function writeLocalLayout(tables: FloorTable[]): void {
   try {
     localStorage.setItem(LAYOUT_KEY, JSON.stringify(tables));
-    broadcastLayoutUpdate();
   } catch {
     // Ignore storage errors
   }
 }
 
 export async function fetchFloorLayout(): Promise<FloorTable[]> {
+  if (isSupabaseConfigured && supabase) {
+    try {
+      const { data, error } = await supabase
+        .from('restaurant_tables')
+        .select('*')
+        .eq('is_active', true)
+        .order('display_order', { ascending: true })
+        .order('number', { ascending: true });
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const mapped = normalizeTables((data as DbFloorTableRow[]).map(mapDbRowToFloorTable));
+        writeLocalLayout(mapped);
+        return mapped;
+      }
+    } catch {
+      // Fall through to local/dev fallback
+    }
+  }
+
   try {
     const res = await fetch('/api/layout', { cache: 'no-store' });
     if (res.ok) {
@@ -94,23 +177,106 @@ export async function saveFloorLayout(tables: FloorTable[]): Promise<FloorTable[
   const normalized = tables.map((t) => clampTableToShop({ ...t }));
   writeLocalLayout(normalized);
 
-  try {
-    await fetch('/api/layout', {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ tables: normalized }),
-    });
-    broadcastLayoutUpdate();
-  } catch {
-    // Local storage persistence already succeeded
-  }
+  const runSave = async (): Promise<FloorTable[]> => {
+    if (isSupabaseConfigured && supabase) {
+      const payload = normalized.map((t, idx) => ({
+        number: t.number,
+        label: t.label,
+        token: t.token,
+        zone: t.zone,
+        seats: t.seats,
+        is_active: t.isActive ?? true,
+        display_order: idx + 1,
+        x: t.x,
+        y: t.y,
+        width: t.width,
+        depth: t.depth,
+        rotation: t.rotation,
+        shape: t.shape,
+        aligned_wall: t.alignedWall ?? null,
+        is_locked: Boolean(t.isLocked),
+      }));
 
-  return normalized;
+      const { data, error } = await supabase.rpc('save_floor_layout', {
+        p_tables: payload,
+      });
+
+      if (error) {
+        throw new Error(error.message);
+      }
+
+      if (Array.isArray(data) && data.length > 0) {
+        const mapped = normalizeTables((data as DbFloorTableRow[]).map(mapDbRowToFloorTable));
+        writeLocalLayout(mapped);
+        broadcastLayoutUpdate();
+        return mapped;
+      }
+
+      broadcastLayoutUpdate();
+      return normalized;
+    }
+
+    try {
+      await fetch('/api/layout', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tables: normalized }),
+      });
+      broadcastLayoutUpdate();
+    } catch {
+      // Local storage persistence already succeeded
+    }
+
+    return normalized;
+  };
+
+  inFlightSaves += 1;
+  const queued = saveQueue.then(runSave, runSave).finally(() => {
+    inFlightSaves = Math.max(0, inFlightSaves - 1);
+  });
+  saveQueue = queued.catch(() => undefined);
+  return queued;
 }
 
 export async function resetFloorLayout(): Promise<FloorTable[]> {
   const defaults = DEFAULT_FLOOR_TABLES.map((t) => clampTableToShop({ ...t }));
   return saveFloorLayout(defaults);
+}
+
+export function subscribeToLayoutUpdates(onUpdate: () => void): () => void {
+  let channel: BroadcastChannel | null = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      channel = new BroadcastChannel(CHANNEL_NAME);
+      channel.onmessage = (event) => {
+        if ((event.data as { type?: string } | null)?.type === 'layout-updated') {
+          onUpdate();
+        }
+      };
+    }
+  } catch {
+    channel = null;
+  }
+
+  const client = supabase;
+  let rtChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+  if (isSupabaseConfigured && client) {
+    rtChannel = client
+      .channel(`id-vadapalani-layout-${Math.random().toString(36).slice(2, 8)}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'restaurant_tables' },
+        () => onUpdate()
+      )
+      .subscribe();
+  }
+
+  return () => {
+    channel?.close();
+    if (rtChannel && client) {
+      client.removeChannel(rtChannel);
+    }
+  };
 }
 
 export type TablePreset = '2-round' | '4-rect' | '6-booth' | '8-family';

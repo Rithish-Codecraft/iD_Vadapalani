@@ -5,8 +5,6 @@ import {
   clampTableToShop,
   findNearestWall,
   getTableSurfaceInfo,
-  SHOP_CORNERS,
-  SHOP_WALLS,
   snapCoord,
   SURFACE_STATUS_COLORS,
   type TableSurfaceStatus,
@@ -24,6 +22,7 @@ interface ShopFloorCanvasProps {
   snapToGrid: boolean;
   magneticWallSnap: boolean;
   onSelectTable: (tableNumber: string | null) => void;
+  onDragStateChange?: (dragging: boolean) => void;
   onMoveTable: (updated: FloorTable) => void;
   onCommitLayout: (nextTables: FloorTable[]) => void;
 }
@@ -63,6 +62,7 @@ export function ShopFloorCanvas({
   snapToGrid,
   magneticWallSnap,
   onSelectTable,
+  onDragStateChange,
   onMoveTable,
   onCommitLayout,
 }: ShopFloorCanvasProps) {
@@ -80,6 +80,7 @@ export function ShopFloorCanvas({
     if (!pt) return;
 
     e.currentTarget.setPointerCapture(e.pointerId);
+    onDragStateChange?.(true);
     setDrag({
       tableNumber: table.number,
       offsetX: pt.x - table.x,
@@ -141,7 +142,35 @@ export function ShopFloorCanvas({
     }
     setDrag(null);
     setDragPreviewTable(null);
+    onDragStateChange?.(false);
   };
+
+  // Architectural wall opening geometry
+  // Wall C-D unit vector (D(0,7) -> C(16,10)), inward normal, and outward normal
+  const cdUx = 16 / WALL_CD_LENGTH;
+  const cdUy = 3 / WALL_CD_LENGTH;
+  const cdInNx = cdUy;
+  const cdInNy = -cdUx;
+  const cdOutNx = -cdUy;
+  const cdOutNy = cdUx;
+
+  // 3m wide Restaurant Entrance centered at midpoint of D-C
+  const cdMidT = WALL_CD_LENGTH / 2;
+  const entStartT = cdMidT - 1.5;
+  const entEndT = cdMidT + 1.5;
+  const entE1 = { x: entStartT * cdUx, y: 7 + entStartT * cdUy };
+  const entE2 = { x: entEndT * cdUx, y: 7 + entEndT * cdUy };
+  const entMid = { x: cdMidT * cdUx, y: 7 + cdMidT * cdUy };
+  const entLabelPos = { x: entMid.x + cdOutNx * 0.52, y: entMid.y + cdOutNy * 0.52 };
+
+  // Inward double-door arc anchors (1.15m leaf arcs along D-C opening)
+  const leafR = 1.15;
+  const leftLeafEdge = { x: entE1.x + cdUx * leafR, y: entE1.y + cdUy * leafR };
+  const leftLeafIn = { x: entE1.x + cdInNx * leafR, y: entE1.y + cdInNy * leafR };
+  const rightLeafEdge = { x: entE2.x - cdUx * leafR, y: entE2.y - cdUy * leafR };
+  const rightLeafIn = { x: entE2.x + cdInNx * leafR, y: entE2.y + cdInNy * leafR };
+
+  const jambHalf = 0.1;
 
   return (
     <div className="relative overflow-hidden rounded-2xl border border-[#CFE5D5] bg-white shadow-xs select-none">
@@ -155,7 +184,7 @@ export function ShopFloorCanvas({
 
       <svg
         ref={svgRef}
-        viewBox="-1.25 -1.1 18.5 12.3"
+        viewBox="-2.1 -0.45 18.6 11.2"
         className={`block w-full h-auto touch-none ${editMode ? 'cursor-crosshair' : 'cursor-default'}`}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -178,105 +207,199 @@ export function ShopFloorCanvas({
         <g clipPath="url(#shop-floor-clip)">
           <polygon points="0,0 16,0 16,10 0,7" fill="#F4FAF6" />
           <rect x="0" y="0" width="16" height="10" fill="url(#grid-1m)" />
+
+          {/* Subtle architectural door swing arcs clipped neatly inside shop */}
+          {/* Kitchen service swing near A (y = 0.55..2.05) */}
+          <path
+            d="M 0.9 0.55 A 0.9 0.9 0 0 1 0 1.45"
+            fill="none"
+            stroke="#D97706"
+            strokeWidth="0.03"
+            strokeDasharray="0.1 0.08"
+            opacity="0.45"
+          />
+          {/* Hand wash swing near D (y = 5.25..6.45) */}
+          <path
+            d="M 0.75 5.25 A 0.75 0.75 0 0 1 0 6.0"
+            fill="none"
+            stroke="#2563EB"
+            strokeWidth="0.03"
+            strokeDasharray="0.1 0.08"
+            opacity="0.45"
+          />
+          {/* 3m Restaurant Entrance inward double-door leaf arcs along D-C */}
+          <path
+            d={`M ${leftLeafEdge.x} ${leftLeafEdge.y} A ${leafR} ${leafR} 0 0 0 ${leftLeafIn.x} ${leftLeafIn.y}`}
+            fill="none"
+            stroke="#86C39A"
+            strokeWidth="0.03"
+            strokeDasharray="0.12 0.09"
+          />
+          <path
+            d={`M ${rightLeafEdge.x} ${rightLeafEdge.y} A ${leafR} ${leafR} 0 0 1 ${rightLeafIn.x} ${rightLeafIn.y}`}
+            fill="none"
+            stroke="#86C39A"
+            strokeWidth="0.03"
+            strokeDasharray="0.12 0.09"
+          />
         </g>
 
-        {/* Shop Perimeter Walls */}
-        {SHOP_WALLS.map((wall) => {
-          const isSnapping = drag?.activeWall === wall.id;
-          return (
-            <line
-              key={wall.id}
-              x1={wall.x1}
-              y1={wall.y1}
-              x2={wall.x2}
-              y2={wall.y2}
-              stroke={isSnapping ? '#D97706' : '#0F2918'}
-              strokeWidth={isSnapping ? '0.16' : '0.11'}
-              strokeLinecap="round"
-            />
-          );
-        })}
+        {/* Shop Perimeter Walls with Authentic Architectural Openings */}
+        {/* Wall A-B (Top) */}
+        <line
+          x1={0}
+          y1={0}
+          x2={16}
+          y2={0}
+          stroke={drag?.activeWall === 'AB' ? '#D97706' : '#0F2918'}
+          strokeWidth={drag?.activeWall === 'AB' ? '0.16' : '0.11'}
+          strokeLinecap="round"
+        />
 
-        {/* Minimal Outer Dimension Guides */}
-        <g fill="#3F5E4A" stroke="#B7D9C1" strokeWidth="0.025">
-          {/* Top A-B: 16 m */}
-          <line x1="0" y1="-0.45" x2="16" y2="-0.45" />
-          <text
-            x="8"
-            y="-0.62"
-            textAnchor="middle"
-            stroke="none"
-            fontSize="0.34"
-            fontWeight="600"
-          >
-            16 m
-          </text>
+        {/* Wall B-C (Right) */}
+        <line
+          x1={16}
+          y1={0}
+          x2={16}
+          y2={10}
+          stroke={drag?.activeWall === 'BC' ? '#D97706' : '#0F2918'}
+          strokeWidth={drag?.activeWall === 'BC' ? '0.16' : '0.11'}
+          strokeLinecap="round"
+        />
 
-          {/* Left A-D: 7 m */}
-          <line x1="-0.5" y1="0" x2="-0.5" y2="7" />
-          <text
-            x="-0.74"
-            y="3.5"
-            textAnchor="middle"
-            stroke="none"
-            fontSize="0.34"
-            fontWeight="600"
-            transform="rotate(-90 -0.74 3.5)"
-          >
-            7 m
-          </text>
-
-          {/* Right B-C: 10 m */}
-          <line x1="16.5" y1="0" x2="16.5" y2="10" />
-          <text
-            x="16.78"
-            y="5"
-            textAnchor="middle"
-            stroke="none"
-            fontSize="0.34"
-            fontWeight="600"
-            transform="rotate(90 16.78 5)"
-          >
-            10 m
-          </text>
-
-          {/* Bottom Angled C-D: ~16.3 m */}
-          <line x1="-0.08" y1="7.48" x2="15.92" y2="10.48" />
-          <text
-            x="7.85"
-            y="9.42"
-            textAnchor="middle"
-            stroke="none"
-            fontSize="0.34"
-            fontWeight="600"
-            transform={`rotate(${WALL_CD_ANGLE_DEG} 7.85 9.42)`}
-          >
-            {WALL_CD_LENGTH.toFixed(1)} m
-          </text>
-        </g>
-
-        {/* Subtle Corner Markers A, B, C, D */}
+        {/* Wall A-D (Left) split around Kitchen (0.55..2.05) and Hand Wash (5.25..6.45) */}
         {(
           [
-            { key: 'A', ...SHOP_CORNERS.A, dx: -0.26, dy: -0.2 },
-            { key: 'B', ...SHOP_CORNERS.B, dx: 0.26, dy: -0.2 },
-            { key: 'C', ...SHOP_CORNERS.C, dx: 0.28, dy: 0.26 },
-            { key: 'D', ...SHOP_CORNERS.D, dx: -0.28, dy: 0.26 },
+            [0, 0.55],
+            [2.05, 5.25],
+            [6.45, 7],
           ] as const
-        ).map((c) => (
+        ).map(([y1, y2], idx) => (
+          <line
+            key={`ad-${idx}`}
+            x1={0}
+            y1={y1}
+            x2={0}
+            y2={y2}
+            stroke={drag?.activeWall === 'AD' ? '#D97706' : '#0F2918'}
+            strokeWidth={drag?.activeWall === 'AD' ? '0.16' : '0.11'}
+            strokeLinecap="round"
+          />
+        ))}
+
+        {/* Wall D-C (Bottom Slanted) split around 3m Midpoint Restaurant Entrance */}
+        <line
+          x1={0}
+          y1={7}
+          x2={entE1.x}
+          y2={entE1.y}
+          stroke={drag?.activeWall === 'CD' ? '#D97706' : '#0F2918'}
+          strokeWidth={drag?.activeWall === 'CD' ? '0.16' : '0.11'}
+          strokeLinecap="round"
+        />
+        <line
+          x1={entE2.x}
+          y1={entE2.y}
+          x2={16}
+          y2={10}
+          stroke={drag?.activeWall === 'CD' ? '#D97706' : '#0F2918'}
+          strokeWidth={drag?.activeWall === 'CD' ? '0.16' : '0.11'}
+          strokeLinecap="round"
+        />
+
+        {/* Doorway Thresholds, Jambs & Minimalist Labels */}
+        {/* Kitchen Entrance near A */}
+        <g>
+          <line x1={-jambHalf} y1={0.55} x2={jambHalf} y2={0.55} stroke="#0F2918" strokeWidth="0.06" />
+          <line x1={-jambHalf} y1={2.05} x2={jambHalf} y2={2.05} stroke="#0F2918" strokeWidth="0.06" />
+          <line
+            x1={0}
+            y1={0.55}
+            x2={0}
+            y2={2.05}
+            stroke="#D97706"
+            strokeWidth="0.06"
+            strokeDasharray="0.14 0.1"
+          />
           <text
-            key={c.key}
-            x={c.x + c.dx}
-            y={c.y + c.dy}
-            textAnchor="middle"
+            x={-0.26}
+            y={1.3}
+            textAnchor="end"
             dominantBaseline="central"
-            fill="#3F5E4A"
-            fontSize="0.34"
+            fill="#14532D"
+            fontSize="0.33"
             fontWeight="700"
           >
-            {c.key}
+            Kitchen
           </text>
-        ))}
+        </g>
+
+        {/* Hand Wash Entrance near D */}
+        <g>
+          <line x1={-jambHalf} y1={5.25} x2={jambHalf} y2={5.25} stroke="#0F2918" strokeWidth="0.06" />
+          <line x1={-jambHalf} y1={6.45} x2={jambHalf} y2={6.45} stroke="#0F2918" strokeWidth="0.06" />
+          <line
+            x1={0}
+            y1={5.25}
+            x2={0}
+            y2={6.45}
+            stroke="#2563EB"
+            strokeWidth="0.06"
+            strokeDasharray="0.14 0.1"
+          />
+          <text
+            x={-0.26}
+            y={5.85}
+            textAnchor="end"
+            dominantBaseline="central"
+            fill="#1E3A8A"
+            fontSize="0.33"
+            fontWeight="700"
+          >
+            Hand Wash
+          </text>
+        </g>
+
+        {/* Restaurant Entrance (3m wide at middle of D-C) */}
+        <g>
+          <line
+            x1={entE1.x + cdInNx * jambHalf}
+            y1={entE1.y + cdInNy * jambHalf}
+            x2={entE1.x + cdOutNx * jambHalf}
+            y2={entE1.y + cdOutNy * jambHalf}
+            stroke="#0F2918"
+            strokeWidth="0.06"
+          />
+          <line
+            x1={entE2.x + cdInNx * jambHalf}
+            y1={entE2.y + cdInNy * jambHalf}
+            x2={entE2.x + cdOutNx * jambHalf}
+            y2={entE2.y + cdOutNy * jambHalf}
+            stroke="#0F2918"
+            strokeWidth="0.06"
+          />
+          <line
+            x1={entE1.x}
+            y1={entE1.y}
+            x2={entE2.x}
+            y2={entE2.y}
+            stroke="#15803D"
+            strokeWidth="0.07"
+            strokeDasharray="0.18 0.14"
+          />
+          <text
+            x={entLabelPos.x}
+            y={entLabelPos.y}
+            textAnchor="middle"
+            dominantBaseline="central"
+            fill="#14532D"
+            fontSize="0.34"
+            fontWeight="700"
+            transform={`rotate(${WALL_CD_ANGLE_DEG} ${entLabelPos.x} ${entLabelPos.y})`}
+          >
+            Entrance · 3m
+          </text>
+        </g>
 
         {/* Clean Architectural Tables Layer */}
         {tables.map((table) => {

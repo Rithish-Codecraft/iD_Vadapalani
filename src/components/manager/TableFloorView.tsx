@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Clock,
   Copy,
@@ -31,7 +31,6 @@ import {
   clampTableToShop,
   findNearestWall,
   getTableSurfaceInfo,
-  SHOP_WALLS,
   type TableSurfaceInfo,
   type TableSurfaceStatus,
   WALL_CD_ANGLE_DEG,
@@ -80,8 +79,17 @@ export function TableFloorView({
   const [guestCount, setGuestCount] = useState(2);
   const [guestName, setGuestName] = useState('');
   const [busyTable, setBusyTable] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+
+  const isDraggingRef = useRef(false);
+  const isSavingRef = useRef(false);
+  const localMutationUntilRef = useRef(0);
+  const draftTablesRef = useRef<FloorTable[]>(tables);
+  draftTablesRef.current = draftTables;
 
   useEffect(() => {
+    if (isDraggingRef.current || isSavingRef.current) return;
+    if (Date.now() < localMutationUntilRef.current) return;
     setDraftTables(tables);
   }, [tables]);
 
@@ -121,13 +129,28 @@ export function TableFloorView({
     return { free, order, delivered };
   }, [occupancyByTable]);
 
+  const persistLayout = async (nextTables: FloorTable[]) => {
+    isSavingRef.current = true;
+    setSaveStatus('saving');
+    localMutationUntilRef.current = Date.now() + 4000;
+    try {
+      await onSaveTables(nextTables);
+      localMutationUntilRef.current = Date.now() + 1800;
+      setSaveStatus('saved');
+    } catch {
+      setSaveStatus('error');
+    } finally {
+      isSavingRef.current = false;
+    }
+  };
+
   const commitTables = async (nextTables: FloorTable[], pushHistory = true) => {
     if (pushHistory) {
       setHistoryPast((prev) => [...prev.slice(-19), draftTables]);
       setHistoryFuture([]);
     }
     setDraftTables(nextTables);
-    await onSaveTables(nextTables);
+    await persistLayout(nextTables);
   };
 
   const handleUndo = async () => {
@@ -136,7 +159,7 @@ export function TableFloorView({
     setHistoryPast((prev) => prev.slice(0, -1));
     setHistoryFuture((prev) => [draftTables, ...prev.slice(0, 19)]);
     setDraftTables(previous);
-    await onSaveTables(previous);
+    await persistLayout(previous);
   };
 
   const handleRedo = async () => {
@@ -145,7 +168,7 @@ export function TableFloorView({
     setHistoryFuture((prev) => prev.slice(1));
     setHistoryPast((prev) => [...prev.slice(-19), draftTables]);
     setDraftTables(next);
-    await onSaveTables(next);
+    await persistLayout(next);
   };
 
   const handleAddTable = async (preset: TablePreset) => {
@@ -210,7 +233,18 @@ export function TableFloorView({
     if (!window.confirm('Reset layout to the default 12 tables?')) return;
     setHistoryPast((prev) => [...prev.slice(-19), draftTables]);
     setHistoryFuture([]);
-    await onResetTables();
+    isSavingRef.current = true;
+    setSaveStatus('saving');
+    localMutationUntilRef.current = Date.now() + 4000;
+    try {
+      await onResetTables();
+      localMutationUntilRef.current = Date.now() + 1800;
+      setSaveStatus('saved');
+    } catch {
+      setSaveStatus('error');
+    } finally {
+      isSavingRef.current = false;
+    }
   };
 
   const handleConfirmCheckIn = async (tableNo: string) => {
@@ -368,6 +402,24 @@ export function TableFloorView({
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
+
+            {saveStatus !== 'idle' && (
+              <span
+                className={`ml-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  saveStatus === 'saving'
+                    ? 'bg-[#FEF3C7] text-[#92400E]'
+                    : saveStatus === 'error'
+                    ? 'bg-red-50 text-red-700'
+                    : 'bg-[#DCFCE7] text-[#15803D]'
+                }`}
+              >
+                {saveStatus === 'saving'
+                  ? 'Saving…'
+                  : saveStatus === 'error'
+                  ? 'DB Save Failed'
+                  : 'Saved to DB'}
+              </span>
+            )}
           </div>
         )}
 
@@ -407,7 +459,11 @@ export function TableFloorView({
           snapToGrid={snapToGrid}
           magneticWallSnap={magneticWallSnap}
           onSelectTable={setSelectedTableNo}
+          onDragStateChange={(dragging) => {
+            isDraggingRef.current = dragging;
+          }}
           onMoveTable={(updated) => {
+            localMutationUntilRef.current = Date.now() + 3000;
             setDraftTables((prev) =>
               prev.map((t) => (t.number === updated.number ? updated : t))
             );
@@ -445,7 +501,17 @@ export function TableFloorView({
                   <h3 className="text-sm font-bold text-[#0F2918]">{selectedTable.label}</h3>
                   <p className="text-[11px] text-[#3F5E4A]">
                     {selectedTable.rotation.toFixed(1)}°
-                    {selectedTable.alignedWall ? ` · Wall ${selectedTable.alignedWall}` : ''}
+                    {selectedTable.alignedWall
+                      ? ` · ${
+                          selectedTable.alignedWall === 'AB'
+                            ? 'Top Wall'
+                            : selectedTable.alignedWall === 'BC'
+                            ? 'Right Wall'
+                            : selectedTable.alignedWall === 'CD'
+                            ? 'Entrance Wall'
+                            : 'Kitchen Wall'
+                        }`
+                      : ''}
                   </p>
                 </div>
                 <button
@@ -559,7 +625,14 @@ export function TableFloorView({
                   </button>
                 </div>
                 <div className="mt-1 grid grid-cols-4 gap-1">
-                  {SHOP_WALLS.map((w) => (
+                  {(
+                    [
+                      { id: 'AB', label: 'Top' },
+                      { id: 'BC', label: 'Right' },
+                      { id: 'CD', label: 'Entrance' },
+                      { id: 'AD', label: 'Kitchen' },
+                    ] as const
+                  ).map((w) => (
                     <button
                       key={w.id}
                       type="button"
@@ -571,7 +644,7 @@ export function TableFloorView({
                           : 'border-[#B7D9C1] bg-[#E6F3EA] text-[#0F2918] hover:border-[#15803D]'
                       }`}
                     >
-                      {w.id.replace('AB', 'A–B').replace('BC', 'B–C').replace('CD', 'C–D').replace('AD', 'A–D')}
+                      {w.label}
                     </button>
                   ))}
                 </div>
@@ -619,13 +692,21 @@ export function TableFloorView({
                   step={0.5}
                   disabled={selectedTable.isLocked}
                   value={selectedTable.rotation}
-                  onChange={(e) =>
-                    updateSelectedTable((t) => ({
-                      ...t,
-                      rotation: Number(e.target.value),
-                      alignedWall: null,
-                    }))
-                  }
+                  onChange={(e) => {
+                    const deg = Number(e.target.value);
+                    localMutationUntilRef.current = Date.now() + 3000;
+                    setDraftTables((prev) =>
+                      prev.map((t) =>
+                        t.number === selectedTable.number
+                          ? clampTableToShop({ ...t, rotation: deg, alignedWall: null })
+                          : t
+                      )
+                    );
+                  }}
+                  onPointerUp={() => commitTables(draftTablesRef.current, false)}
+                  onMouseUp={() => commitTables(draftTablesRef.current, false)}
+                  onTouchEnd={() => commitTables(draftTablesRef.current, false)}
+                  onKeyUp={() => commitTables(draftTablesRef.current, false)}
                   className="mt-1.5 w-full accent-[#15803D] cursor-pointer"
                 />
                 <div className="mt-1 grid grid-cols-3 gap-1">
