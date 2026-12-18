@@ -69,7 +69,7 @@ export function OrderTracker({
             key={order.id}
             className="overflow-hidden rounded-2xl border border-[#1E824C]/25 bg-white shadow-sm"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-[#1E824C]/35 border-[#1E824C]/25 bg-[#E3F4E8] px-4 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E824C]/25 bg-[#E3F4E8] px-4 py-2">
               <div className="flex items-center gap-2">
                 <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-[#1E824C]" />
                 <span className="text-xs font-extrabold text-[#14532D]">

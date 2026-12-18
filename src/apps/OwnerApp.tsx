@@ -279,12 +279,12 @@ export function OwnerApp() {
   return (
     <div className="min-h-screen bg-[#E3F4E8] pb-14">
       {/* Signature Deep Botanical Green Owner Executive Header */}
-      <header className="sticky top-0 z-30 border-[#1E824C]/35 border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
               <img
-                src="/images/id-logo-white.png"
+                src="/images/id-logo-white.png?v=2"
                 alt="iD"
                 className="h-6 w-auto object-contain"
               />
@@ -614,7 +614,7 @@ export function OwnerApp() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
               <thead>
-                <tr className="border-[#1E824C]/35 border-[#1E824C]/25 text-[11px] uppercase tracking-wide text-[#1E824C]">
+                <tr className="border-b border-[#1E824C]/25 text-[11px] uppercase tracking-wide text-[#1E824C]">
                   <th className="py-2.5 pr-3">Table</th>
                   <th className="py-2.5 px-3">Guest</th>
                   <th className="py-2.5 px-3">Guests In</th>

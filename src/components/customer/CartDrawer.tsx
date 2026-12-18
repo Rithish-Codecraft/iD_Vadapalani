@@ -85,7 +85,7 @@ export function CartDrawer({
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px] sm:items-center sm:p-4">
       <div className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-[#FFFFFF] shadow-2xl sm:rounded-3xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-[#1E824C]/35 border-[#1E824C]/25 bg-[#E3F4E8] px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[#1E824C]/25 bg-[#E3F4E8] px-5 py-4">
           <div className="flex items-center gap-2.5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1E824C] text-white">
               <ShoppingBag className="h-5 w-5" />
@@ -130,7 +130,7 @@ export function CartDrawer({
         {/* Body */}
         <div className="flex-1 space-y-4 overflow-y-auto bg-[#E3F4E8] p-5">
           {items.length === 0 ? (
-            <div className="rounded-2xl border border-[#1E824C]/35ashed border-[#1E824C]/35 bg-white p-8 text-center">
+            <div className="rounded-2xl border border-dashed border-[#1E824C]/35 bg-white p-8 text-center">
               <p className="font-display text-base font-semibold text-[#14532D]">
                 Your table order is empty
               </p>

@@ -79,7 +79,7 @@ export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                     <span className="flex h-8 w-11 items-center justify-center rounded-lg border-[3px] border-white bg-[#14532D] px-1.5 py-1 shadow-xs print:h-10 print:w-14 print:rounded-xl print:border-4">
                       <img
-                        src="/images/id-logo-white.png"
+                        src="/images/id-logo-white.png?v=2"
                         alt="iD"
                         className="h-full w-auto object-contain"
                       />

@@ -404,12 +404,12 @@ export function ManagerApp() {
   return (
     <div className="min-h-screen bg-[#E3F4E8] print:min-h-0 print:bg-white">
       {/* Signature Deep Botanical Green Manager Header */}
-      <header className="no-print sticky top-0 z-30 border-[#1E824C]/35 border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
               <img
-                src="/images/id-logo-white.png"
+                src="/images/id-logo-white.png?v=2"
                 alt="iD"
                 className="h-6 w-auto object-contain"
               />
@@ -635,7 +635,7 @@ export function ManagerApp() {
 
                     <div className="space-y-3">
                       {col.items.length === 0 ? (
-                        <div className="rounded-xl border border-[#1E824C]/35ashed border-[#1E824C]/35 bg-white/80 p-6 text-center text-xs text-[#14532D]/70">
+                        <div className="rounded-xl border border-dashed border-[#1E824C]/35 bg-white/80 p-6 text-center text-xs text-[#14532D]/70">
                           No orders in {col.title}
                         </div>
                       ) : (
@@ -645,7 +645,7 @@ export function ManagerApp() {
                             className="rounded-2xl border border-[#1E824C]/25 bg-white p-4 shadow-sm"
                           >
                             {/* Organized by Table No. & Table Order No. */}
-                            <div className="flex items-center justify-between border-[#1E824C]/35 border-[#1E824C]/25 pb-2.5">
+                            <div className="flex items-center justify-between border-b border-[#1E824C]/25 pb-2.5">
                               <div className="flex items-center gap-2">
                                 <span className="rounded-xl bg-[#14532D] px-2.5 py-1 text-xs font-extrabold text-white">
                                   Table {order.tableNumber}

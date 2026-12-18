@@ -496,7 +496,7 @@ export function TableFloorView({
           ) : editMode ? (
             /* === MINIMALIST EDIT INSPECTOR === */
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-[#1E824C]/35 border-[#1E824C]/25 pb-3">
+              <div className="flex items-center justify-between border-b border-[#1E824C]/25 pb-3">
                 <div>
                   <h3 className="text-sm font-bold text-[#14532D]">{selectedTable.label}</h3>
                   <p className="text-[11px] text-[#1E824C]">
@@ -791,7 +791,7 @@ export function TableFloorView({
           ) : (
             /* === MINIMALIST LIVE BOOKING INSPECTOR === */
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-[#1E824C]/35 border-[#1E824C]/25 pb-3">
+              <div className="flex items-center justify-between border-b border-[#1E824C]/25 pb-3">
                 <div>
                   <h3 className="text-sm font-bold text-[#14532D]">{selectedTable.label}</h3>
                   <p className="text-[11px] text-[#1E824C]">{selectedTable.seats} seats</p>

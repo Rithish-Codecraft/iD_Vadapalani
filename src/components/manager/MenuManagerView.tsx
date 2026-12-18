@@ -292,7 +292,7 @@ export function MenuManagerView({
       </div>
 
       {filteredItems.length === 0 && (
-        <div className="rounded-2xl border border-[#1E824C]/35ashed border-[#1E824C]/35 bg-white p-8 text-center text-xs text-[#14532D]/70">
+        <div className="rounded-2xl border border-dashed border-[#1E824C]/35 bg-white p-8 text-center text-xs text-[#14532D]/70">
           No menu dishes match the selected filters.
         </div>
       )}

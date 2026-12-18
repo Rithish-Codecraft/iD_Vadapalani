@@ -431,12 +431,12 @@ export function CustomerApp() {
       )}
 
       {/* 1. Signature Deep Botanical Green Single-Row Header */}
-      <header className="sticky top-0 z-40 border-[#1E824C]/35 border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
               <img
-                src="/images/id-logo-white.png"
+                src="/images/id-logo-white.png?v=2"
                 alt={settings.name}
                 className="h-5 w-auto object-contain"
               />
@@ -495,7 +495,7 @@ export function CustomerApp() {
         />
 
         {/* 2. Consolidated Smart Search, South Indian | Chaat Switch & Quick Filters */}
-        <div className="sticky top-[54px] z-30 -mx-4 border-[#1E824C]/35 border-[#1E824C]/25 bg-[#E3F4E8]/95 px-4 py-2.5 backdrop-blur-md">
+        <div className="sticky top-[54px] z-30 -mx-4 border-b border-[#1E824C]/25 bg-[#E3F4E8]/95 px-4 py-2.5 backdrop-blur-md">
           {/* Category Back Bar when inside a category */}
           {selectedCategory !== null && (
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -665,7 +665,7 @@ export function CustomerApp() {
         ) : (
           <div className="mt-4 space-y-6">
             {groupedSections.length === 0 ? (
-              <div className="rounded-2xl border border-[#1E824C]/35ashed border-[#1E824C]/35 bg-white p-8 text-center">
+              <div className="rounded-2xl border border-dashed border-[#1E824C]/35 bg-white p-8 text-center">
                 <p className="font-display text-base font-bold text-[#14532D]">
                   No dishes match your filter
                 </p>
