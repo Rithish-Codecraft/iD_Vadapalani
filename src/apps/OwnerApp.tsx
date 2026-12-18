@@ -12,7 +12,6 @@ import {
 import { isSupabaseConfigured } from '../lib/supabase';
 import { TABLES } from '../data/tablesData';
 import { fetchTables, subscribeToCatalogUpdates } from '../services/catalogService';
-import { fetchLoyaltyMembers, subscribeToLoyaltyUpdates } from '../services/loyaltyService';
 import {
   fetchOrders,
   fetchSessions,
@@ -21,7 +20,6 @@ import {
 import { HourlySalesChart } from '../components/owner/HourlySalesChart';
 import type {
   HourlyPoint,
-  LoyaltyMember,
   Order,
   OwnerTimeframe,
   TableInfo,
@@ -79,35 +77,30 @@ export function OwnerApp() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [sessions, setSessions] = useState<TableSession[]>([]);
   const [tables, setTables] = useState<TableInfo[]>(TABLES);
-  const [loyaltyMembers, setLoyaltyMembers] = useState<LoyaltyMember[]>([]);
 
   useEffect(() => {
     document.title = 'Owner Dashboard · iD Vadapalani';
   }, []);
 
   const loadData = async () => {
-    const [o, s, t, l] = await Promise.all([
+    const [o, s, t] = await Promise.all([
       fetchOrders(),
       fetchSessions(),
       fetchTables(),
-      fetchLoyaltyMembers(),
     ]);
     setOrders(o);
     setSessions(s);
     setTables(t);
-    setLoyaltyMembers(l);
   };
 
   useEffect(() => {
     loadData();
     const unsubStore = subscribeToStoreUpdates(loadData);
     const unsubCatalog = subscribeToCatalogUpdates(loadData);
-    const unsubLoyalty = subscribeToLoyaltyUpdates(loadData);
     const timer = window.setInterval(loadData, 4000);
     return () => {
       unsubStore();
       unsubCatalog();
-      unsubLoyalty();
       window.clearInterval(timer);
     };
   }, []);
@@ -668,69 +661,6 @@ export function OwnerApp() {
                   <tr>
                     <td colSpan={8} className="py-6 text-center text-[#688773]">
                       No dining sessions recorded in this period yet.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        {/* SECTION 5: iD LOYALTY MEMBERS LEADERBOARD (LIVE DB) */}
-        <section className="rounded-2xl border border-[#CFE5D5] bg-white p-5 shadow-sm">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div className="flex items-center gap-2">
-                <Award className="h-4 w-4 text-[#D97706]" />
-                <h3 className="font-display text-base font-bold text-[#0F2918]">
-                  iD Loyalty Members
-                </h3>
-              </div>
-              <p className="text-xs text-[#3F5E4A]">
-                Enrolled diners earning 1 pt per ₹20 on eligible bills exceeding ₹100
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-              <span className="rounded-full bg-[#FEF3C7] px-3 py-1 text-[#92400E]">
-                {loyaltyMembers.length} Members
-              </span>
-              <span className="rounded-full bg-[#DCFCE7] px-3 py-1 text-[#15803D]">
-                {loyaltyMembers.reduce((s, m) => s + m.points, 0)} Active Points
-              </span>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[540px] text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#CFE5D5] text-[11px] uppercase tracking-wide text-[#3F5E4A]">
-                  <th className="py-2.5 pr-3">Member</th>
-                  <th className="py-2.5 px-3">Mobile</th>
-                  <th className="py-2.5 px-3">Visits</th>
-                  <th className="py-2.5 px-3">Points Balance</th>
-                  <th className="py-2.5 pl-3 text-right">Lifetime Spend</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#CFE5D5]">
-                {loyaltyMembers.map((member) => (
-                  <tr key={member.phone} className="hover:bg-[#E6F3EA]">
-                    <td className="py-2.5 pr-3 font-extrabold text-[#0F2918]">{member.name}</td>
-                    <td className="py-2.5 px-3 tabular-nums text-[#3F5E4A]">{member.phone}</td>
-                    <td className="py-2.5 px-3 tabular-nums">{member.visitsCount}</td>
-                    <td className="py-2.5 px-3">
-                      <span className="rounded-full bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold text-[#15803D]">
-                        {member.points} pts
-                      </span>
-                    </td>
-                    <td className="py-2.5 pl-3 text-right tabular-nums font-extrabold text-[#15803D]">
-                      ₹{member.totalSpend.toLocaleString('en-IN')}
-                    </td>
-                  </tr>
-                ))}
-                {loyaltyMembers.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="py-6 text-center text-[#688773]">
-                      No loyalty members recorded yet.
                     </td>
                   </tr>
                 )}
