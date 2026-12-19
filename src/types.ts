@@ -151,3 +151,12 @@ export interface HourlyPoint {
   customersIn: number;
   sales: number;
 }
+
+export type StaffRole = 'manager' | 'owner';
+
+export interface StaffProfile {
+  userId: string;
+  email: string;
+  fullName: string;
+  role: StaffRole;
+}

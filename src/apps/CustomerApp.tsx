@@ -26,11 +26,10 @@ import {
   subscribeToCatalogUpdates,
 } from '../services/catalogService';
 import {
-  checkInTable,
   createOrder,
-  fetchOrders,
-  fetchSessions,
-  subscribeToStoreUpdates,
+  customerCheckInTable,
+  fetchCustomerTableState,
+  subscribeToCustomerTableUpdates,
 } from '../services/orderService';
 import { CartDrawer } from '../components/customer/CartDrawer';
 import {
@@ -48,9 +47,9 @@ import type {
   MenuCategoryRecord,
   MenuItem,
   MenuSource,
+  Order,
   RestaurantSettings,
   TableInfo,
-  TableSession,
 } from '../types';
 
 type QuickFilter = 'bestseller' | 'under120' | 'combos' | null;
@@ -72,15 +71,17 @@ function getInitialTableFromUrl(): { tableNumber: string; hasParam: boolean } {
 }
 
 function getCurrentMinutes(): number {
-  const params = new URLSearchParams(window.location.search);
-  const override = params.get('time');
-  if (override) {
-    const match = /^(\d{1,2}):(\d{2})$/.exec(override.trim());
-    if (match) {
-      const h = Number(match[1]);
-      const m = Number(match[2]);
-      if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
-        return h * 60 + m;
+  if (import.meta.env.DEV) {
+    const params = new URLSearchParams(window.location.search);
+    const override = params.get('time');
+    if (override) {
+      const match = /^(\d{1,2}):(\d{2})$/.exec(override.trim());
+      if (match) {
+        const h = Number(match[1]);
+        const m = Number(match[2]);
+        if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+          return h * 60 + m;
+        }
       }
     }
   }
@@ -102,7 +103,7 @@ export function CustomerApp() {
 
   const [tableNumber, setTableNumber] = useState(initial.tableNumber);
   const [guestCount, setGuestCount] = useState(2);
-  const [activeSession, setActiveSession] = useState<TableSession | null>(null);
+  const [tableOrders, setTableOrders] = useState<Order[]>([]);
   const [nextOrderNo, setNextOrderNo] = useState(1);
   const [closedPopupOpen, setClosedPopupOpen] = useState(!shopOpen);
   const [bookingModalOpen, setBookingModalOpen] = useState(!initial.hasParam && shopOpen);
@@ -150,19 +151,13 @@ export function CustomerApp() {
     prevShopOpenRef.current = shopOpen;
   }, [shopOpen]);
 
-  const syncTableState = async (tbl: string) => {
-    const [sessions, orders] = await Promise.all([fetchSessions(), fetchOrders()]);
-    const openSession = sessions.find((s) => s.tableNumber === tbl && s.status === 'in') ?? null;
-    setActiveSession(openSession);
-    if (openSession) {
-      setGuestCount(openSession.guestCount);
-      setNextOrderNo(openSession.orderIds.length + 1);
-    } else {
-      const countForTable = orders.filter(
-        (o) => o.tableNumber === tbl && o.status !== 'delivered'
-      ).length;
-      setNextOrderNo(countForTable + 1);
+  const syncTableState = async (tbl: string, orderIdsOverride?: string[]) => {
+    const state = await fetchCustomerTableState(tbl, orderIdsOverride ?? activeOrderIds);
+    setTableOrders(state.orders);
+    if (state.session) {
+      setGuestCount(state.session.guestCount);
     }
+    setNextOrderNo(state.nextOrderNo);
   };
 
   useEffect(() => {
@@ -184,17 +179,24 @@ export function CustomerApp() {
 
   useEffect(() => {
     syncTableState(tableNumber);
-    const unsub = subscribeToStoreUpdates(() => syncTableState(tableNumber));
-    const timer = window.setInterval(() => syncTableState(tableNumber), 3000);
+    const unsub = subscribeToCustomerTableUpdates(tableNumber, () => syncTableState(tableNumber));
+    const timer = window.setInterval(() => syncTableState(tableNumber), 6000);
     return () => {
       unsub();
       window.clearInterval(timer);
     };
-  }, [tableNumber]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tableNumber, activeOrderIds]);
 
   useEffect(() => {
     if (initial.hasParam && shopOpen) {
-      checkInTable(initial.tableNumber, 2).then((s) => setActiveSession(s));
+      customerCheckInTable(initial.tableNumber, 2)
+        .then((res) => {
+          setNextOrderNo(res.nextOrderNo);
+        })
+        .catch(() => {
+          // Ignore invalid table param until user selects one
+        });
     }
   }, [initial.hasParam, initial.tableNumber, shopOpen]);
 
@@ -205,11 +207,16 @@ export function CustomerApp() {
     const url = new URL(window.location.href);
     url.searchParams.set('table', clean);
     window.history.replaceState({}, '', url.toString());
-    const ses = await checkInTable(clean, guests);
-    setActiveSession(ses);
-    setBookingModalOpen(false);
-    setToast(`Table ${clean} · ${guests} ${guests === 1 ? 'Guest' : 'Guests'}`);
-    window.setTimeout(() => setToast(''), 3000);
+    try {
+      const res = await customerCheckInTable(clean, guests);
+      setNextOrderNo(res.nextOrderNo);
+      setBookingModalOpen(false);
+      setToast(`Table ${clean} · ${guests} ${guests === 1 ? 'Guest' : 'Guests'}`);
+      window.setTimeout(() => setToast(''), 3000);
+    } catch (err) {
+      setToast(err instanceof Error ? err.message : 'Unable to check in table');
+      window.setTimeout(() => setToast(''), 4000);
+    }
   };
 
   // Strictly show only in-stock dishes available at the current imported time
@@ -414,7 +421,7 @@ export function CustomerApp() {
     setCart([]);
     setCartOpen(false);
     setAddonPrompt(null);
-    await syncTableState(tableNumber);
+    await syncTableState(tableNumber, nextIds);
     setToast(`Order ${created.displayOrderNo} fired to kitchen!`);
     window.setTimeout(() => setToast(''), 4000);
   };
@@ -488,11 +495,7 @@ export function CustomerApp() {
 
       <div className="mx-auto max-w-5xl px-4 pt-3">
         {/* Live Orders for This Table */}
-        <OrderTracker
-          tableNumber={tableNumber}
-          activeSessionId={activeSession?.id}
-          activeOrderIds={activeOrderIds}
-        />
+        <OrderTracker tableNumber={tableNumber} orders={tableOrders} />
 
         {/* 2. Consolidated Smart Search, South Indian | Chaat Switch & Quick Filters */}
         <div className="sticky top-[54px] z-30 -mx-4 border-b border-[#C7E9A5] bg-[#F3FBE6]/95 px-4 py-2.5 backdrop-blur-md">

@@ -18,10 +18,12 @@ import {
   subscribeToStoreUpdates,
 } from '../services/orderService';
 import { HourlySalesChart } from '../components/owner/HourlySalesChart';
+import { StaffAuthGate } from '../components/auth/StaffAuthGate';
 import type {
   HourlyPoint,
   Order,
   OwnerTimeframe,
+  StaffProfile,
   TableInfo,
   TableSession,
 } from '../types';
@@ -73,6 +75,24 @@ function calcMins(startIso: string, endIso?: string): number {
 }
 
 export function OwnerApp() {
+  return (
+    <StaffAuthGate
+      allowedRoles={['owner']}
+      portalTitle="Owner Executive Dashboard"
+      portalSubtitle="iD Vadapalani · Footfall & Sales Analytics"
+    >
+      {({ staff, onSignOut }) => <OwnerDashboardContent staff={staff} onSignOut={onSignOut} />}
+    </StaffAuthGate>
+  );
+}
+
+function OwnerDashboardContent({
+  staff,
+  onSignOut,
+}: {
+  staff: StaffProfile;
+  onSignOut: () => Promise<void>;
+}) {
   const [timeframe, setTimeframe] = useState<OwnerTimeframe>('today');
   const [orders, setOrders] = useState<Order[]>([]);
   const [sessions, setSessions] = useState<TableSession[]>([]);
@@ -336,6 +356,18 @@ export function OwnerApp() {
             >
               <Download className="h-3.5 w-3.5" />
               Export Sales CSV
+            </button>
+
+            <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3FBE6] ring-1 ring-white/20 xl:inline-flex">
+              {staff.email}
+            </span>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-2 text-xs font-bold text-white hover:bg-white hover:text-[#1B3B1A] transition cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
             </button>
           </div>
         </div>

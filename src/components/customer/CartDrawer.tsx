@@ -74,8 +74,8 @@ export function CartDrawer({
           : undefined
       );
       setNotes('');
-    } catch {
-      setError('Could not place order. Please try again.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not place order. Please try again.');
     } finally {
       setSubmitting(false);
     }

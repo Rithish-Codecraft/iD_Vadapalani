@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
 import { CheckCircle2, ChefHat, ClipboardCheck, Clock } from 'lucide-react';
-import { fetchOrders, subscribeToStoreUpdates } from '../../services/orderService';
 import type { Order, OrderStatus } from '../../types';
 
 interface OrderTrackerProps {
   tableNumber: string;
-  activeSessionId?: string;
-  activeOrderIds: string[];
+  orders: Order[];
 }
 
 const STEPS: { key: OrderStatus; label: string; sub: string }[] = [
@@ -15,37 +12,7 @@ const STEPS: { key: OrderStatus; label: string; sub: string }[] = [
   { key: 'delivered', label: 'Order Delivered', sub: 'Served to table' },
 ];
 
-export function OrderTracker({
-  tableNumber,
-  activeSessionId,
-  activeOrderIds,
-}: OrderTrackerProps) {
-  const [orders, setOrders] = useState<Order[]>([]);
-
-  useEffect(() => {
-    let mounted = true;
-    const load = async () => {
-      const all = await fetchOrders();
-      if (!mounted) return;
-      const relevant = all.filter((o) => {
-        if (o.tableNumber !== tableNumber) return false;
-        if (activeSessionId && o.sessionId === activeSessionId) return true;
-        if (activeOrderIds.includes(o.id)) return true;
-        return o.status !== 'delivered';
-      });
-      setOrders(relevant);
-    };
-
-    load();
-    const unsub = subscribeToStoreUpdates(load);
-    const timer = window.setInterval(load, 2000);
-    return () => {
-      mounted = false;
-      unsub();
-      window.clearInterval(timer);
-    };
-  }, [tableNumber, activeSessionId, activeOrderIds]);
-
+export function OrderTracker({ tableNumber, orders }: OrderTrackerProps) {
   if (orders.length === 0) return null;
 
   return (

@@ -333,6 +333,149 @@ export async function createOrder(payload: CreateOrderPayload): Promise<Order> {
   }
 }
 
+export interface CustomerTableState {
+  session: TableSession | null;
+  nextOrderNo: number;
+  orders: Order[];
+}
+
+function broadcastTableEvent(tableNumber: string): void {
+  const tableNo = tableNumber.padStart(2, '0');
+  broadcastUpdate();
+  const client = supabase;
+  if (!isSupabaseConfigured || !client) return;
+  try {
+    const ch = client.channel(`table-updates-${tableNo}`);
+    ch.subscribe((status) => {
+      if (status === 'SUBSCRIBED') {
+        ch.send({
+          type: 'broadcast',
+          event: 'table-updated',
+          payload: { tableNumber: tableNo, ts: Date.now() },
+        }).finally(() => {
+          window.setTimeout(() => client.removeChannel(ch), 300);
+        });
+      }
+    });
+  } catch {
+    // Fallback poll will still pick up state changes
+  }
+}
+
+export function subscribeToCustomerTableUpdates(
+  tableNumber: string,
+  onUpdate: () => void
+): () => void {
+  const tableNo = tableNumber.padStart(2, '0');
+  let localCh: BroadcastChannel | null = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') {
+      localCh = new BroadcastChannel(CHANNEL_NAME);
+      localCh.onmessage = () => onUpdate();
+    }
+  } catch {
+    localCh = null;
+  }
+
+  const client = supabase;
+  let rtChannel: ReturnType<NonNullable<typeof supabase>['channel']> | null = null;
+  if (isSupabaseConfigured && client) {
+    rtChannel = client
+      .channel(`table-updates-${tableNo}`)
+      .on('broadcast', { event: 'table-updated' }, () => onUpdate())
+      .subscribe();
+  }
+
+  return () => {
+    localCh?.close();
+    if (rtChannel && client) {
+      client.removeChannel(rtChannel);
+    }
+  };
+}
+
+export async function customerCheckInTable(
+  tableNumber: string,
+  guestCount: number
+): Promise<{ session: TableSession; nextOrderNo: number }> {
+  const tableNo = tableNumber.padStart(2, '0');
+  const cleanGuests = Math.max(1, Math.min(16, guestCount));
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc('customer_check_in_table', {
+      p_table_number: tableNo,
+      p_guest_count: cleanGuests,
+    });
+    if (error) {
+      throw new Error(error.message);
+    }
+    const row = data as {
+      id: string;
+      tableNumber: string;
+      guestCount: number;
+      status: 'in' | 'out';
+      checkInAt: string;
+      nextOrderNo: number;
+    };
+    return {
+      session: {
+        id: row.id,
+        tableNumber: row.tableNumber,
+        guestCount: row.guestCount,
+        checkInAt: row.checkInAt,
+        status: row.status,
+        orderIds: [],
+        totalSpent: 0,
+      },
+      nextOrderNo: row.nextOrderNo ?? 1,
+    };
+  }
+
+  const ses = await checkInTable(tableNo, cleanGuests);
+  return { session: ses, nextOrderNo: ses.orderIds.length + 1 };
+}
+
+export async function fetchCustomerTableState(
+  tableNumber: string,
+  activeOrderIds: string[] = []
+): Promise<CustomerTableState> {
+  const tableNo = tableNumber.padStart(2, '0');
+
+  if (isSupabaseConfigured && supabase) {
+    const { data, error } = await supabase.rpc('customer_get_table_state', {
+      p_table_number: tableNo,
+      p_order_ids: activeOrderIds,
+    });
+    if (!error && data) {
+      const payload = data as {
+        session: TableSession | null;
+        nextOrderNo: number;
+        orders: Order[];
+      };
+      return {
+        session: payload.session ?? null,
+        nextOrderNo: Number(payload.nextOrderNo) || 1,
+        orders: Array.isArray(payload.orders) ? payload.orders : [],
+      };
+    }
+    return { session: null, nextOrderNo: 1, orders: [] };
+  }
+
+  const [sessions, orders] = await Promise.all([fetchSessions(), fetchOrders()]);
+  const openSession = sessions.find((s) => s.tableNumber === tableNo && s.status === 'in') ?? null;
+  const relevantOrders = orders.filter((o) => {
+    if (o.tableNumber !== tableNo) return false;
+    if (openSession && o.sessionId === openSession.id) return true;
+    if (activeOrderIds.includes(o.id)) return true;
+    return o.status !== 'delivered';
+  });
+  return {
+    session: openSession,
+    nextOrderNo: openSession ? openSession.orderIds.length + 1 : relevantOrders.length + 1,
+    orders: relevantOrders,
+  };
+}
+
 export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<Order | null> {
   if (isSupabaseConfigured && supabase) {
     const { data, error } = await supabase
@@ -342,7 +485,9 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus): P
       .select('*, order_items(*)')
       .single();
     if (!error && data) {
-      return mapDbOrder(data as DbOrderRow);
+      const mapped = mapDbOrder(data as DbOrderRow);
+      broadcastTableEvent(mapped.tableNumber);
+      return mapped;
     }
     return null;
   }
@@ -481,6 +626,7 @@ export async function checkOutTable(tableNumber: string): Promise<void> {
       .update({ status: 'delivered', updated_at: now })
       .eq('session_id', active.id)
       .neq('status', 'delivered');
+    broadcastTableEvent(tableNo);
     return;
   }
 

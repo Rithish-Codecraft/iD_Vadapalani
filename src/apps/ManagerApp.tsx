@@ -11,6 +11,7 @@ import {
   Clock,
   Filter,
   LayoutGrid,
+  LogOut,
   PlusCircle,
   QrCode,
   Trash2,
@@ -18,6 +19,7 @@ import {
 } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { DEFAULT_FLOOR_TABLES } from '../data/tablesData';
+import { StaffAuthGate } from '../components/auth/StaffAuthGate';
 import {
   fetchMenuCatalog,
   subscribeToCatalogUpdates,
@@ -50,6 +52,7 @@ import type {
   MenuItem,
   Order,
   OrderStatus,
+  StaffProfile,
   TableSession,
 } from '../types';
 
@@ -157,6 +160,24 @@ function formatElapsed(iso: string): string {
 }
 
 export function ManagerApp() {
+  return (
+    <StaffAuthGate
+      allowedRoles={['manager', 'owner']}
+      portalTitle="Manager Operations Portal"
+      portalSubtitle="iD Vadapalani · Kitchen, Floor & Stock Control"
+    >
+      {({ staff, onSignOut }) => <ManagerPortalContent staff={staff} onSignOut={onSignOut} />}
+    </StaffAuthGate>
+  );
+}
+
+function ManagerPortalContent({
+  staff,
+  onSignOut,
+}: {
+  staff: StaffProfile;
+  onSignOut: () => Promise<void>;
+}) {
   const [tab, setTab] = useState<ManagerTab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
   const [sessions, setSessions] = useState<TableSession[]>([]);
@@ -480,6 +501,20 @@ export function ManagerApp() {
               Table QRs
             </button>
           </div>
+
+          <div className="flex items-center gap-2">
+            <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3FBE6] ring-1 ring-white/20 sm:inline-flex">
+              {staff.email} · {staff.role.toUpperCase()}
+            </span>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#1B3B1A] transition cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Sign Out
+            </button>
+          </div>
         </div>
       </header>
 
@@ -526,24 +561,28 @@ export function ManagerApp() {
                   {soundOn ? 'Chime On' : 'Muted'}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={handleAddSampleOrder}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:bg-[#F3FBE6] transition cursor-pointer"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" />
-                  Add Sample Order
-                </button>
+                {import.meta.env.DEV && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={handleAddSampleOrder}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:bg-[#F3FBE6] transition cursor-pointer"
+                    >
+                      <PlusCircle className="h-3.5 w-3.5" />
+                      Add Sample Order
+                    </button>
 
-                {(orders.length > 0 || sessions.length > 0) && (
-                  <button
-                    type="button"
-                    onClick={handleClearDemo}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-white px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                    Reset Queue
-                  </button>
+                    {(orders.length > 0 || sessions.length > 0) && (
+                      <button
+                        type="button"
+                        onClick={handleClearDemo}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-white px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Reset Queue
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
             </div>
