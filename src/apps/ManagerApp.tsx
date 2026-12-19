@@ -386,8 +386,8 @@ export function ManagerApp() {
       title: 'In Kitchen',
       subtitle: 'Cooking at station',
       items: kitchen,
-      accent: 'border-t-4 border-t-[#1E824C]',
-      badge: 'bg-[#1E824C] text-white',
+      accent: 'border-t-4 border-t-[#2E5D2C]',
+      badge: 'bg-[#2E5D2C] text-white',
       icon: ChefHat,
     },
     {
@@ -402,9 +402,9 @@ export function ManagerApp() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#E3F4E8] print:min-h-0 print:bg-white">
+    <div className="min-h-screen bg-[#F3FBE6] print:min-h-0 print:bg-white">
       {/* Signature Deep Botanical Green Manager Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-[#14532D]/20 bg-gradient-to-r from-[#14532D] to-[#1E824C] text-white shadow-sm backdrop-blur-md">
+      <header className="no-print sticky top-0 z-30 border-b border-[#1B3B1A]/20 bg-gradient-to-r from-[#1B3B1A] to-[#2E5D2C] text-white shadow-sm backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
@@ -418,7 +418,7 @@ export function ManagerApp() {
               <h1 className="font-display text-lg font-bold leading-tight text-white">
                 Manager &amp; Kitchen Portal
               </h1>
-              <p className="text-[11px] font-medium text-[#E3F4E8]">
+              <p className="text-[11px] font-medium text-[#C7E9A5]">
                 iD Vadapalani · Nexus Vijaya Mall Operations
               </p>
             </div>
@@ -431,7 +431,7 @@ export function ManagerApp() {
               onClick={() => setTab('orders')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'orders'
-                  ? 'bg-white text-[#14532D] shadow-xs'
+                  ? 'bg-white text-[#1B3B1A] shadow-xs'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -443,7 +443,7 @@ export function ManagerApp() {
               onClick={() => setTab('tables')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'tables'
-                  ? 'bg-white text-[#14532D] shadow-xs'
+                  ? 'bg-white text-[#1B3B1A] shadow-xs'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -455,7 +455,7 @@ export function ManagerApp() {
               onClick={() => setTab('menu')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'menu'
-                  ? 'bg-white text-[#14532D] shadow-xs'
+                  ? 'bg-white text-[#1B3B1A] shadow-xs'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -472,7 +472,7 @@ export function ManagerApp() {
               onClick={() => setTab('qr')}
               className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                 tab === 'qr'
-                  ? 'bg-white text-[#14532D] shadow-xs'
+                  ? 'bg-white text-[#1B3B1A] shadow-xs'
                   : 'text-white/90 hover:text-white'
               }`}
             >
@@ -487,20 +487,20 @@ export function ManagerApp() {
         {tab === 'orders' && (
           <>
             {/* Operations Toolbar */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1E824C]/25 bg-white p-4 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E3F4E8] px-2.5 py-1 text-[11px] font-bold text-[#1E824C]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#1E824C]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C7E9A5]/50 px-2.5 py-1 text-[11px] font-bold text-[#1B3B1A]">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FCF6A]" />
                   {isSupabaseConfigured ? 'Cloud DB Live' : 'Live KOT Sync'}
                 </span>
 
                 <div className="flex items-center gap-1.5">
-                  <Filter className="h-3.5 w-3.5 text-[#1E824C]" />
+                  <Filter className="h-3.5 w-3.5 text-[#2E5D2C]" />
                   <select
                     aria-label="Filter by table number"
                     value={tableFilter}
                     onChange={(e) => setTableFilter(e.target.value)}
-                    className="rounded-xl border border-[#1E824C]/35 bg-[#E3F4E8] px-2.5 py-1.5 text-xs font-bold text-[#14532D] focus:outline-none cursor-pointer"
+                    className="rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-2.5 py-1.5 text-xs font-bold text-[#1B3B1A] focus:outline-none cursor-pointer"
                   >
                     <option value="ALL">All Tables ({orders.length})</option>
                     {floorTables.map((t) => (
@@ -518,8 +518,8 @@ export function ManagerApp() {
                   onClick={() => setSoundOn((s) => !s)}
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                     soundOn
-                      ? 'border-[#1E824C]/30 bg-[#E3F4E8] text-[#1E824C]'
-                      : 'border-[#1E824C]/25 bg-[#E3F4E8] text-[#1E824C]'
+                      ? 'border-[#5B8F43]/40 bg-[#F3FBE6] text-[#2E5D2C]'
+                      : 'border-[#C7E9A5] bg-[#F3FBE6] text-[#2E5D2C]'
                   }`}
                 >
                   {soundOn ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
@@ -529,7 +529,7 @@ export function ManagerApp() {
                 <button
                   type="button"
                   onClick={handleAddSampleOrder}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E824C]/30 bg-[#E3F4E8] px-3 py-1.5 text-xs font-bold text-[#1E824C] hover:bg-[#E3F4E8] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:bg-[#F3FBE6] transition cursor-pointer"
                 >
                   <PlusCircle className="h-3.5 w-3.5" />
                   Add Sample Order
@@ -539,7 +539,7 @@ export function ManagerApp() {
                   <button
                     type="button"
                     onClick={handleClearDemo}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#1E824C]/35 bg-white px-3 py-1.5 text-xs font-bold text-[#1E824C] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-white px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Reset Queue
@@ -555,14 +555,14 @@ export function ManagerApp() {
                 return (
                   <div
                     key={col.status}
-                    className={`flex flex-col rounded-2xl border border-[#1E824C]/25 bg-[#E3F4E8] p-3.5 ${col.accent}`}
+                    className={`flex flex-col rounded-2xl border border-[#C7E9A5] bg-[#F3FBE6] p-3.5 ${col.accent}`}
                   >
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
-                        <Icon className="h-4 w-4 shrink-0 text-[#14532D]" />
+                        <Icon className="h-4 w-4 shrink-0 text-[#1B3B1A]" />
                         <div className="min-w-0">
-                          <h2 className="truncate text-sm font-bold text-[#14532D]">{col.title}</h2>
-                          <p className="truncate text-[11px] text-[#1E824C]">{col.subtitle}</p>
+                          <h2 className="truncate text-sm font-bold text-[#1B3B1A]">{col.title}</h2>
+                          <p className="truncate text-[11px] text-[#2E5D2C]">{col.subtitle}</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
@@ -575,9 +575,9 @@ export function ManagerApp() {
                             onClick={() =>
                               setOpenSortCol((prev) => (prev === col.status ? null : col.status))
                             }
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#1E824C]/35 bg-white px-2 py-1 text-[11px] font-bold text-[#14532D] shadow-2xs transition hover:border-[#1E824C] hover:bg-[#E3F4E8] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#5B8F43]/40 bg-white px-2 py-1 text-[11px] font-bold text-[#1B3B1A] shadow-2xs transition hover:border-[#5B8F43] hover:bg-[#F3FBE6] cursor-pointer"
                           >
-                            <ArrowUpDown className="h-3 w-3 shrink-0 text-[#1E824C]" />
+                            <ArrowUpDown className="h-3 w-3 shrink-0 text-[#2E5D2C]" />
                             <span>
                               {ORDER_SORT_OPTIONS.find((opt) => opt.key === columnSort[col.status])
                                 ?.label ?? 'Last Order'}
@@ -588,7 +588,7 @@ export function ManagerApp() {
                             <div
                               role="menu"
                               aria-label={`${col.title} sort options`}
-                              className="absolute right-0 top-full z-20 mt-1.5 w-48 rounded-xl border border-[#1E824C]/25 bg-white p-1.5 shadow-lg"
+                              className="absolute right-0 top-full z-20 mt-1.5 w-48 rounded-xl border border-[#C7E9A5] bg-white p-1.5 shadow-lg"
                             >
                               {ORDER_SORT_OPTIONS.map((opt) => {
                                 const isActive = columnSort[col.status] === opt.key;
@@ -606,18 +606,18 @@ export function ManagerApp() {
                                     }}
                                     className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition cursor-pointer ${
                                       isActive
-                                        ? 'bg-[#E3F4E8] text-[#14532D]'
-                                        : 'text-[#14532D] hover:bg-[#E3F4E8]'
+                                        ? 'bg-[#F3FBE6] text-[#1B3B1A]'
+                                        : 'text-[#1B3B1A] hover:bg-[#F3FBE6]'
                                     }`}
                                   >
                                     <div className="min-w-0">
                                       <p className="text-xs font-bold leading-tight">{opt.label}</p>
-                                      <p className="text-[10px] font-medium text-[#14532D]/70">
+                                      <p className="text-[10px] font-medium text-[#1B3B1A]/70">
                                         {opt.hint}
                                       </p>
                                     </div>
                                     {isActive && (
-                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#1E824C]" />
+                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#2E5D2C]" />
                                     )}
                                   </button>
                                 );
@@ -635,32 +635,32 @@ export function ManagerApp() {
 
                     <div className="space-y-3">
                       {col.items.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-[#1E824C]/35 bg-white/80 p-6 text-center text-xs text-[#14532D]/70">
+                        <div className="rounded-xl border border-dashed border-[#5B8F43]/40 bg-white/80 p-6 text-center text-xs text-[#1B3B1A]/70">
                           No orders in {col.title}
                         </div>
                       ) : (
                         col.items.map((order) => (
                           <div
                             key={order.id}
-                            className="rounded-2xl border border-[#1E824C]/25 bg-white p-4 shadow-sm"
+                            className="rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm"
                           >
                             {/* Organized by Table No. & Table Order No. */}
-                            <div className="flex items-center justify-between border-b border-[#1E824C]/25 pb-2.5">
+                            <div className="flex items-center justify-between border-b border-[#C7E9A5] pb-2.5">
                               <div className="flex items-center gap-2">
-                                <span className="rounded-xl bg-[#14532D] px-2.5 py-1 text-xs font-extrabold text-white">
+                                <span className="rounded-xl bg-[#1B3B1A] px-2.5 py-1 text-xs font-extrabold text-white">
                                   Table {order.tableNumber}
                                 </span>
-                                <span className="rounded-lg bg-[#E3F4E8] px-2 py-1 text-xs font-extrabold text-[#1E824C]">
+                                <span className="rounded-lg bg-[#F3FBE6] px-2 py-1 text-xs font-extrabold text-[#2E5D2C]">
                                   Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
                                 </span>
                               </div>
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1E824C]">
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2E5D2C]">
                                 <Clock className="h-3 w-3" />
                                 {formatElapsed(order.createdAt)}
                               </span>
                             </div>
 
-                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#14532D]/70">
+                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#1B3B1A]/70">
                               <span>
                                 Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} ·{' '}
                                 {order.id}
@@ -679,11 +679,11 @@ export function ManagerApp() {
                                       <img
                                         src={it.image}
                                         alt={it.name}
-                                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-[#1E824C]/25"
+                                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-[#C7E9A5]"
                                       />
                                     )}
                                     <div className="min-w-0">
-                                      <p className="truncate font-bold text-[#14532D]">
+                                      <p className="truncate font-bold text-[#1B3B1A]">
                                         {it.quantity}× {it.name}
                                       </p>
                                       {it.addons && it.addons.length > 0 && (
@@ -693,7 +693,7 @@ export function ManagerApp() {
                                       )}
                                     </div>
                                   </div>
-                                  <span className="tabular-nums shrink-0 font-bold text-[#1E824C]">
+                                  <span className="tabular-nums shrink-0 font-bold text-[#2E5D2C]">
                                     ₹{it.lineTotal}
                                   </span>
                                 </li>
@@ -707,7 +707,7 @@ export function ManagerApp() {
                             )}
 
                             {order.loyalty && (order.loyalty.name || order.loyalty.phone) && (
-                              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#E3F4E8] px-2.5 py-1.5 text-[11px] font-semibold text-[#1E824C]">
+                              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#F3FBE6] px-2.5 py-1.5 text-[11px] font-semibold text-[#2E5D2C]">
                                 <Award className="h-3.5 w-3.5 shrink-0" />
                                 <span>
                                   {order.loyalty.name || 'Guest'}{' '}
@@ -716,8 +716,8 @@ export function ManagerApp() {
                               </div>
                             )}
 
-                            <div className="mt-3 flex items-center justify-between border-t border-[#1E824C]/25 pt-3">
-                              <span className="tabular-nums text-sm font-extrabold text-[#14532D]">
+                            <div className="mt-3 flex items-center justify-between border-t border-[#C7E9A5] pt-3">
+                              <span className="tabular-nums text-sm font-extrabold text-[#1B3B1A]">
                                 ₹{order.totalAmount}
                               </span>
 
@@ -737,7 +737,7 @@ export function ManagerApp() {
                                   type="button"
                                   disabled={updatingId === order.id}
                                   onClick={() => handleAdvance(order.id, 'delivered')}
-                                  className="rounded-xl bg-[#1E824C] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#14532D] disabled:opacity-50 cursor-pointer"
+                                  className="rounded-xl bg-[#2E5D2C] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1B3B1A] disabled:opacity-50 cursor-pointer"
                                 >
                                   Mark Order Delivered ✓
                                 </button>

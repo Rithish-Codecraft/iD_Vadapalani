@@ -350,12 +350,12 @@ export const SURFACE_STATUS_COLORS: Record<
 > = {
   free: {
     label: 'Free',
-    fill: '#E3F4E8',
-    stroke: '#1E824C',
-    chair: '#1E824C',
-    text: '#14532D',
-    subtext: '#1E824C',
-    badgeBg: '#1E824C',
+    fill: '#C7E9A5',
+    stroke: '#2E5D2C',
+    chair: '#5B8F43',
+    text: '#1B3B1A',
+    subtext: '#2E5D2C',
+    badgeBg: '#2E5D2C',
   },
   order: {
     label: 'Order',

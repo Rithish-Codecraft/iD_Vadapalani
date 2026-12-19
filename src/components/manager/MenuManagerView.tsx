@@ -97,22 +97,22 @@ export function MenuManagerView({
   return (
     <div className="space-y-4">
       {/* Summary & Search Controls */}
-      <div className="rounded-2xl border border-[#1E824C]/25 bg-white p-4 shadow-sm">
+      <div className="rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <UtensilsCrossed className="h-4 w-4 text-[#1E824C]" />
-              <h2 className="font-display text-lg font-bold text-[#14532D]">
+              <UtensilsCrossed className="h-4 w-4 text-[#2E5D2C]" />
+              <h2 className="font-display text-lg font-bold text-[#1B3B1A]">
                 Live Menu, Stock &amp; Pricing Control
               </h2>
             </div>
-            <p className="mt-0.5 text-xs text-[#1E824C]">
+            <p className="mt-0.5 text-xs text-[#2E5D2C]">
               Toggle Sold Out or update ₹ prices in Supabase — customer table menus sync instantly.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full bg-[#E3F4E8] px-3 py-1 text-xs font-bold text-[#1E824C]">
+            <span className="rounded-full bg-[#F3FBE6] px-3 py-1 text-xs font-bold text-[#2E5D2C]">
               {items.length - outOfStockCount} In Stock
             </span>
             <button
@@ -121,7 +121,7 @@ export function MenuManagerView({
               className={`rounded-full border px-3 py-1 text-xs font-bold transition cursor-pointer ${
                 onlyOutOfStock
                   ? 'border-[#D97706] bg-[#D97706] text-white'
-                  : 'border-[#1E824C]/25 bg-[#E3F4E8] text-[#1E824C] hover:border-[#D97706]'
+                  : 'border-[#C7E9A5] bg-[#F3FBE6] text-[#2E5D2C] hover:border-[#D97706]'
               }`}
             >
               {outOfStockCount} Sold Out
@@ -131,17 +131,17 @@ export function MenuManagerView({
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#14532D]/70" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1B3B1A]/70" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search dish name or ID..."
-              className="w-full rounded-xl border border-[#1E824C]/35 bg-[#E3F4E8] py-2 pl-9 pr-3 text-xs font-medium text-[#14532D] placeholder:text-[#14532D]/60 focus:border-[#1E824C] focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] py-2 pl-9 pr-3 text-xs font-medium text-[#1B3B1A] placeholder:text-[#1B3B1A]/60 focus:border-[#5B8F43] focus:bg-white focus:outline-none"
             />
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-[#1E824C]/25 bg-[#E3F4E8] p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-[#C7E9A5] bg-[#F3FBE6] p-1">
             {(
               [
                 { id: 'all', label: 'All Menus' },
@@ -160,8 +160,8 @@ export function MenuManagerView({
                   sourceFilter === src.id
                     ? src.id === 'chaat'
                       ? 'bg-[#D97706] text-white'
-                      : 'bg-[#1E824C] text-white'
-                    : 'text-[#1E824C] hover:text-[#14532D]'
+                      : 'bg-[#2E5D2C] text-white'
+                    : 'text-[#2E5D2C] hover:text-[#1B3B1A]'
                 }`}
               >
                 {src.label}
@@ -173,7 +173,7 @@ export function MenuManagerView({
             aria-label="Filter menu category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-xl border border-[#1E824C]/35 bg-[#E3F4E8] px-3 py-2 text-xs font-bold text-[#14532D] focus:outline-none cursor-pointer"
+            className="rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-2 text-xs font-bold text-[#1B3B1A] focus:outline-none cursor-pointer"
           >
             <option value="ALL">All Categories ({items.length})</option>
             {availableCategories.map((cat) => (
@@ -203,7 +203,7 @@ export function MenuManagerView({
               key={item.id}
               className={`flex items-center justify-between gap-3 rounded-2xl border p-3 shadow-sm transition ${
                 inStock
-                  ? 'border-[#1E824C]/25 bg-white'
+                  ? 'border-[#C7E9A5] bg-white'
                   : 'border-red-200 bg-red-50/40'
               }`}
             >
@@ -211,20 +211,20 @@ export function MenuManagerView({
                 <img
                   src={item.image}
                   alt={item.name}
-                  className={`h-14 w-14 shrink-0 rounded-xl border border-[#1E824C]/25 object-cover ${
+                  className={`h-14 w-14 shrink-0 rounded-xl border border-[#C7E9A5] object-cover ${
                     inStock ? '' : 'grayscale opacity-70'
                   }`}
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="truncate text-sm font-bold text-[#14532D]">{item.name}</p>
-                    <span className="rounded-md bg-[#E3F4E8] px-1.5 py-0.5 text-[10px] font-bold text-[#1E824C]">
+                    <p className="truncate text-sm font-bold text-[#1B3B1A]">{item.name}</p>
+                    <span className="rounded-md bg-[#F3FBE6] px-1.5 py-0.5 text-[10px] font-bold text-[#2E5D2C]">
                       {item.id}
                     </span>
                   </div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#1E824C]">
+                  <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-[#2E5D2C]">
                     <span className="inline-flex items-center gap-1">
-                      <Tag className="h-3 w-3 text-[#1E824C]" />
+                      <Tag className="h-3 w-3 text-[#2E5D2C]" />
                       {item.category}
                     </span>
                     {item.availabilityLabel && (
@@ -239,7 +239,7 @@ export function MenuManagerView({
               <div className="flex shrink-0 items-center gap-2.5">
                 {isEditing ? (
                   <div className="flex items-center gap-1">
-                    <span className="text-xs font-bold text-[#1E824C]">₹</span>
+                    <span className="text-xs font-bold text-[#2E5D2C]">₹</span>
                     <input
                       type="number"
                       min={1}
@@ -249,13 +249,13 @@ export function MenuManagerView({
                         if (e.key === 'Enter') savePriceEdit(item);
                         if (e.key === 'Escape') setEditingId(null);
                       }}
-                      className="w-16 rounded-lg border border-[#1E824C] bg-white px-2 py-1 text-xs font-bold text-[#14532D] focus:outline-none"
+                      className="w-16 rounded-lg border border-[#2E5D2C] bg-white px-2 py-1 text-xs font-bold text-[#1B3B1A] focus:outline-none"
                     />
                     <button
                       type="button"
                       disabled={isBusy}
                       onClick={() => savePriceEdit(item)}
-                      className="rounded-lg bg-[#1E824C] p-1.5 text-white hover:bg-[#14532D] disabled:opacity-50 cursor-pointer"
+                      className="rounded-lg bg-[#2E5D2C] p-1.5 text-white hover:bg-[#1B3B1A] disabled:opacity-50 cursor-pointer"
                       title="Save price"
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -265,11 +265,11 @@ export function MenuManagerView({
                   <button
                     type="button"
                     onClick={() => startPriceEdit(item)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#1E824C]/25 bg-[#E3F4E8] px-2.5 py-1 text-xs font-extrabold text-[#14532D] hover:border-[#1E824C] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#C7E9A5] bg-[#F3FBE6] px-2.5 py-1 text-xs font-extrabold text-[#1B3B1A] hover:border-[#5B8F43] cursor-pointer"
                     title="Edit price"
                   >
                     ₹{item.price}
-                    <Edit3 className="h-3 w-3 text-[#14532D]/70" />
+                    <Edit3 className="h-3 w-3 text-[#1B3B1A]/70" />
                   </button>
                 )}
 
@@ -279,7 +279,7 @@ export function MenuManagerView({
                   onClick={() => handleToggle(item)}
                   className={`min-w-[84px] rounded-xl px-3 py-1.5 text-xs font-extrabold transition cursor-pointer disabled:opacity-50 ${
                     inStock
-                      ? 'bg-[#E3F4E8] text-[#1E824C] hover:bg-[#E3F4E8]'
+                      ? 'bg-[#F3FBE6] text-[#2E5D2C] hover:bg-[#F3FBE6]'
                       : 'bg-red-600 text-white hover:bg-red-700'
                   }`}
                 >
@@ -292,7 +292,7 @@ export function MenuManagerView({
       </div>
 
       {filteredItems.length === 0 && (
-        <div className="rounded-2xl border border-dashed border-[#1E824C]/35 bg-white p-8 text-center text-xs text-[#14532D]/70">
+        <div className="rounded-2xl border border-dashed border-[#5B8F43]/40 bg-white p-8 text-center text-xs text-[#1B3B1A]/70">
           No menu dishes match the selected filters.
         </div>
       )}

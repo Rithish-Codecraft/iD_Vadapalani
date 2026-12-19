@@ -7,9 +7,12 @@
 }
 
 :root {
-  --id-green-dark: #14532D;
-  --id-green-mid: #1E824C;
-  --id-green-light: #E3F4E8;
+  --id-green-950: #1B3B1A;
+  --id-green-800: #2E5D2C;
+  --id-green-600: #5B8F43;
+  --id-green-400: #8FCF6A;
+  --id-green-200: #C7E9A5;
+  --id-green-50: #F3FBE6;
   --id-card: #FFFFFF;
   --id-accent: #D97706;
 }
@@ -25,8 +28,8 @@
   }
 
   body {
-    background-color: var(--id-green-light);
-    color: var(--id-green-dark);
+    background-color: var(--id-green-50);
+    color: var(--id-green-950);
   }
 }
 
@@ -91,7 +94,7 @@
     box-sizing: border-box !important;
     justify-content: center !important;
     box-shadow: none !important;
-    border: 1.5px solid #1E824C !important;
+    border: 1.5px solid #2E5D2C !important;
     border-radius: 18px !important;
     padding: 8mm !important;
   }
