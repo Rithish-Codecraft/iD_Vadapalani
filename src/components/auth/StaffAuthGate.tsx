@@ -8,6 +8,10 @@ import {
 } from '../../services/authService';
 import type { StaffProfile, StaffRole } from '../../types';
 
+// Temporarily pause staff login screen for /manager and /owner.
+// Set to false (and remove temp_auth_paused_* RLS policies) to re-enable login.
+export const STAFF_AUTH_PAUSED = true;
+
 interface StaffAuthGateProps {
   allowedRoles: StaffRole[];
   portalTitle: string;
@@ -40,12 +44,29 @@ export function StaffAuthGate({
   };
 
   useEffect(() => {
+    if (STAFF_AUTH_PAUSED) return;
     refreshProfile();
     const unsub = onStaffAuthStateChange(() => {
       refreshProfile();
     });
     return () => unsub();
   }, []);
+
+  if (STAFF_AUTH_PAUSED) {
+    return (
+      <>
+        {children({
+          staff: {
+            userId: 'auth-paused',
+            email: '',
+            fullName: 'Staff',
+            role: allowedRoles.includes('owner') ? 'owner' : 'manager',
+          },
+          onSignOut: async () => {},
+        })}
+      </>
+    );
+  }
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault();

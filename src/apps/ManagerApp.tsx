@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { DEFAULT_FLOOR_TABLES } from '../data/tablesData';
-import { StaffAuthGate } from '../components/auth/StaffAuthGate';
+import { STAFF_AUTH_PAUSED, StaffAuthGate } from '../components/auth/StaffAuthGate';
 import {
   fetchMenuCatalog,
   subscribeToCatalogUpdates,
@@ -502,19 +502,21 @@ function ManagerPortalContent({
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3FBE6] ring-1 ring-white/20 sm:inline-flex">
-              {staff.email} · {staff.role.toUpperCase()}
-            </span>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#1B3B1A] transition cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
-          </div>
+          {!STAFF_AUTH_PAUSED && (
+            <div className="flex items-center gap-2">
+              <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3FBE6] ring-1 ring-white/20 sm:inline-flex">
+                {staff.email} · {staff.role.toUpperCase()}
+              </span>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#1B3B1A] transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign Out
+              </button>
+            </div>
+          )}
         </div>
       </header>
 

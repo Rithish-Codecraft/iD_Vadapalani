@@ -18,7 +18,7 @@ import {
   subscribeToStoreUpdates,
 } from '../services/orderService';
 import { HourlySalesChart } from '../components/owner/HourlySalesChart';
-import { StaffAuthGate } from '../components/auth/StaffAuthGate';
+import { STAFF_AUTH_PAUSED, StaffAuthGate } from '../components/auth/StaffAuthGate';
 import type {
   HourlyPoint,
   Order,
@@ -358,17 +358,21 @@ function OwnerDashboardContent({
               Export Sales CSV
             </button>
 
-            <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3FBE6] ring-1 ring-white/20 xl:inline-flex">
-              {staff.email}
-            </span>
-            <button
-              type="button"
-              onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-2 text-xs font-bold text-white hover:bg-white hover:text-[#1B3B1A] transition cursor-pointer"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              Sign Out
-            </button>
+            {!STAFF_AUTH_PAUSED && (
+              <>
+                <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3FBE6] ring-1 ring-white/20 xl:inline-flex">
+                  {staff.email}
+                </span>
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-2 text-xs font-bold text-white hover:bg-white hover:text-[#1B3B1A] transition cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </button>
+              </>
+            )}
           </div>
         </div>
       </header>
