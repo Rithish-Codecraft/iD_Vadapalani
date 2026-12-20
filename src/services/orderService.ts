@@ -116,6 +116,7 @@ interface DbOrderRow {
   loyalty_eligible: boolean;
   created_at: string;
   updated_at: string;
+  deleted_at?: string | null;
   order_items?: DbOrderItemRow[];
 }
 
@@ -163,6 +164,7 @@ function mapDbOrder(row: DbOrderRow): Order {
       : undefined,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    deletedAt: row.deleted_at ?? undefined,
   };
 }
 
@@ -189,6 +191,7 @@ export async function fetchOrders(options?: FetchStoreOptions): Promise<Order[]>
     let query = supabase
       .from('orders')
       .select('*, order_items(*)')
+      .is('deleted_at', null)
       .order('created_at', { ascending: false });
     if (!options?.includeSeed) {
       query = query.eq('is_seed', false);
@@ -204,9 +207,45 @@ export async function fetchOrders(options?: FetchStoreOptions): Promise<Order[]>
     if (!res.ok) throw new Error('API unavailable');
     const data = (await res.json()) as Order[];
     localStorage.setItem(ORDERS_KEY, JSON.stringify(data));
-    return data;
+    return data.filter((o) => !o.deletedAt);
   } catch {
-    return readLocal<Order>(ORDERS_KEY);
+    return readLocal<Order>(ORDERS_KEY).filter((o) => !o.deletedAt);
+  }
+}
+
+export async function fetchTrashedOrders(options?: FetchStoreOptions): Promise<Order[]> {
+  if (isSupabaseConfigured && supabase) {
+    let query = supabase
+      .from('orders')
+      .select('*, order_items(*)')
+      .not('deleted_at', 'is', null)
+      .order('deleted_at', { ascending: false });
+    if (!options?.includeSeed) {
+      query = query.eq('is_seed', false);
+    }
+    const { data, error } = await query;
+    if (!error && data) {
+      return (data as DbOrderRow[]).map(mapDbOrder);
+    }
+  }
+
+  const sortTrashed = (list: Order[]) =>
+    list
+      .filter((o) => Boolean(o.deletedAt))
+      .sort(
+        (a, b) =>
+          new Date(b.deletedAt ?? b.updatedAt).getTime() -
+          new Date(a.deletedAt ?? a.updatedAt).getTime()
+      );
+
+  try {
+    const res = await fetch('/api/orders', { cache: 'no-store' });
+    if (!res.ok) throw new Error('API unavailable');
+    const data = (await res.json()) as Order[];
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(data));
+    return sortTrashed(data);
+  } catch {
+    return sortTrashed(readLocal<Order>(ORDERS_KEY));
   }
 }
 
@@ -655,10 +694,121 @@ export async function checkOutTable(tableNumber: string): Promise<void> {
   }
 }
 
+export async function moveOrderToTrash(orderId: string, tableNumber?: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.rpc('trash_order', { p_order_id: orderId });
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (tableNumber) {
+      broadcastTableEvent(tableNumber);
+    } else {
+      broadcastUpdate();
+    }
+    return;
+  }
+
+  const now = new Date().toISOString();
+  try {
+    const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deletedAt: now }),
+    });
+    if (!res.ok) throw new Error('API unavailable');
+    broadcastUpdate();
+  } catch {
+    const existing = readLocal<Order>(ORDERS_KEY).map((o) =>
+      o.id === orderId ? { ...o, deletedAt: now, updatedAt: now } : o
+    );
+    writeLocal(ORDERS_KEY, existing);
+  }
+}
+
+export async function restoreOrderFromTrash(orderId: string, tableNumber?: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.rpc('restore_order', { p_order_id: orderId });
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (tableNumber) {
+      broadcastTableEvent(tableNumber);
+    } else {
+      broadcastUpdate();
+    }
+    return;
+  }
+
+  const now = new Date().toISOString();
+  try {
+    const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ deletedAt: null }),
+    });
+    if (!res.ok) throw new Error('API unavailable');
+    broadcastUpdate();
+  } catch {
+    const existing = readLocal<Order>(ORDERS_KEY).map((o) =>
+      o.id === orderId ? { ...o, deletedAt: undefined, updatedAt: now } : o
+    );
+    writeLocal(ORDERS_KEY, existing);
+  }
+}
+
+export async function permanentlyDeleteOrder(orderId: string, tableNumber?: string): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.rpc('permanently_delete_order', { p_order_id: orderId });
+    if (error) {
+      throw new Error(error.message);
+    }
+    if (tableNumber) {
+      broadcastTableEvent(tableNumber);
+    } else {
+      broadcastUpdate();
+    }
+    return;
+  }
+
+  try {
+    const res = await fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('API unavailable');
+    broadcastUpdate();
+  } catch {
+    const existing = readLocal<Order>(ORDERS_KEY).filter((o) => o.id !== orderId);
+    writeLocal(ORDERS_KEY, existing);
+  }
+}
+
+export async function emptyOrderTrash(): Promise<void> {
+  if (isSupabaseConfigured && supabase) {
+    const { error } = await supabase.rpc('empty_trashed_orders');
+    if (error) {
+      throw new Error(error.message);
+    }
+    broadcastUpdate();
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/orders/trash', { method: 'DELETE' });
+    if (!res.ok) throw new Error('API unavailable');
+    broadcastUpdate();
+  } catch {
+    const existing = readLocal<Order>(ORDERS_KEY).filter((o) => !o.deletedAt);
+    writeLocal(ORDERS_KEY, existing);
+  }
+}
+
 export async function clearAllDemoData(): Promise<void> {
   if (isSupabaseConfigured && supabase) {
-    await supabase.from('orders').delete().eq('is_seed', false);
-    await supabase.from('table_sessions').delete().eq('is_seed', false);
+    const { error } = await supabase.rpc('clear_demo_orders_and_sessions');
+    if (error) {
+      await supabase.from('orders').delete().eq('is_seed', false);
+      await supabase.from('table_sessions').delete().eq('is_seed', false);
+    }
   }
 
   try {

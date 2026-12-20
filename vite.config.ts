@@ -19,6 +19,7 @@ interface StoredOrder {
   loyalty?: { name?: string; phone?: string; eligible: boolean };
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string;
 }
 
 interface StoredSession {
@@ -179,19 +180,47 @@ function ordersApiPlugin(): Plugin {
           if (req.method === 'PATCH' && url.startsWith('/api/orders/')) {
             const orderId = decodeURIComponent(url.replace('/api/orders/', ''));
             const payload = await readJsonBody(req);
-            const status = payload.status;
-            if (status !== 'received' && status !== 'kitchen' && status !== 'delivered') {
-              return sendJson(res, 400, { error: 'Invalid status' });
-            }
             const idx = store.orders.findIndex((o) => o.id === orderId);
             if (idx === -1) return sendJson(res, 404, { error: 'Order not found' });
+
+            const updates: Partial<StoredOrder> = {
+              updatedAt: new Date().toISOString(),
+            };
+
+            if ('status' in payload) {
+              const status = payload.status;
+              if (status !== 'received' && status !== 'kitchen' && status !== 'delivered') {
+                return sendJson(res, 400, { error: 'Invalid status' });
+              }
+              updates.status = status;
+            }
+
+            if ('deletedAt' in payload) {
+              updates.deletedAt =
+                typeof payload.deletedAt === 'string' && payload.deletedAt.trim()
+                  ? payload.deletedAt
+                  : undefined;
+            }
+
             store.orders[idx] = {
               ...store.orders[idx],
-              status,
-              updatedAt: new Date().toISOString(),
+              ...updates,
             };
             writeStore(store);
             return sendJson(res, 200, store.orders[idx]);
+          }
+
+          if (req.method === 'DELETE' && url === '/api/orders/trash') {
+            store.orders = store.orders.filter((o) => !o.deletedAt);
+            writeStore(store);
+            return sendJson(res, 200, { ok: true });
+          }
+
+          if (req.method === 'DELETE' && url.startsWith('/api/orders/')) {
+            const orderId = decodeURIComponent(url.replace('/api/orders/', ''));
+            store.orders = store.orders.filter((o) => o.id !== orderId);
+            writeStore(store);
+            return sendJson(res, 200, { ok: true });
           }
 
           if (req.method === 'DELETE' && url === '/api/orders') {

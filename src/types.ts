@@ -74,6 +74,7 @@ export interface Order {
   loyalty?: LoyaltyInfo;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string;
 }
 
 export interface TableSession {

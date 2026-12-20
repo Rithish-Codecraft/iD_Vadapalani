@@ -14,6 +14,7 @@ import {
   LogOut,
   PlusCircle,
   QrCode,
+  RotateCcw,
   Trash2,
   UtensilsCrossed,
 } from 'lucide-react';
@@ -38,8 +39,13 @@ import {
   checkOutTable,
   clearAllDemoData,
   createOrder,
+  emptyOrderTrash,
   fetchOrders,
   fetchSessions,
+  fetchTrashedOrders,
+  moveOrderToTrash,
+  permanentlyDeleteOrder,
+  restoreOrderFromTrash,
   subscribeToStoreUpdates,
   updateOrderStatus,
 } from '../services/orderService';
@@ -180,6 +186,8 @@ function ManagerPortalContent({
 }) {
   const [tab, setTab] = useState<ManagerTab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
+  const [trashedOrders, setTrashedOrders] = useState<Order[]>([]);
+  const [showTrash, setShowTrash] = useState(false);
   const [sessions, setSessions] = useState<TableSession[]>([]);
   const [floorTables, setFloorTables] = useState<FloorTable[]>(DEFAULT_FLOOR_TABLES);
   const [menuCategories, setMenuCategories] = useState<MenuCategoryRecord[]>([]);
@@ -223,8 +231,9 @@ function ManagerPortalContent({
   }, []);
 
   const loadAll = async () => {
-    const [oData, sData, layoutData] = await Promise.all([
+    const [oData, tData, sData, layoutData] = await Promise.all([
       fetchOrders(),
+      fetchTrashedOrders(),
       fetchSessions(),
       hasPendingLayoutSave() ? Promise.resolve(null) : fetchFloorLayout(),
     ]);
@@ -240,6 +249,7 @@ function ManagerPortalContent({
       }
     }
     setOrders(oData);
+    setTrashedOrders(tData);
     setSessions(sData);
     if (layoutData && !hasPendingLayoutSave()) {
       setFloorTables(layoutData);
@@ -279,6 +289,56 @@ function ManagerPortalContent({
     await updateOrderStatus(orderId, nextStatus);
     await loadAll();
     setUpdatingId(null);
+  };
+
+  const handleMoveToTrash = async (order: Order) => {
+    setUpdatingId(order.id);
+    try {
+      await moveOrderToTrash(order.id, order.tableNumber);
+      await loadAll();
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleRestoreOrder = async (order: Order) => {
+    setUpdatingId(order.id);
+    try {
+      await restoreOrderFromTrash(order.id, order.tableNumber);
+      await loadAll();
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleDeleteForever = async (order: Order) => {
+    if (
+      !window.confirm(
+        `Permanently delete ${order.displayOrderNo || order.id}? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    setUpdatingId(order.id);
+    try {
+      await permanentlyDeleteOrder(order.id, order.tableNumber);
+      await loadAll();
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
+  const handleEmptyTrash = async () => {
+    if (trashedOrders.length === 0) return;
+    if (
+      !window.confirm(
+        `Permanently delete all ${trashedOrders.length} trashed order(s)? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
+    await emptyOrderTrash();
+    await loadAll();
   };
 
   const handleAddSampleOrder = async () => {
@@ -563,6 +623,28 @@ function ManagerPortalContent({
                   {soundOn ? 'Chime On' : 'Muted'}
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => setShowTrash((v) => !v)}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    showTrash
+                      ? 'border-[#1B3B1A] bg-[#1B3B1A] text-white'
+                      : 'border-[#5B8F43]/40 bg-white text-[#1B3B1A] hover:border-red-300 hover:text-red-700'
+                  }`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Trash
+                  {trashedOrders.length > 0 && (
+                    <span
+                      className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+                        showTrash ? 'bg-white/20 text-white' : 'bg-red-100 text-red-700'
+                      }`}
+                    >
+                      {trashedOrders.length}
+                    </span>
+                  )}
+                </button>
+
                 {import.meta.env.DEV && (
                   <>
                     <button
@@ -589,7 +671,117 @@ function ManagerPortalContent({
               </div>
             </div>
 
-            {/* 3-Column Live KOT Board */}
+            {showTrash ? (
+              <div className="rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C7E9A5] pb-3">
+                  <div className="flex items-center gap-2">
+                    <Trash2 className="h-4 w-4 text-red-700" />
+                    <div>
+                      <h2 className="text-sm font-bold text-[#1B3B1A]">
+                        Order Trash ({trashedOrders.length})
+                      </h2>
+                      <p className="text-[11px] text-[#2E5D2C]">
+                        Restore orders back to Kitchen Orders or delete them permanently
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowTrash(false)}
+                      className="rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-1.5 text-xs font-bold text-[#1B3B1A] hover:bg-[#C7E9A5] transition cursor-pointer"
+                    >
+                      Back to Orders
+                    </button>
+                    {trashedOrders.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={handleEmptyTrash}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Empty Trash
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {trashedOrders.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#5B8F43]/40 bg-[#F3FBE6]/50 p-10 text-center text-xs text-[#1B3B1A]/70">
+                    No trashed orders
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                    {trashedOrders.map((order) => (
+                      <div
+                        key={order.id}
+                        className="flex flex-col rounded-2xl border border-[#C7E9A5] bg-[#F3FBE6]/40 p-4 shadow-xs"
+                      >
+                        <div className="flex items-center justify-between border-b border-[#C7E9A5] pb-2.5">
+                          <div className="flex items-center gap-2">
+                            <span className="rounded-xl bg-[#1B3B1A] px-2.5 py-1 text-xs font-extrabold text-white">
+                              Table {order.tableNumber}
+                            </span>
+                            <span className="rounded-lg bg-white px-2 py-1 text-xs font-extrabold text-[#2E5D2C]">
+                              Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold capitalize text-red-700">
+                            {order.status}
+                          </span>
+                        </div>
+
+                        <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#1B3B1A]/70">
+                          <span>
+                            Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} · {order.id}
+                          </span>
+                          {order.deletedAt && <span>Trashed {formatElapsed(order.deletedAt)}</span>}
+                        </div>
+
+                        <ul className="mt-2.5 flex-1 space-y-1.5 text-xs">
+                          {order.items.map((it, idx) => (
+                            <li key={idx} className="flex items-center justify-between gap-2">
+                              <span className="truncate font-bold text-[#1B3B1A]">
+                                {it.quantity}× {it.name}
+                              </span>
+                              <span className="tabular-nums shrink-0 font-bold text-[#2E5D2C]">
+                                ₹{it.lineTotal}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#C7E9A5] pt-3">
+                          <span className="tabular-nums text-sm font-extrabold text-[#1B3B1A]">
+                            ₹{order.totalAmount}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              disabled={updatingId === order.id}
+                              onClick={() => handleRestoreOrder(order)}
+                              className="inline-flex items-center gap-1 rounded-xl bg-[#2E5D2C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1B3B1A] disabled:opacity-50 transition cursor-pointer"
+                            >
+                              <RotateCcw className="h-3 w-3" />
+                              Restore
+                            </button>
+                            <button
+                              type="button"
+                              disabled={updatingId === order.id}
+                              onClick={() => handleDeleteForever(order)}
+                              className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 transition cursor-pointer"
+                            >
+                              Delete Forever
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ) : (
+            /* 3-Column Live KOT Board */
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
               {columns.map((col) => {
                 const Icon = col.icon;
@@ -695,10 +887,22 @@ function ManagerPortalContent({
                                   Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
                                 </span>
                               </div>
-                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2E5D2C]">
-                                <Clock className="h-3 w-3" />
-                                {formatElapsed(order.createdAt)}
-                              </span>
+                              <div className="flex items-center gap-1.5">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2E5D2C]">
+                                  <Clock className="h-3 w-3" />
+                                  {formatElapsed(order.createdAt)}
+                                </span>
+                                <button
+                                  type="button"
+                                  title="Move to Trash"
+                                  aria-label="Move order to trash"
+                                  disabled={updatingId === order.id}
+                                  onClick={() => handleMoveToTrash(order)}
+                                  className="rounded-lg p-1 text-[#1B3B1A]/60 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 cursor-pointer"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
                             </div>
 
                             <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#1B3B1A]/70">
@@ -798,6 +1002,7 @@ function ManagerPortalContent({
                 );
               })}
             </div>
+            )}
           </>
         )}
 
