@@ -26,6 +26,7 @@ import {
   fetchTables,
   getDefaultSettings,
   subscribeToCatalogUpdates,
+  withDishImageVersion,
 } from '../services/catalogService';
 import {
   createOrder,
@@ -96,7 +97,9 @@ export function CustomerApp() {
   const [currentMinutes, setCurrentMinutes] = useState<number>(getCurrentMinutes);
   const [settings, setSettings] = useState<RestaurantSettings>(getDefaultSettings);
   const [tables, setTables] = useState<TableInfo[]>(TABLES);
-  const [menuItems, setMenuItems] = useState<MenuItem[]>(MENU_ITEMS);
+  const [menuItems, setMenuItems] = useState<MenuItem[]>(() =>
+    MENU_ITEMS.map((item) => ({ ...item, image: withDishImageVersion(item.image) }))
+  );
   const [menuCategories, setMenuCategories] = useState<MenuCategoryRecord[]>([]);
   const [initialLoading, setInitialLoading] = useState(true);
 
@@ -238,10 +241,13 @@ export function CustomerApp() {
   }, [availableNowItems, sourceFilter]);
 
   const categoryCoverMap = useMemo(() => {
-    const map: Record<string, string> = { ...CATEGORY_COVER_IMAGES };
+    const map: Record<string, string> = {};
+    for (const [key, val] of Object.entries(CATEGORY_COVER_IMAGES)) {
+      map[key] = withDishImageVersion(val);
+    }
     for (const c of menuCategories) {
       if (c.coverImage) {
-        map[c.name] = c.coverImage;
+        map[c.name] = withDishImageVersion(c.coverImage);
       }
     }
     return map;

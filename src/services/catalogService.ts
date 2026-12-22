@@ -14,6 +14,12 @@ import type {
 } from '../types';
 
 const CATALOG_CHANNEL = 'id-vadapalani-catalog-sync';
+const DISH_IMAGE_VERSION = '2';
+
+export function withDishImageVersion(url: string): string {
+  if (!url || !url.startsWith('/images/dishes/') || url.includes('?v=')) return url;
+  return `${url}?v=${DISH_IMAGE_VERSION}`;
+}
 
 function broadcastCatalogUpdate(): void {
   try {
@@ -161,7 +167,7 @@ function buildFallbackCategories(): MenuCategoryRecord[] {
         id: `cat-${seen.size + 1}`,
         name: item.category,
         source: item.source,
-        coverImage: item.image,
+        coverImage: withDishImageVersion(item.image),
         displayOrder: seen.size + 1,
         isActive: true,
       });
@@ -189,7 +195,7 @@ export async function fetchMenuCatalog(): Promise<MenuCatalogPayload> {
         id: c.id,
         name: c.name,
         source: c.source,
-        coverImage: c.cover_image,
+        coverImage: withDishImageVersion(c.cover_image),
         displayOrder: c.display_order,
         isActive: c.is_active,
       }));
@@ -200,7 +206,7 @@ export async function fetchMenuCatalog(): Promise<MenuCatalogPayload> {
         category: m.category,
         name: m.name,
         price: m.price,
-        image: m.image,
+        image: withDishImageVersion(m.image),
         shortDesc: m.short_desc ?? undefined,
         spiceLevel: m.spice_level ?? undefined,
         description: m.description ?? undefined,
@@ -218,7 +224,11 @@ export async function fetchMenuCatalog(): Promise<MenuCatalogPayload> {
 
   return {
     categories: buildFallbackCategories(),
-    items: MENU_ITEMS.map((item) => ({ ...item, isAvailable: true })),
+    items: MENU_ITEMS.map((item) => ({
+      ...item,
+      image: withDishImageVersion(item.image),
+      isAvailable: true,
+    })),
   };
 }
 

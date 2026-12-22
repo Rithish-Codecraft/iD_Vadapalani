@@ -1,4 +1,5 @@
 import { ArrowRight } from 'lucide-react';
+import { withDishImageVersion } from '../../services/catalogService';
 import type { MenuSource } from '../../types';
 
 export interface CategorySummary {
@@ -60,7 +61,7 @@ export function CategoryShowcase({
               className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#12261A] text-left shadow-[0_4px_16px_rgba(18,38,26,0.08)] ring-1 ring-[#D4A853]/0 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_16px_34px_rgba(18,38,26,0.18)] hover:ring-[#D4A853]/60 active:scale-[0.985] cursor-pointer"
             >
               <img
-                src={cat.image}
+                src={withDishImageVersion(cat.image)}
                 alt={cat.name}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
