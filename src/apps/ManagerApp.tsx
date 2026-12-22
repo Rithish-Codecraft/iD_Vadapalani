@@ -200,7 +200,17 @@ function ManagerPortalContent({
     readStoredColumnSort
   );
   const [openSortCol, setOpenSortCol] = useState<OrderStatus | null>(null);
+  const [nowClock, setNowClock] = useState<string>(() =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  );
   const seenIdsRef = useRef<Set<string> | null>(null);
+
+  useEffect(() => {
+    const tick = window.setInterval(() => {
+      setNowClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+    }, 30000);
+    return () => window.clearInterval(tick);
+  }, []);
 
   useEffect(() => {
     try {
@@ -463,8 +473,8 @@ function ManagerPortalContent({
       title: 'Order Received',
       subtitle: 'Awaiting accept',
       items: received,
-      accent: 'border-t-[3px] border-t-[#D97706]',
-      badge: 'bg-[#FEF3C7] text-[#92400E]',
+      accent: 'border-t-[3px] border-t-[#C6831E]',
+      badge: 'bg-[#F9F2E3] text-[#8B6422] ring-1 ring-[#E7D4AD]',
       icon: ClipboardCheck,
     },
     {
@@ -472,8 +482,8 @@ function ManagerPortalContent({
       title: 'In Kitchen',
       subtitle: 'Cooking at station',
       items: kitchen,
-      accent: 'border-t-[3px] border-t-[#2E5D2C]',
-      badge: 'bg-[#EDF6E5] text-[#141915]',
+      accent: 'border-t-[3px] border-t-[#1E4428]',
+      badge: 'bg-[#EAF2E4] text-[#12261A] ring-1 ring-[#CFE0C5]',
       icon: ChefHat,
     },
     {
@@ -481,101 +491,243 @@ function ManagerPortalContent({
       title: 'Order Delivered',
       subtitle: 'Served at table',
       items: delivered,
-      accent: 'border-t-[3px] border-t-[#2563EB]',
-      badge: 'bg-[#EFF6FF] text-[#1D4ED8]',
+      accent: 'border-t-[3px] border-t-[#1D4ED8]',
+      badge: 'bg-[#EFF6FF] text-[#1E3A8A] ring-1 ring-[#BFDBFE]',
       icon: CheckCircle2,
     },
   ];
 
+  const activeOrderCount = orders.filter((o) => o.status !== 'delivered').length;
+  const soldOutCount = menuItems.filter((m) => m.isAvailable === false).length;
+
+  const navItems: {
+    id: ManagerTab;
+    label: string;
+    mobileLabel: string;
+    icon: typeof ChefHat;
+    badge: string | number;
+    alert?: boolean;
+  }[] = [
+    {
+      id: 'orders',
+      label: 'Kitchen Orders',
+      mobileLabel: 'Orders',
+      icon: ChefHat,
+      badge: activeOrderCount,
+    },
+    {
+      id: 'tables',
+      label: 'Floor Map',
+      mobileLabel: 'Floor Map',
+      icon: LayoutGrid,
+      badge: `${activeTablesCount}/${floorTables.length}`,
+    },
+    {
+      id: 'menu',
+      label: 'Menu & Stock',
+      mobileLabel: 'Menu',
+      icon: UtensilsCrossed,
+      badge: soldOutCount > 0 ? `${soldOutCount} out` : menuItems.length,
+      alert: soldOutCount > 0,
+    },
+    {
+      id: 'qr',
+      label: 'Table QRs',
+      mobileLabel: 'Table QRs',
+      icon: QrCode,
+      badge: floorTables.length,
+    },
+  ];
+
+  const sectionMeta: Record<ManagerTab, { title: string; subtitle: string }> = {
+    orders: {
+      title: 'Kitchen Orders',
+      subtitle: 'Live KOT queue · Accept, fire, and deliver across all stations',
+    },
+    tables: {
+      title: 'Floor Map',
+      subtitle: '2D architectural seating layout with live table status & drag editing',
+    },
+    menu: {
+      title: 'Menu & Stock',
+      subtitle: 'Live pricing & availability synced straight to customer QR menus',
+    },
+    qr: {
+      title: 'Table QRs',
+      subtitle: 'Printable A6 table tent cards — 1 individual card per page',
+    },
+  };
+
+  const renderOrderControls = () => (
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="flex items-center gap-1.5 rounded-xl border border-[#E7DFD1] bg-white px-2.5 py-1.5">
+        <Filter className="h-3.5 w-3.5 text-[#928B7E]" />
+        <select
+          aria-label="Filter by table number"
+          value={tableFilter}
+          onChange={(e) => setTableFilter(e.target.value)}
+          className="bg-transparent text-xs font-semibold text-[#1A1A18] focus:outline-none cursor-pointer"
+        >
+          <option value="ALL">All Tables ({orders.length})</option>
+          {floorTables.map((t) => (
+            <option key={t.number} value={t.number}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setSoundOn((s) => !s)}
+        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+          soundOn
+            ? 'border-[#CFE0C5] bg-[#EAF2E4] text-[#1E4428]'
+            : 'border-[#E7DFD1] bg-white text-[#635E55]'
+        }`}
+      >
+        {soundOn ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
+        {soundOn ? 'Chime On' : 'Muted'}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setShowTrash((v) => !v)}
+        className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+          showTrash
+            ? 'border-[#12261A] bg-[#12261A] text-[#FAF7F2]'
+            : 'border-[#E7DFD1] bg-white text-[#1A1A18] hover:border-red-300 hover:text-red-700'
+        }`}
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+        Trash
+        {trashedOrders.length > 0 && (
+          <span
+            className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
+              showTrash ? 'bg-white/20 text-white' : 'bg-red-100 text-red-700'
+            }`}
+          >
+            {trashedOrders.length}
+          </span>
+        )}
+      </button>
+
+      {import.meta.env.DEV && (
+        <>
+          <button
+            type="button"
+            onClick={handleAddSampleOrder}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7DFD1] bg-white px-3 py-1.5 text-xs font-bold text-[#635E55] hover:bg-[#F2ECE1] transition cursor-pointer"
+          >
+            <PlusCircle className="h-3.5 w-3.5" />
+            Add Sample
+          </button>
+
+          {(orders.length > 0 || sessions.length > 0) && (
+            <button
+              type="button"
+              onClick={handleClearDemo}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7DFD1] bg-white px-3 py-1.5 text-xs font-bold text-[#635E55] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Reset Queue
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+
   return (
-    <div className="min-h-screen bg-[#F8F9F7] print:min-h-0 print:bg-white">
-      {/* Clean Neutral POS Command Bar */}
-      <header className="no-print sticky top-0 z-30 border-b border-black/[0.06] bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1B3B1A] to-[#2E5D2C] px-1.5 shadow-xs">
-              <img
-                src="/images/id-logo-white.png?v=2"
-                alt="iD"
-                className="h-6 w-auto object-contain"
-              />
-            </span>
-            <div>
-              <h1 className="font-display text-lg font-bold leading-tight tracking-tight text-[#141915]">
-                Manager Console
-              </h1>
-              <p className="text-[11px] font-medium text-[#5A655D]">
-                iD Vadapalani · Nexus Vijaya Mall Operations
-              </p>
+    <div className="min-h-screen bg-[#FAF7F2] lg:flex print:block print:min-h-0 print:bg-white">
+      {/* Desktop Deep Heritage Pine POS Left Sidebar */}
+      <aside className="no-print hidden border-r border-[#1F3A29] bg-[#12261A] text-[#FAF7F2] lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:flex-col">
+        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+          <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1C3826] px-1.5 ring-1 ring-[#B5883B]/45">
+            <img
+              src="/images/id-logo-white.png?v=2"
+              alt="iD"
+              className="h-6 w-auto object-contain"
+            />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display truncate text-xl font-bold leading-none tracking-tight text-white">
+              iD Vadapalani
+            </p>
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4A853]">
+              Manager POS
+            </p>
+          </div>
+        </div>
+
+        <nav aria-label="Manager sections" className="flex-1 space-y-1 px-3 py-4">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setTab(item.id)}
+                className={`relative flex w-full items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-[13px] font-semibold transition cursor-pointer ${
+                  active
+                    ? 'bg-white/[0.10] text-white ring-1 ring-[#D4A853]/35'
+                    : 'text-[#D3DDD4]/80 hover:bg-white/[0.06] hover:text-white'
+                }`}
+              >
+                {active && (
+                  <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#D4A853]" />
+                )}
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${active ? 'text-[#E5C57B]' : 'text-[#8FA495]'}`}
+                  />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                <span
+                  className={`tabular-nums shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    item.alert
+                      ? 'bg-[#DC2626] text-white'
+                      : active
+                      ? 'bg-[#D4A853]/20 text-[#F6DFAC]'
+                      : 'bg-white/[0.08] text-[#B7C7B9]'
+                  }`}
+                >
+                  {item.badge}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="space-y-2.5 border-t border-white/10 p-3.5">
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.05] px-3 py-2.5">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#65C466]" />
+              <span className="text-[11px] font-bold text-[#FAF7F2]">
+                {isSupabaseConfigured ? 'Cloud DB Live' : 'Live KOT Sync'}
+              </span>
             </div>
+            <p className="mt-0.5 text-[10px] text-[#B7C7B9]">Nexus Vijaya Mall · Pure Veg</p>
           </div>
 
-          {/* Calm Neutral Segmented Tabs */}
-          <div className="flex items-center gap-0.5 rounded-xl bg-[#F3F4F2] p-1">
-            <button
-              type="button"
-              onClick={() => setTab('orders')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                tab === 'orders'
-                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
-                  : 'text-[#5A655D] hover:text-[#141915]'
-              }`}
-            >
-              <ChefHat className="h-3.5 w-3.5" />
-              Orders ({orders.filter((o) => o.status !== 'delivered').length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('tables')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                tab === 'tables'
-                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
-                  : 'text-[#5A655D] hover:text-[#141915]'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-              Floor Map ({activeTablesCount}/{floorTables.length})
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('menu')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                tab === 'menu'
-                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
-                  : 'text-[#5A655D] hover:text-[#141915]'
-              }`}
-            >
-              <UtensilsCrossed className="h-3.5 w-3.5" />
-              Menu
-              {menuItems.some((m) => m.isAvailable === false) && (
-                <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                  {menuItems.filter((m) => m.isAvailable === false).length}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setTab('qr')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                tab === 'qr'
-                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
-                  : 'text-[#5A655D] hover:text-[#141915]'
-              }`}
-            >
-              <QrCode className="h-3.5 w-3.5" />
-              Table QRs
-            </button>
-          </div>
+          <a
+            href="/owner"
+            className="flex items-center justify-between rounded-xl px-3 py-2 text-[11px] font-semibold text-[#D3DDD4]/80 transition hover:bg-white/[0.06] hover:text-[#E5C57B]"
+          >
+            <span>Owner Analytics</span>
+            <span>→</span>
+          </a>
 
           {!STAFF_AUTH_PAUSED && (
-            <div className="flex items-center gap-2">
-              <span className="hidden rounded-full bg-[#F3F4F2] px-2.5 py-1 text-[11px] font-semibold text-[#5A655D] sm:inline-flex">
+            <div className="space-y-2 border-t border-white/10 pt-2.5">
+              <p className="truncate px-1 text-[10px] font-semibold text-[#B7C7B9]">
                 {staff.email} · {staff.role.toUpperCase()}
-              </span>
+              </p>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#141915] hover:bg-[#F3F4F2] transition cursor-pointer"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12] transition cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign Out
@@ -583,482 +735,503 @@ function ManagerPortalContent({
             </div>
           )}
         </div>
-      </header>
+      </aside>
 
-      <main className="mx-auto max-w-7xl px-4 py-5 print:m-0 print:max-w-none print:p-0">
-        {tab === 'orders' && (
-          <>
-            {/* Operations Toolbar */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white p-3.5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-              <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E5] px-2.5 py-1 text-[11px] font-semibold text-[#141915]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#65C466]" />
-                  {isSupabaseConfigured ? 'Cloud DB Live' : 'Live KOT Sync'}
-                </span>
-
-                <div className="flex items-center gap-1.5">
-                  <Filter className="h-3.5 w-3.5 text-[#8A948D]" />
-                  <select
-                    aria-label="Filter by table number"
-                    value={tableFilter}
-                    onChange={(e) => setTableFilter(e.target.value)}
-                    className="rounded-xl border border-black/[0.06] bg-[#F8F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#141915] focus:border-[#2E5D2C]/40 focus:bg-white focus:outline-none cursor-pointer"
-                  >
-                    <option value="ALL">All Tables ({orders.length})</option>
-                    {floorTables.map((t) => (
-                      <option key={t.number} value={t.number}>
-                        {t.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSoundOn((s) => !s)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                    soundOn
-                      ? 'border-[#2E5D2C]/20 bg-[#EDF6E5] text-[#5A655D]'
-                      : 'border-black/[0.06] bg-[#F3F4F2] text-[#5A655D]'
-                  }`}
-                >
-                  {soundOn ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
-                  {soundOn ? 'Chime On' : 'Muted'}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setShowTrash((v) => !v)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                    showTrash
-                      ? 'border-[#1B3B1A] bg-[#1B3B1A] text-white'
-                      : 'border-black/[0.08] bg-white text-[#141915] hover:border-red-300 hover:text-red-700'
-                  }`}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  Trash
-                  {trashedOrders.length > 0 && (
-                    <span
-                      className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-extrabold ${
-                        showTrash ? 'bg-white/20 text-white' : 'bg-red-100 text-red-700'
-                      }`}
-                    >
-                      {trashedOrders.length}
-                    </span>
-                  )}
-                </button>
-
-                {import.meta.env.DEV && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleAddSampleOrder}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-[#F8F9F7] px-3 py-1.5 text-xs font-bold text-[#5A655D] hover:bg-[#F3F4F2] transition cursor-pointer"
-                    >
-                      <PlusCircle className="h-3.5 w-3.5" />
-                      Add Sample Order
-                    </button>
-
-                    {(orders.length > 0 || sessions.length > 0) && (
-                      <button
-                        type="button"
-                        onClick={handleClearDemo}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-bold text-[#5A655D] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Reset Queue
-                      </button>
-                    )}
-                  </>
-                )}
+      {/* Right Workspace Column */}
+      <div className="min-w-0 flex-1 print:m-0 print:p-0">
+        {/* Compact Dark-Pine Mobile/Tablet Top Bar */}
+        <header className="no-print sticky top-0 z-30 bg-[#12261A] text-white shadow-md lg:hidden">
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1C3826] px-1 ring-1 ring-[#B5883B]/45">
+                <img
+                  src="/images/id-logo-white.png?v=2"
+                  alt="iD"
+                  className="h-4.5 w-auto object-contain"
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="font-display truncate text-base font-bold leading-none text-white">
+                  iD Vadapalani
+                </p>
+                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-[#D4A853]">
+                  Manager POS
+                </p>
               </div>
             </div>
 
-            {initialLoading ? (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-                {Array.from({ length: 3 }).map((_, idx) => (
-                  <div key={idx} className="skeleton h-64 rounded-2xl" />
-                ))}
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-semibold tabular-nums text-[#FAF7F2]">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
+                {nowClock}
+              </span>
+              {!STAFF_AUTH_PAUSED && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  aria-label="Sign Out"
+                  className="rounded-lg bg-white/10 p-1.5 text-white hover:bg-white/20 cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-2">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                    active
+                      ? 'bg-[#D4A853] text-[#12261A]'
+                      : 'bg-white/[0.08] text-[#E6DFD1] hover:bg-white/[0.14]'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{item.mobileLabel}</span>
+                  <span
+                    className={`tabular-nums rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                      item.alert && !active
+                        ? 'bg-[#DC2626] text-white'
+                        : active
+                        ? 'bg-[#12261A]/15 text-[#12261A]'
+                        : 'bg-white/12 text-white'
+                    }`}
+                  >
+                    {item.badge}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        {/* Desktop Slim POS Top Utility Bar */}
+        <div className="no-print sticky top-0 z-20 hidden items-center justify-between gap-4 border-b border-[#E7DFD1] bg-[#FAF7F2]/94 px-6 py-3.5 backdrop-blur-xl lg:flex">
+          <div className="min-w-0">
+            <h1 className="font-display truncate text-2xl font-bold leading-tight tracking-tight text-[#1A1A18]">
+              {sectionMeta[tab].title}
+            </h1>
+            <p className="truncate text-xs text-[#635E55]">{sectionMeta[tab].subtitle}</p>
+          </div>
+
+          <div className="flex shrink-0 items-center gap-2.5">
+            {tab === 'orders' && renderOrderControls()}
+            <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7DFD1] bg-white px-3 py-1.5 text-xs font-bold tabular-nums text-[#1A1A18] shadow-[0_1px_2px_rgba(18,38,26,0.03)]">
+              <Clock className="h-3.5 w-3.5 text-[#B5883B]" />
+              {nowClock}
+            </div>
+          </div>
+        </div>
+
+        <main className="p-4 sm:p-6 print:m-0 print:max-w-none print:p-0">
+          {tab === 'orders' && (
+            <>
+              {/* Mobile/Tablet Orders Toolbar */}
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-[#E7DFD1] bg-white p-3 shadow-[0_1px_3px_rgba(18,38,26,0.03)] lg:hidden">
+                {renderOrderControls()}
               </div>
-            ) : showTrash ? (
-              <div className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-3">
-                  <div className="flex items-center gap-2">
-                    <Trash2 className="h-4 w-4 text-red-700" />
-                    <div>
-                      <h2 className="text-sm font-bold text-[#141915]">
-                        Order Trash ({trashedOrders.length})
-                      </h2>
-                      <p className="text-[11px] text-[#5A655D]">
-                        Restore orders back to Kitchen Orders or delete them permanently
-                      </p>
+
+              {initialLoading ? (
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                  {Array.from({ length: 3 }).map((_, idx) => (
+                    <div key={idx} className="skeleton h-64 rounded-2xl" />
+                  ))}
+                </div>
+              ) : showTrash ? (
+                <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.04)]">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#EFE8DC] pb-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-red-50 text-red-700">
+                        <Trash2 className="h-4 w-4" />
+                      </span>
+                      <div>
+                        <h2 className="font-display text-lg font-bold text-[#1A1A18]">
+                          Order Trash ({trashedOrders.length})
+                        </h2>
+                        <p className="text-[11px] text-[#635E55]">
+                          Restore orders back to Kitchen Orders or delete them permanently
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowTrash(false)}
-                      className="rounded-xl border border-black/[0.08] bg-[#F8F9F7] px-3 py-1.5 text-xs font-bold text-[#141915] hover:bg-[#E6E8E4] transition cursor-pointer"
-                    >
-                      Back to Orders
-                    </button>
-                    {trashedOrders.length > 0 && (
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={handleEmptyTrash}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition cursor-pointer"
+                        onClick={() => setShowTrash(false)}
+                        className="rounded-xl border border-[#E7DFD1] bg-[#FAF7F2] px-3 py-1.5 text-xs font-bold text-[#1A1A18] hover:bg-[#EDE6D8] transition cursor-pointer"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Empty Trash
+                        Back to Orders
                       </button>
-                    )}
-                  </div>
-                </div>
-
-                {trashedOrders.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-black/[0.08] bg-[#F8F9F7] p-10 text-center text-xs text-[#8A948D]">
-                    No trashed orders
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-                    {trashedOrders.map((order) => (
-                      <div
-                        key={order.id}
-                        className="flex flex-col rounded-2xl border border-black/[0.06] bg-[#FAFBF9] p-4 shadow-xs"
-                      >
-                        <div className="flex items-center justify-between border-b border-black/[0.06] pb-2.5">
-                          <div className="flex items-center gap-2">
-                            <span className="rounded-xl bg-[#1B3B1A] px-2.5 py-1 text-xs font-extrabold text-white">
-                              Table {order.tableNumber}
-                            </span>
-                            <span className="rounded-lg bg-white px-2 py-1 text-xs font-extrabold text-[#5A655D]">
-                              Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
-                            </span>
-                          </div>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold capitalize text-red-700">
-                            {order.status}
-                          </span>
-                        </div>
-
-                        <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#8A948D]">
-                          <span>
-                            Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} · {order.id}
-                          </span>
-                          {order.deletedAt && <span>Trashed {formatElapsed(order.deletedAt)}</span>}
-                        </div>
-
-                        <ul className="mt-2.5 flex-1 space-y-1.5 text-xs">
-                          {order.items.map((it, idx) => (
-                            <li key={idx} className="flex items-center justify-between gap-2">
-                              <span className="truncate font-bold text-[#141915]">
-                                {it.quantity}× {it.name}
-                              </span>
-                              <span className="tabular-nums shrink-0 font-bold text-[#5A655D]">
-                                ₹{it.lineTotal}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
-                          <span className="tabular-nums text-sm font-extrabold text-[#141915]">
-                            ₹{order.totalAmount}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              disabled={updatingId === order.id}
-                              onClick={() => handleRestoreOrder(order)}
-                              className="inline-flex items-center gap-1 rounded-xl bg-[#2E5D2C] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1B3B1A] disabled:opacity-50 transition cursor-pointer"
-                            >
-                              <RotateCcw className="h-3 w-3" />
-                              Restore
-                            </button>
-                            <button
-                              type="button"
-                              disabled={updatingId === order.id}
-                              onClick={() => handleDeleteForever(order)}
-                              className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 transition cursor-pointer"
-                            >
-                              Delete Forever
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-            /* 3-Column Live KOT Board */
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-              {columns.map((col) => {
-                const Icon = col.icon;
-                return (
-                  <div
-                    key={col.status}
-                    className={`flex flex-col rounded-2xl border border-black/[0.05] bg-[#F1F3F0] p-3.5 ${col.accent}`}
-                  >
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 items-center gap-2">
-                        <Icon className="h-4 w-4 shrink-0 text-[#141915]" />
-                        <div className="min-w-0">
-                          <h2 className="truncate text-sm font-bold text-[#141915]">{col.title}</h2>
-                          <p className="truncate text-[11px] text-[#5A655D]">{col.subtitle}</p>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <div className="relative" data-sort-menu>
-                          <button
-                            type="button"
-                            aria-haspopup="menu"
-                            aria-expanded={openSortCol === col.status}
-                            aria-label={`Sort ${col.title} orders`}
-                            onClick={() =>
-                              setOpenSortCol((prev) => (prev === col.status ? null : col.status))
-                            }
-                            className="inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2 py-1 text-[11px] font-bold text-[#141915] shadow-2xs transition hover:border-[#2E5D2C]/40 hover:bg-[#F3F4F2] cursor-pointer"
-                          >
-                            <ArrowUpDown className="h-3 w-3 shrink-0 text-[#5A655D]" />
-                            <span>
-                              {ORDER_SORT_OPTIONS.find((opt) => opt.key === columnSort[col.status])
-                                ?.label ?? 'Last Order'}
-                            </span>
-                          </button>
-
-                          {openSortCol === col.status && (
-                            <div
-                              role="menu"
-                              aria-label={`${col.title} sort options`}
-                              className="absolute right-0 top-full z-20 mt-1.5 w-48 rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-lg"
-                            >
-                              {ORDER_SORT_OPTIONS.map((opt) => {
-                                const isActive = columnSort[col.status] === opt.key;
-                                return (
-                                  <button
-                                    key={opt.key}
-                                    type="button"
-                                    role="menuitem"
-                                    onClick={() => {
-                                      setColumnSort((prev) => ({
-                                        ...prev,
-                                        [col.status]: opt.key,
-                                      }));
-                                      setOpenSortCol(null);
-                                    }}
-                                    className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition cursor-pointer ${
-                                      isActive
-                                        ? 'bg-[#F8F9F7] text-[#141915]'
-                                        : 'text-[#141915] hover:bg-[#F3F4F2]'
-                                    }`}
-                                  >
-                                    <div className="min-w-0">
-                                      <p className="text-xs font-bold leading-tight">{opt.label}</p>
-                                      <p className="text-[10px] font-medium text-[#8A948D]">
-                                        {opt.hint}
-                                      </p>
-                                    </div>
-                                    {isActive && (
-                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#5A655D]" />
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                        <span
-                          className={`tabular-nums rounded-full px-2.5 py-0.5 text-xs font-bold ${col.badge}`}
+                      {trashedOrders.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={handleEmptyTrash}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 transition cursor-pointer"
                         >
-                          {col.items.length}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3">
-                      {col.items.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-black/[0.08] bg-white/80 p-6 text-center text-xs text-[#8A948D]">
-                          No orders in {col.title}
-                        </div>
-                      ) : (
-                        col.items.map((order) => (
-                          <div
-                            key={order.id}
-                            className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm"
-                          >
-                            {/* Organized by Table No. & Table Order No. */}
-                            <div className="flex items-center justify-between border-b border-black/[0.06] pb-2.5">
-                              <div className="flex items-center gap-2">
-                                <span className="rounded-xl bg-[#1B3B1A] px-2.5 py-1 text-xs font-extrabold text-white">
-                                  Table {order.tableNumber}
-                                </span>
-                                <span className="rounded-lg bg-[#F3F4F2] px-2 py-1 text-xs font-bold text-[#141915]">
-                                  Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-1.5">
-                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5A655D]">
-                                  <Clock className="h-3 w-3" />
-                                  {formatElapsed(order.createdAt)}
-                                </span>
-                                <button
-                                  type="button"
-                                  title="Move to Trash"
-                                  aria-label="Move order to trash"
-                                  disabled={updatingId === order.id}
-                                  onClick={() => handleMoveToTrash(order)}
-                                  className="rounded-lg p-1 text-[#8A948D] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 cursor-pointer"
-                                >
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                </button>
-                              </div>
-                            </div>
-
-                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#8A948D]">
-                              <span>
-                                Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} ·{' '}
-                                {order.id}
-                              </span>
-                              {order.guestCount && <span>{order.guestCount} Guests</span>}
-                            </div>
-
-                            <ul className="mt-2.5 space-y-2">
-                              {order.items.map((it, idx) => (
-                                <li
-                                  key={idx}
-                                  className="flex items-center justify-between gap-2 text-xs"
-                                >
-                                  <div className="flex items-center gap-2 min-w-0">
-                                    {it.image && (
-                                      <img
-                                        src={it.image}
-                                        alt={it.name}
-                                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-black/[0.06]"
-                                      />
-                                    )}
-                                    <div className="min-w-0">
-                                      <p className="truncate font-bold text-[#141915]">
-                                        {it.quantity}× {it.name}
-                                      </p>
-                                      {it.addons && it.addons.length > 0 && (
-                                        <p className="text-[11px] text-[#92400E]">
-                                          + {it.addons.join(', ')}
-                                        </p>
-                                      )}
-                                    </div>
-                                  </div>
-                                  <span className="tabular-nums shrink-0 font-bold text-[#5A655D]">
-                                    ₹{it.lineTotal}
-                                  </span>
-                                </li>
-                              ))}
-                            </ul>
-
-                            {order.notes && (
-                              <div className="mt-2.5 rounded-lg bg-[#FEF3C7] px-2.5 py-1.5 text-[11px] font-semibold text-[#92400E]">
-                                Note: {order.notes}
-                              </div>
-                            )}
-
-                            {order.loyalty && (order.loyalty.name || order.loyalty.phone) && (
-                              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#EDF6E5] px-2.5 py-1.5 text-[11px] font-semibold text-[#5A655D]">
-                                <Award className="h-3.5 w-3.5 shrink-0" />
-                                <span>
-                                  {order.loyalty.name || 'Guest'}{' '}
-                                  {order.loyalty.phone ? `(${order.loyalty.phone})` : ''}
-                                </span>
-                              </div>
-                            )}
-
-                            <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] pt-3">
-                              <span className="tabular-nums text-sm font-extrabold text-[#141915]">
-                                ₹{order.totalAmount}
-                              </span>
-
-                              {order.status === 'received' && (
-                                <button
-                                  type="button"
-                                  disabled={updatingId === order.id}
-                                  onClick={() => handleAdvance(order.id, 'kitchen')}
-                                  className="rounded-xl bg-[#D97706] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#B45309] disabled:opacity-50 cursor-pointer"
-                                >
-                                  Accept → Send to Kitchen
-                                </button>
-                              )}
-
-                              {order.status === 'kitchen' && (
-                                <button
-                                  type="button"
-                                  disabled={updatingId === order.id}
-                                  onClick={() => handleAdvance(order.id, 'delivered')}
-                                  className="rounded-xl bg-[#2E5D2C] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1B3B1A] disabled:opacity-50 cursor-pointer"
-                                >
-                                  Mark Order Delivered ✓
-                                </button>
-                              )}
-
-                              {order.status === 'delivered' && (
-                                <span className="rounded-xl bg-[#DBEAFE] px-3 py-1.5 text-xs font-bold text-[#1E3A8A]">
-                                  Delivered ✓
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        ))
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Empty Trash
+                        </button>
                       )}
                     </div>
                   </div>
-                );
-              })}
-            </div>
-            )}
-          </>
-        )}
 
-        {tab === 'tables' && (
-          <TableFloorView
-            tables={floorTables}
-            sessions={sessions}
-            orders={orders}
-            onSaveTables={async (next) => {
-              const saved = await saveFloorLayout(next);
-              setFloorTables(saved);
-            }}
-            onResetTables={async () => {
-              const reset = await resetFloorLayout();
-              setFloorTables(reset);
-            }}
-            onCheckIn={async (tbl, guests, name) => {
-              await checkInTable(tbl, guests, name);
-              await loadAll();
-            }}
-            onCheckOut={async (tbl) => {
-              await checkOutTable(tbl);
-              await loadAll();
-            }}
-            onAdvanceOrder={handleAdvance}
-          />
-        )}
+                  {trashedOrders.length === 0 ? (
+                    <div className="rounded-xl border border-dashed border-[#D7CCB8] bg-[#FAF7F2] p-10 text-center text-xs text-[#928B7E]">
+                      No trashed orders
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+                      {trashedOrders.map((order) => (
+                        <div
+                          key={order.id}
+                          className="flex flex-col rounded-2xl border border-[#E7DFD1] bg-[#FAF7F2] p-4 shadow-xs"
+                        >
+                          <div className="flex items-center justify-between border-b border-[#EAE1D2] pb-2.5">
+                            <div className="flex items-center gap-2">
+                              <span className="rounded-xl bg-[#12261A] px-2.5 py-1 text-xs font-extrabold text-[#FAF7F2]">
+                                Table {order.tableNumber}
+                              </span>
+                              <span className="rounded-lg bg-white px-2 py-1 text-xs font-bold text-[#635E55]">
+                                Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
+                              </span>
+                            </div>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold capitalize text-red-700">
+                              {order.status}
+                            </span>
+                          </div>
 
-        {tab === 'menu' && (
-          <MenuManagerView
-            categories={menuCategories}
-            items={menuItems}
-            onToggleStock={async (itemId, nextAvailable) => {
-              await updateMenuItemStock(itemId, nextAvailable);
-              await loadCatalog();
-            }}
-            onUpdatePrice={async (itemId, nextPrice) => {
-              await updateMenuItemPrice(itemId, nextPrice);
-              await loadCatalog();
-            }}
-          />
-        )}
+                          <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#928B7E]">
+                            <span>
+                              Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} ·{' '}
+                              {order.id}
+                            </span>
+                            {order.deletedAt && <span>Trashed {formatElapsed(order.deletedAt)}</span>}
+                          </div>
 
-        {tab === 'qr' && <ManagerQrSheet tables={floorTables} />}
-      </main>
+                          <ul className="mt-2.5 flex-1 space-y-1.5 text-xs">
+                            {order.items.map((it, idx) => (
+                              <li key={idx} className="flex items-center justify-between gap-2">
+                                <span className="truncate font-bold text-[#1A1A18]">
+                                  {it.quantity}× {it.name}
+                                </span>
+                                <span className="tabular-nums shrink-0 font-bold text-[#635E55]">
+                                  ₹{it.lineTotal}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+
+                          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#EAE1D2] pt-3">
+                            <span className="tabular-nums text-sm font-extrabold text-[#12261A]">
+                              ₹{order.totalAmount}
+                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={updatingId === order.id}
+                                onClick={() => handleRestoreOrder(order)}
+                                className="inline-flex items-center gap-1 rounded-xl bg-[#1E4428] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#12261A] disabled:opacity-50 transition cursor-pointer"
+                              >
+                                <RotateCcw className="h-3 w-3" />
+                                Restore
+                              </button>
+                              <button
+                                type="button"
+                                disabled={updatingId === order.id}
+                                onClick={() => handleDeleteForever(order)}
+                                className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-50 transition cursor-pointer"
+                              >
+                                Delete Forever
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                /* 3-Column Live KOT Board */
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
+                  {columns.map((col) => {
+                    const Icon = col.icon;
+                    return (
+                      <div
+                        key={col.status}
+                        className={`flex flex-col rounded-2xl border border-[#E5DDD0] bg-[#F1ECE2] p-3.5 ${col.accent}`}
+                      >
+                        <div className="mb-3 flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
+                            <Icon className="h-4 w-4 shrink-0 text-[#12261A]" />
+                            <div className="min-w-0">
+                              <h2 className="font-display truncate text-lg font-bold leading-tight text-[#1A1A18]">
+                                {col.title}
+                              </h2>
+                              <p className="truncate text-[11px] text-[#635E55]">{col.subtitle}</p>
+                            </div>
+                          </div>
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <div className="relative" data-sort-menu>
+                              <button
+                                type="button"
+                                aria-haspopup="menu"
+                                aria-expanded={openSortCol === col.status}
+                                aria-label={`Sort ${col.title} orders`}
+                                onClick={() =>
+                                  setOpenSortCol((prev) =>
+                                    prev === col.status ? null : col.status
+                                  )
+                                }
+                                className="inline-flex items-center gap-1 rounded-lg border border-[#E2D8C8] bg-white px-2 py-1 text-[11px] font-bold text-[#1A1A18] shadow-2xs transition hover:border-[#B5883B]/50 hover:bg-[#FAF7F2] cursor-pointer"
+                              >
+                                <ArrowUpDown className="h-3 w-3 shrink-0 text-[#928B7E]" />
+                                <span>
+                                  {ORDER_SORT_OPTIONS.find(
+                                    (opt) => opt.key === columnSort[col.status]
+                                  )?.label ?? 'Last Order'}
+                                </span>
+                              </button>
+
+                              {openSortCol === col.status && (
+                                <div
+                                  role="menu"
+                                  aria-label={`${col.title} sort options`}
+                                  className="absolute right-0 top-full z-20 mt-1.5 w-48 rounded-xl border border-[#E7DFD1] bg-white p-1.5 shadow-lg"
+                                >
+                                  {ORDER_SORT_OPTIONS.map((opt) => {
+                                    const isActive = columnSort[col.status] === opt.key;
+                                    return (
+                                      <button
+                                        key={opt.key}
+                                        type="button"
+                                        role="menuitem"
+                                        onClick={() => {
+                                          setColumnSort((prev) => ({
+                                            ...prev,
+                                            [col.status]: opt.key,
+                                          }));
+                                          setOpenSortCol(null);
+                                        }}
+                                        className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition cursor-pointer ${
+                                          isActive
+                                            ? 'bg-[#FAF7F2] text-[#12261A]'
+                                            : 'text-[#1A1A18] hover:bg-[#F2ECE1]'
+                                        }`}
+                                      >
+                                        <div className="min-w-0">
+                                          <p className="text-xs font-bold leading-tight">
+                                            {opt.label}
+                                          </p>
+                                          <p className="text-[10px] font-medium text-[#928B7E]">
+                                            {opt.hint}
+                                          </p>
+                                        </div>
+                                        {isActive && (
+                                          <Check className="h-3.5 w-3.5 shrink-0 text-[#B5883B]" />
+                                        )}
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              )}
+                            </div>
+                            <span
+                              className={`tabular-nums rounded-full px-2.5 py-0.5 text-xs font-bold ${col.badge}`}
+                            >
+                              {col.items.length}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-3">
+                          {col.items.length === 0 ? (
+                            <div className="rounded-xl border border-dashed border-[#D7CCB8] bg-white/75 p-6 text-center text-xs text-[#928B7E]">
+                              No orders in {col.title}
+                            </div>
+                          ) : (
+                            col.items.map((order) => (
+                              <div
+                                key={order.id}
+                                className="rounded-2xl border border-[#E7DFD1] bg-white p-4 shadow-[0_2px_10px_rgba(18,38,26,0.04)]"
+                              >
+                                {/* Organized by Table No. & Table Order No. */}
+                                <div className="flex items-center justify-between border-b border-[#EFE8DC] pb-2.5">
+                                  <div className="flex items-center gap-2">
+                                    <span className="rounded-xl bg-[#12261A] px-2.5 py-1 text-xs font-extrabold text-[#FAF7F2]">
+                                      Table {order.tableNumber}
+                                    </span>
+                                    <span className="rounded-lg bg-[#F2ECE1] px-2 py-1 text-xs font-bold text-[#1A1A18]">
+                                      Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#635E55]">
+                                      <Clock className="h-3 w-3 text-[#B5883B]" />
+                                      {formatElapsed(order.createdAt)}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      title="Move to Trash"
+                                      aria-label="Move order to trash"
+                                      disabled={updatingId === order.id}
+                                      onClick={() => handleMoveToTrash(order)}
+                                      className="rounded-lg p-1 text-[#928B7E] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 cursor-pointer"
+                                    >
+                                      <Trash2 className="h-3.5 w-3.5" />
+                                    </button>
+                                  </div>
+                                </div>
+
+                                <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#928B7E]">
+                                  <span>
+                                    Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} ·{' '}
+                                    {order.id}
+                                  </span>
+                                  {order.guestCount && <span>{order.guestCount} Guests</span>}
+                                </div>
+
+                                <ul className="mt-2.5 space-y-2">
+                                  {order.items.map((it, idx) => (
+                                    <li
+                                      key={idx}
+                                      className="flex items-center justify-between gap-2 text-xs"
+                                    >
+                                      <div className="flex min-w-0 items-center gap-2">
+                                        {it.image && (
+                                          <img
+                                            src={it.image}
+                                            alt={it.name}
+                                            className="h-8 w-8 shrink-0 rounded-lg border border-[#E7DFD1] object-cover"
+                                          />
+                                        )}
+                                        <div className="min-w-0">
+                                          <p className="truncate font-bold text-[#1A1A18]">
+                                            {it.quantity}× {it.name}
+                                          </p>
+                                          {it.addons && it.addons.length > 0 && (
+                                            <p className="text-[11px] text-[#8B6422]">
+                                              + {it.addons.join(', ')}
+                                            </p>
+                                          )}
+                                        </div>
+                                      </div>
+                                      <span className="tabular-nums shrink-0 font-bold text-[#635E55]">
+                                        ₹{it.lineTotal}
+                                      </span>
+                                    </li>
+                                  ))}
+                                </ul>
+
+                                {order.notes && (
+                                  <div className="mt-2.5 rounded-lg border border-[#E7D4AD] bg-[#F9F2E3] px-2.5 py-1.5 text-[11px] font-semibold text-[#8B6422]">
+                                    Note: {order.notes}
+                                  </div>
+                                )}
+
+                                {order.loyalty && (order.loyalty.name || order.loyalty.phone) && (
+                                  <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#EAF2E4] px-2.5 py-1.5 text-[11px] font-semibold text-[#1E4428]">
+                                    <Award className="h-3.5 w-3.5 shrink-0 text-[#B5883B]" />
+                                    <span>
+                                      {order.loyalty.name || 'Guest'}{' '}
+                                      {order.loyalty.phone ? `(${order.loyalty.phone})` : ''}
+                                    </span>
+                                  </div>
+                                )}
+
+                                <div className="mt-3 flex items-center justify-between border-t border-[#EFE8DC] pt-3">
+                                  <span className="font-display tabular-nums text-lg font-bold text-[#12261A]">
+                                    ₹{order.totalAmount}
+                                  </span>
+
+                                  {order.status === 'received' && (
+                                    <button
+                                      type="button"
+                                      disabled={updatingId === order.id}
+                                      onClick={() => handleAdvance(order.id, 'kitchen')}
+                                      className="rounded-xl bg-[#B5883B] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#9A712B] disabled:opacity-50 cursor-pointer"
+                                    >
+                                      Accept → Send to Kitchen
+                                    </button>
+                                  )}
+
+                                  {order.status === 'kitchen' && (
+                                    <button
+                                      type="button"
+                                      disabled={updatingId === order.id}
+                                      onClick={() => handleAdvance(order.id, 'delivered')}
+                                      className="rounded-xl bg-[#1E4428] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#12261A] disabled:opacity-50 cursor-pointer"
+                                    >
+                                      Mark Order Delivered ✓
+                                    </button>
+                                  )}
+
+                                  {order.status === 'delivered' && (
+                                    <span className="rounded-xl bg-[#DBEAFE] px-3 py-1.5 text-xs font-bold text-[#1E3A8A]">
+                                      Delivered ✓
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </>
+          )}
+
+          {tab === 'tables' && (
+            <TableFloorView
+              tables={floorTables}
+              sessions={sessions}
+              orders={orders}
+              onSaveTables={async (next) => {
+                const saved = await saveFloorLayout(next);
+                setFloorTables(saved);
+              }}
+              onResetTables={async () => {
+                const reset = await resetFloorLayout();
+                setFloorTables(reset);
+              }}
+              onCheckIn={async (tbl, guests, name) => {
+                await checkInTable(tbl, guests, name);
+                await loadAll();
+              }}
+              onCheckOut={async (tbl) => {
+                await checkOutTable(tbl);
+                await loadAll();
+              }}
+              onAdvanceOrder={handleAdvance}
+            />
+          )}
+
+          {tab === 'menu' && (
+            <MenuManagerView
+              categories={menuCategories}
+              items={menuItems}
+              onToggleStock={async (itemId, nextAvailable) => {
+                await updateMenuItemStock(itemId, nextAvailable);
+                await loadCatalog();
+              }}
+              onUpdatePrice={async (itemId, nextPrice) => {
+                await updateMenuItemPrice(itemId, nextPrice);
+                await loadCatalog();
+              }}
+            />
+          )}
+
+          {tab === 'qr' && <ManagerQrSheet tables={floorTables} />}
+        </main>
+      </div>
     </div>
   );
 }

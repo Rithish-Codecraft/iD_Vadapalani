@@ -28,120 +28,217 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
 
   const yTicks = [niceMax, Math.round(niceMax * 0.66), Math.round(niceMax * 0.33), 0];
 
+  // SVG chart geometry
+  const width = 680;
+  const height = 220;
+  const padLeft = 52;
+  const padRight = 18;
+  const padTop = 22;
+  const padBottom = 30;
+  const plotW = width - padLeft - padRight;
+  const plotH = height - padTop - padBottom;
+  const slotCount = Math.max(1, data.length);
+  const slotW = plotW / slotCount;
+  const barW = Math.min(42, slotW * 0.54);
+
+  const linePoints = data
+    .map((pt, idx) => {
+      const cx = padLeft + idx * slotW + slotW / 2;
+      const ratio = pt.customersIn > 0 ? Math.min(1, pt.customersIn / maxCustomers) : 0;
+      const cy = padTop + plotH - ratio * plotH * 0.88;
+      return { cx, cy, pt, idx };
+    });
+
+  const polylineStr = linePoints.map((p) => `${p.cx},${p.cy}`).join(' ');
+  const activePoint = hoveredIdx !== null ? linePoints[hoveredIdx] : null;
+
   return (
-    <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+    <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="font-display text-lg font-bold tracking-tight text-[#141915]">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
+            Intraday Telemetry
+          </p>
+          <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
             Revenue &amp; Footfall Trend
           </h3>
-          <p className="text-xs text-[#5A655D]">
+          <p className="text-xs text-[#635E55]">
             Hover any time slot to inspect revenue and guest arrivals
           </p>
         </div>
         <div className="flex items-center gap-4 text-[11px] font-semibold">
-          <span className="inline-flex items-center gap-1.5 text-[#5A655D]">
-            <span className="h-2.5 w-2.5 rounded-sm bg-[#2E5D2C]" />
+          <span className="inline-flex items-center gap-1.5 text-[#635E55]">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#1E4428]" />
             Sales (₹)
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[#5A655D]">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" />
+          <span className="inline-flex items-center gap-1.5 text-[#635E55]">
+            <span className="h-0.5 w-4 rounded-full bg-[#B5883B]" />
             Guests In
           </span>
         </div>
       </div>
 
-      <div className="relative pt-8">
-        {/* Horizontal Gridlines & Y-Axis Scale */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-7 top-8 flex flex-col justify-between">
-          {yTicks.map((tick, idx) => (
-            <div key={idx} className="flex items-center gap-2.5">
-              <span className="tabular-nums w-11 shrink-0 text-right text-[10px] font-medium text-[#8A948D]">
-                {formatAxisRupee(tick)}
-              </span>
-              <div
-                className={`h-px flex-1 ${
-                  idx === yTicks.length - 1
-                    ? 'bg-[#D6DAD4]'
-                    : 'border-t border-dashed border-[#E6E8E4]'
-                }`}
-              />
-            </div>
-          ))}
-        </div>
+      <div className="relative w-full">
+        {/* Interactive Floating Deep-Pine Tooltip */}
+        {activePoint && (
+          <div
+            style={{
+              left: `${(activePoint.cx / width) * 100}%`,
+            }}
+            className="animate-fade-in pointer-events-none absolute -top-2 z-20 -translate-x-1/2 whitespace-nowrap rounded-xl bg-[#12261A] px-3 py-1.5 text-center shadow-lg ring-1 ring-[#D4A853]/35"
+          >
+            <p className="tabular-nums text-[11px] font-bold leading-tight text-[#FAF7F2]">
+              ₹{activePoint.pt.sales.toLocaleString('en-IN')}
+            </p>
+            <p className="tabular-nums text-[10px] font-medium leading-tight text-[#E5C57B]">
+              {activePoint.pt.customersIn}{' '}
+              {activePoint.pt.customersIn === 1 ? 'guest' : 'guests'} in ·{' '}
+              {activePoint.pt.hourLabel}
+            </p>
+          </div>
+        )}
 
-        {/* Bars & Interactive Tooltips */}
-        <div className="relative ml-[54px] grid h-48 grid-cols-7 items-end gap-2 sm:gap-3.5">
+        <svg
+          viewBox={`0 0 ${width} ${height}`}
+          className="h-auto w-full select-none overflow-visible"
+          role="img"
+          aria-label="Hourly revenue and footfall trend chart"
+          onMouseLeave={() => setHoveredIdx(null)}
+        >
+          <defs>
+            <linearGradient id="luxuryBarGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#2E5D2C" />
+              <stop offset="100%" stopColor="#12261A" />
+            </linearGradient>
+          </defs>
+
+          {/* Dashed Horizontal Gridlines & Y-Axis Labels */}
+          {yTicks.map((tick, idx) => {
+            const y = padTop + (idx / (yTicks.length - 1)) * plotH;
+            const isBase = idx === yTicks.length - 1;
+            return (
+              <g key={idx}>
+                <text
+                  x={padLeft - 10}
+                  y={y + 3.5}
+                  textAnchor="end"
+                  fill="#928B7E"
+                  fontSize="10"
+                  fontWeight="600"
+                >
+                  {formatAxisRupee(tick)}
+                </text>
+                <line
+                  x1={padLeft}
+                  y1={y}
+                  x2={width - padRight}
+                  y2={y}
+                  stroke={isBase ? '#D7CCB8' : '#EAE3D6'}
+                  strokeWidth="1"
+                  strokeDasharray={isBase ? undefined : '4 4'}
+                />
+              </g>
+            );
+          })}
+
+          {/* Hovered Slot Subtle Highlight Band */}
+          {hoveredIdx !== null && (
+            <rect
+              x={padLeft + hoveredIdx * slotW + 2}
+              y={padTop}
+              width={slotW - 4}
+              height={plotH}
+              rx="10"
+              fill="#FAF7F2"
+            />
+          )}
+
+          {/* Sales Bars */}
           {data.map((pt, idx) => {
-            const barPct =
-              pt.sales > 0 ? Math.max(4, Math.min(100, Math.round((pt.sales / niceMax) * 100))) : 0;
-            const guestPct = Math.min(94, Math.max(6, Math.round((pt.customersIn / maxCustomers) * 100)));
-            const isHovered = hoveredIdx === idx;
+            const cx = padLeft + idx * slotW + slotW / 2;
+            const barH = pt.sales > 0 ? Math.max(5, (pt.sales / niceMax) * plotH) : 2;
+            const x = cx - barW / 2;
+            const y = padTop + plotH - barH;
             const isDimmed = hoveredIdx !== null && hoveredIdx !== idx;
 
             return (
-              <div
+              <rect
                 key={pt.hourLabel}
-                onMouseEnter={() => setHoveredIdx(idx)}
-                onMouseLeave={() => setHoveredIdx(null)}
-                className="relative flex h-full cursor-pointer flex-col items-center justify-end"
-              >
-                {/* Floating Dark Tooltip Pill */}
-                {isHovered && (
-                  <div className="animate-fade-in pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#141915] px-2.5 py-1.5 text-center shadow-lg">
-                    <p className="tabular-nums text-[11px] font-bold leading-tight text-white">
-                      ₹{pt.sales.toLocaleString('en-IN')}
-                    </p>
-                    <p className="tabular-nums text-[10px] font-medium leading-tight text-white/75">
-                      {pt.customersIn} {pt.customersIn === 1 ? 'guest' : 'guests'} in
-                    </p>
-                  </div>
-                )}
-
-                {/* Bar Column Area */}
-                <div
-                  className={`relative flex h-full w-full max-w-[44px] items-end justify-center rounded-t-xl transition-opacity duration-200 ${
-                    isDimmed ? 'opacity-45' : 'opacity-100'
-                  }`}
-                >
-                  {pt.sales > 0 ? (
-                    <div
-                      style={{ height: `${barPct}%` }}
-                      className={`w-full rounded-t-lg bg-gradient-to-t from-[#1B3B1A] to-[#5B8F43] transition-all duration-300 ${
-                        isHovered ? 'brightness-110 shadow-[0_6px_18px_rgba(46,93,44,0.28)]' : ''
-                      }`}
-                    />
-                  ) : (
-                    <div className="h-[2px] w-full rounded-full bg-[#E6E8E4]" />
-                  )}
-
-                  {pt.customersIn > 0 && (
-                    <span
-                      style={{ bottom: `${guestPct}%` }}
-                      className={`absolute left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full border-2 border-white bg-[#D97706] shadow-sm transition-transform ${
-                        isHovered ? 'scale-125' : ''
-                      }`}
-                    />
-                  )}
-                </div>
-              </div>
+                x={x}
+                y={y}
+                width={barW}
+                height={barH}
+                rx={pt.sales > 0 ? 6 : 1}
+                fill={pt.sales > 0 ? 'url(#luxuryBarGrad)' : '#EAE3D6'}
+                opacity={isDimmed ? 0.4 : 1}
+                className="transition-all duration-200"
+              />
             );
           })}
-        </div>
 
-        {/* X-Axis Time Labels */}
-        <div className="ml-[54px] mt-2.5 grid grid-cols-7 gap-2 text-center sm:gap-3.5">
+          {/* Burnished Brass Guests In Trendline */}
+          {data.some((d) => d.customersIn > 0) && (
+            <>
+              <polyline
+                fill="none"
+                stroke="#B5883B"
+                strokeWidth="2.25"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+                points={polylineStr}
+              />
+              {linePoints.map((p) => {
+                const isHovered = hoveredIdx === p.idx;
+                if (p.pt.customersIn <= 0 && !isHovered) return null;
+                return (
+                  <circle
+                    key={`dot-${p.idx}`}
+                    cx={p.cx}
+                    cy={p.cy}
+                    r={isHovered ? 5.5 : 3.75}
+                    fill="#B5883B"
+                    stroke="#FFFFFF"
+                    strokeWidth="2"
+                    className="transition-all duration-150"
+                  />
+                );
+              })}
+            </>
+          )}
+
+          {/* X-Axis Time Labels */}
+          {data.map((pt, idx) => {
+            const cx = padLeft + idx * slotW + slotW / 2;
+            const isHovered = hoveredIdx === idx;
+            return (
+              <text
+                key={`lbl-${pt.hourLabel}`}
+                x={cx}
+                y={height - 8}
+                textAnchor="middle"
+                fill={isHovered ? '#12261A' : '#928B7E'}
+                fontSize="10.5"
+                fontWeight={isHovered ? '700' : '600'}
+              >
+                {pt.hourLabel}
+              </text>
+            );
+          })}
+
+          {/* Full-Height Interactive Hover Hit Targets */}
           {data.map((pt, idx) => (
-            <span
-              key={pt.hourLabel}
-              className={`text-[10px] font-semibold transition-colors ${
-                hoveredIdx === idx ? 'text-[#141915]' : 'text-[#8A948D]'
-              }`}
-            >
-              {pt.hourLabel}
-            </span>
+            <rect
+              key={`hit-${pt.hourLabel}`}
+              x={padLeft + idx * slotW}
+              y={padTop - 8}
+              width={slotW}
+              height={plotH + padBottom}
+              fill="transparent"
+              className="cursor-pointer"
+              onMouseEnter={() => setHoveredIdx(idx)}
+            />
           ))}
-        </div>
+        </svg>
       </div>
     </div>
   );

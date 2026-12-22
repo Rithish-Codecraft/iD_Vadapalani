@@ -1,6 +1,6 @@
 # Project Notes — iD Vadapalani (`Everyday Soulfull`)
 
-> **Last Updated:** `2026-12-18`  
+> **Last Updated:** `2026-12-23`  
 > **Repository:** [`Rithish-Codecraft/iD_Vadapalani`](https://github.com/Rithish-Codecraft/iD_Vadapalani)  
 > **Vercel Project:** `id-vadapalani`  
 > **Live URL:** [https://id-vadapalani.vercel.app](https://id-vadapalani.vercel.app) (`/`, `/manager`, `/owner`)  
@@ -78,9 +78,12 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 - **No verbose dish descriptions in Customer UI:** Long dish descriptions are intentionally hidden from customer-facing menu cards (commit `386c863`) to keep ordering fast (2–3 taps).
 - **Strict live time-window filtering:** Dishes are filtered by live store/window time without displaying raw timing strings on cards; outside `10:00 AM – 11:00 PM`, a shop-closed modal is displayed (commit `1065d72`).
 - **Prototype menu pricing:** `MENU_META.priceNote` currently notes sample prototype pricing pending final sync with the printed Nexus Vijaya Mall PDF menu (tracked as `W-001` in [`WORKS.md`](./WORKS.md)).
-- **90/10 Neutral-Botanical Hospitality Design System & Paired Typography:**
-  - **Typography:** Google Fonts **`Fraunces`** (display serif headings) paired with **`Plus Jakarta Sans`** (UI controls, prices, pills, inputs, KDS tickets, 2D Floor Map, and analytics numbers).
-  - **90/10 Surface Discipline:** Clean neutral canvas (`#F8F9F7`), pure `#FFFFFF` elevated cards, subtle `#F3F4F2` inputs/tabs, hairline `#E6E8E4` / `black/[0.06]` borders, `#141915` primary ink, `#5A655D` secondary ink — with brand Botanical Green (`#1B3B1A`, `#2E5D2C`, `#5B8F43`, `#EDF6E5`, `#65C466`) reserved cleanly for CTAs, active states, hero banners, and brand identity.
+- **Luxury Heritage Dining Design System & Unified Desktop POS Shell:**
+  - **Typography:** Google Fonts **`Cormorant Garamond`** (editorial display serif headings with italic gold accents) paired with **`Plus Jakarta Sans`** (crisp geometric UI controls, prices, pills, inputs, KDS tickets, 2D Floor Map, and analytics numbers).
+  - **Warm Luxury Palette:** Ivory linen canvas (`#FAF7F2`), porcelain `#FFFFFF` cards, warm parchment `#F2ECE1` / `#EDE6D8` subtle tracks, hairline `#E7DFD1` borders, Charcoal Espresso ink (`#1A1A18`), Warm Stone secondary ink (`#635E55`), **Deep Heritage Pine** (`#12261A`) dark sidebar/surfaces, **Forest Emerald** (`#1E4428` / `#2E5D2C`) actions, and **Burnished Brass Gold** (`#B5883B` / `#D4A853` / `#F9F2E3`) accents.
+  - **Bespoke Editorial Culinary Imagery (`/`):** Full-bleed hero banner using [`public/images/hero-banner.jpg`](./public/images/hero-banner.jpg) with dark-pine directional scrim, plus a curated horizontal **"Chef's Signatures"** carousel above the photo course grid.
+  - **Unified Desktop POS Left Sidebar (`/manager` & `/owner`):** Fixed `248px` Deep Heritage Pine (`#12261A`) left navigation rail on `lg:` desktop (with brass active indicator, live badges, Cloud DB pulse card, cross-portal link, and compact dark-pine mobile/tablet header).
+  - **Executive KPI Ribbon & Inline SVG Chart (`/owner`):** Unified Gross Sales hero + hairline-divided metrics card paired with an inline SVG revenue bar + burnished brass guest-arrival trendline chart (`HourlySalesChart.tsx`).
   - **Green Favicon:** `public/images/id-favicon.png` (`128×128`, `?v=5`) with a `#1B3B1A` → `#2E5D2C` rounded gradient tile and centered bold white `iD` mark.
 - **Ignore TypeScript incremental build cache:** `*.tsbuildinfo` is ignored in `.gitignore` so local builds do not pollute team commits.
 
@@ -92,6 +95,7 @@ Implemented across [`src/services/orderService.ts`](./src/services/orderService.
 
 | Date | Commit / Ref | Author | Summary of Changes |
 | :--- | :--- | :--- | :--- |
+| `2026-12-23` | `design/luxury-heritage` | Rithish / AI | Complete **Luxury Heritage Dining** redesign across all 3 portals (`/` Customer, `/manager` Manager POS, `/owner` Owner Suite): warm ivory linen (`#FAF7F2`) + deep heritage pine (`#12261A`) + burnished brass gold (`#B5883B`/`#D4A853`), **`Cormorant Garamond` + `Plus Jakarta Sans`**, bespoke editorial South Indian culinary hero banner ([`public/images/hero-banner.jpg`](./public/images/hero-banner.jpg)), curated **"Chef's Signatures"** horizontal carousel, unified **Deep Heritage Pine Desktop POS Left Sidebar** on `/manager` and `/owner`, Stripe/Mercury-style Gross Sales KPI ribbon, smooth inline SVG revenue + brass guest-arrival trendline chart (`HourlySalesChart.tsx`), and harmonized Floor Map, Menu Manager, QR tent cards, and `StaffAuthGate`. |
 | `2026-12-23` | `design/ui-overhaul` | Rithish / AI | Flagship **90/10 Neutral-Botanical UI overhaul** across all 3 portals (`/` Customer, `/manager` Manager POS/Floor/Menu/QR, `/owner` Owner Analytics): paired **`Fraunces` + `Plus Jakarta Sans`** typography, frosted white command bars, Welcome Hero Strip, full-bleed photo category grid, pill stock toggles, interactive Revenue/Footfall chart with Y-axis & dark hover tooltips, shimmer skeletons, smooth modal/drawer animations, and fixed `OwnerApp.tsx` KPI (`text-3xl`) & `DishCard.tsx`/`CustomerApp.tsx` utility classes. |
 | `2026-12-20` | `8760663` | Rithish / AI | Added **Move to Trash** on every Kitchen Order card plus a **Trash** panel (`Restore`, `Delete Forever`, `Empty Trash`) on `/manager` backed by Supabase `orders.deleted_at` and `SECURITY DEFINER` RPCs (`supabase/migrations/005_order_trash_and_cleanup.sql`, `orderService.ts`, `ManagerApp.tsx`, `vite.config.ts`), and cleared all 4 test orders, 5 order items, and 2 test sessions from live Supabase. |
 | `2026-12-19` | `3ace836` | Rithish / AI | Applied the 6-shade green color palette (`#1B3B1A`, `#2E5D2C`, `#5B8F43`, `#8FCF6A`, `#C7E9A5`, `#F3FBE6`) across the entire app (Customer, Manager, 2D Floor Map, QR Print Cards, Owner & Hourly Sales Chart) and regenerated [`public/images/id-favicon.png`](./public/images/id-favicon.png) (`?v=5`). |

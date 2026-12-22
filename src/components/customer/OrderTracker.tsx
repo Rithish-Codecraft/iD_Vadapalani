@@ -18,10 +18,10 @@ export function OrderTracker({ tableNumber, orders }: OrderTrackerProps) {
   return (
     <section className="mb-4 space-y-3">
       <div className="flex items-center justify-between px-0.5">
-        <h2 className="font-display text-base font-bold text-[#141915]">
+        <h2 className="font-display text-xl font-bold text-[#1A1A18]">
           Table {tableNumber} · Live Orders ({orders.length})
         </h2>
-        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2E5D2C]">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1E4428]">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
           Live updates
         </span>
@@ -38,32 +38,32 @@ export function OrderTracker({ tableNumber, orders }: OrderTrackerProps) {
         return (
           <div
             key={order.id}
-            className="animate-fade-in overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_2px_10px_rgba(20,25,21,0.04)]"
+            className="animate-fade-in overflow-hidden rounded-2xl border border-[#E7DFD1] bg-white shadow-[0_3px_14px_rgba(18,38,26,0.04)]"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#F0F1EE] bg-[#FAFBF9] px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE8DC] bg-[#FAF7F2] px-4 py-2.5">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-[#141915]">
+                <span className="text-xs font-bold text-[#1A1A18]">
                   Order #{String(order.tableOrderNumber).padStart(2, '0')}
                 </span>
-                <span className="rounded-md bg-[#F3F4F2] px-2 py-0.5 text-[10px] font-semibold text-[#5A655D]">
+                <span className="rounded-md bg-[#EDE6D8] px-2 py-0.5 text-[10px] font-semibold text-[#635E55]">
                   {order.displayOrderNo}
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#5A655D]">
-                <Clock className="h-3 w-3" />
+              <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#635E55]">
+                <Clock className="h-3 w-3 text-[#B5883B]" />
                 {timeStr} ·{' '}
-                <strong className="tabular-nums text-[#141915]">₹{order.totalAmount}</strong>
+                <strong className="tabular-nums text-[#12261A]">₹{order.totalAmount}</strong>
               </div>
             </div>
 
             <div className="px-4 py-4">
               <div className="relative mx-auto max-w-md">
                 {/* Connecting horizontal progress line */}
-                <div className="pointer-events-none absolute left-[16%] right-[16%] top-4 h-[2px] rounded-full bg-[#E6E8E4]">
+                <div className="pointer-events-none absolute left-[16%] right-[16%] top-4 h-[2px] rounded-full bg-[#E7DFD1]">
                   <div
                     style={{ width: progressWidth }}
                     className={`h-full rounded-full transition-all duration-500 ${
-                      order.status === 'delivered' ? 'bg-[#2E5D2C]' : 'bg-[#D97706]'
+                      order.status === 'delivered' ? 'bg-[#1E4428]' : 'bg-[#B5883B]'
                     }`}
                   />
                 </div>
@@ -85,17 +85,17 @@ export function OrderTracker({ tableNumber, orders }: OrderTrackerProps) {
                             done
                               ? isCurrent
                                 ? step.key === 'delivered'
-                                  ? 'scale-105 bg-[#2E5D2C] text-white shadow-[0_0_0_4px_#EDF6E5]'
-                                  : 'scale-105 bg-[#D97706] text-white shadow-[0_0_0_4px_#FEF3C7]'
-                                : 'bg-[#2E5D2C] text-white'
-                              : 'border border-[#D6DAD4] bg-white text-[#8A948D]'
+                                  ? 'scale-105 bg-[#12261A] text-[#FAF7F2] shadow-[0_0_0_4px_#EAF2E4]'
+                                  : 'scale-105 bg-[#B5883B] text-white shadow-[0_0_0_4px_#F9F2E3]'
+                                : 'bg-[#1E4428] text-white'
+                              : 'border border-[#D7CCB8] bg-white text-[#928B7E]'
                           }`}
                         >
                           <Icon className="h-3.5 w-3.5" />
                         </div>
                         <p
                           className={`mt-1.5 text-[11px] font-semibold leading-tight ${
-                            done ? 'text-[#141915]' : 'text-[#8A948D]'
+                            done ? 'text-[#1A1A18]' : 'text-[#928B7E]'
                           }`}
                         >
                           {step.label}
@@ -106,7 +106,7 @@ export function OrderTracker({ tableNumber, orders }: OrderTrackerProps) {
                 </div>
               </div>
 
-              <div className="mt-3.5 rounded-xl bg-[#F8F9F7] px-3 py-2 text-xs font-medium text-[#5A655D]">
+              <div className="mt-3.5 rounded-xl bg-[#FAF7F2] px-3 py-2 text-xs font-medium text-[#635E55]">
                 {order.items
                   .map(
                     (it) =>

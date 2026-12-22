@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
+  BarChart3,
   Download,
   IndianRupee,
+  LayoutDashboard,
   LogIn,
   LogOut,
   Receipt,
+  ScrollText,
   TrendingUp,
   Users,
+  UtensilsCrossed,
 } from 'lucide-react';
 import { isSupabaseConfigured } from '../lib/supabase';
 import { TABLES } from '../data/tablesData';
@@ -301,37 +305,76 @@ function OwnerDashboardContent({
     rawBrandTotal > 0 ? Math.round((analytics.idMainRev / rawBrandTotal) * 100) : 0;
   const chaatPct = rawBrandTotal > 0 ? 100 - idMainPct : 0;
 
-  return (
-    <div className="min-h-screen bg-[#F8F9F7] pb-16">
-      {/* Clean Neutral Executive Command Bar */}
-      <header className="sticky top-0 z-30 border-b border-black/[0.06] bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1B3B1A] to-[#2E5D2C] px-1.5 shadow-xs">
-              <img
-                src="/images/id-logo-white.png?v=2"
-                alt="iD"
-                className="h-6 w-auto object-contain"
-              />
-            </span>
-            <div>
-              <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-[#141915]">
-                Owner Analytics
-              </h1>
-              <p className="text-[11px] font-medium text-[#5A655D]">
-                iD Vadapalani · Nexus Vijaya Mall · Footfall &amp; Sales
-              </p>
-            </div>
-          </div>
+  const ownerSections = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'revenue-trend', label: 'Revenue Trend', icon: BarChart3 },
+    { id: 'menu-performance', label: 'Menu Performance', icon: UtensilsCrossed },
+    { id: 'dining-log', label: 'Dining Log', icon: ScrollText },
+  ];
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            {isSupabaseConfigured && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E5] px-2.5 py-1 text-[11px] font-semibold text-[#1B3B1A]">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
-                Live DB
-              </span>
-            )}
-            <div className="flex items-center gap-0.5 rounded-xl bg-[#F3F4F2] p-1">
+  const scrollToSection = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const timeframeLabel =
+    timeframe === 'today'
+      ? 'Today (Live)'
+      : timeframe === 'yesterday'
+      ? 'Yesterday'
+      : 'Last 7 Days';
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F2] lg:flex">
+      {/* Desktop Deep Heritage Pine Executive Left Sidebar */}
+      <aside className="hidden border-r border-[#1F3A29] bg-[#12261A] text-[#FAF7F2] lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:flex-col">
+        <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+          <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1C3826] px-1.5 ring-1 ring-[#B5883B]/45">
+            <img
+              src="/images/id-logo-white.png?v=2"
+              alt="iD"
+              className="h-6 w-auto object-contain"
+            />
+          </span>
+          <div className="min-w-0">
+            <p className="font-display truncate text-xl font-bold leading-none tracking-tight text-white">
+              iD Vadapalani
+            </p>
+            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4A853]">
+              Owner Suite
+            </p>
+          </div>
+        </div>
+
+        <nav aria-label="Owner analytics sections" className="flex-1 space-y-1 px-3 py-4">
+          {ownerSections.map((sec, idx) => {
+            const Icon = sec.icon;
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => scrollToSection(sec.id)}
+                className={`relative flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-[13px] font-semibold transition cursor-pointer ${
+                  idx === 0
+                    ? 'bg-white/[0.10] text-white ring-1 ring-[#D4A853]/35'
+                    : 'text-[#D3DDD4]/80 hover:bg-white/[0.06] hover:text-white'
+                }`}
+              >
+                {idx === 0 && (
+                  <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#D4A853]" />
+                )}
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${idx === 0 ? 'text-[#E5C57B]' : 'text-[#8FA495]'}`}
+                />
+                <span>{sec.label}</span>
+              </button>
+            );
+          })}
+
+          <div className="mt-5 px-2">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FA495]">
+              Reporting Window
+            </p>
+            <div className="space-y-1">
               {(
                 [
                   { id: 'today', label: 'Today (Live)' },
@@ -343,10 +386,170 @@ function OwnerDashboardContent({
                   key={tf.id}
                   type="button"
                   onClick={() => setTimeframe(tf.id)}
-                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     timeframe === tf.id
-                      ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
-                      : 'text-[#5A655D] hover:text-[#141915]'
+                      ? 'bg-[#D4A853]/18 text-[#F6DFAC] ring-1 ring-[#D4A853]/35'
+                      : 'text-[#B7C7B9] hover:bg-white/[0.05] hover:text-white'
+                  }`}
+                >
+                  <span>{tf.label}</span>
+                  {timeframe === tf.id && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#D4A853]" />
+                  )}
+                </button>
+              ))}
+            </div>
+          </div>
+        </nav>
+
+        <div className="space-y-2.5 border-t border-white/10 p-3.5">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D4A853] px-3 py-2 text-xs font-bold text-[#12261A] shadow-xs transition hover:bg-[#DFBE78] cursor-pointer"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </button>
+
+          <div className="rounded-xl border border-white/[0.08] bg-white/[0.05] px-3 py-2.5">
+            <div className="flex items-center gap-2">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-[#65C466]" />
+              <span className="text-[11px] font-bold text-[#FAF7F2]">
+                {isSupabaseConfigured ? 'Cloud DB Live' : 'Live Sync'}
+              </span>
+            </div>
+            <p className="mt-0.5 text-[10px] text-[#B7C7B9]">Nexus Vijaya Mall · Pure Veg</p>
+          </div>
+
+          <a
+            href="/manager"
+            className="flex items-center justify-between rounded-xl px-3 py-2 text-[11px] font-semibold text-[#D3DDD4]/80 transition hover:bg-white/[0.06] hover:text-[#E5C57B]"
+          >
+            <span>Manager POS</span>
+            <span>→</span>
+          </a>
+
+          {!STAFF_AUTH_PAUSED && (
+            <div className="space-y-2 border-t border-white/10 pt-2.5">
+              <p className="truncate px-1 text-[10px] font-semibold text-[#B7C7B9]">
+                {staff.email}
+              </p>
+              <button
+                type="button"
+                onClick={onSignOut}
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs font-semibold text-white hover:bg-white/[0.12] transition cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Sign Out
+              </button>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {/* Right Executive Workspace */}
+      <div className="min-w-0 flex-1 pb-16">
+        {/* Compact Dark-Pine Mobile/Tablet Header */}
+        <header className="sticky top-0 z-30 bg-[#12261A] text-white shadow-md lg:hidden">
+          <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="flex h-8 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1C3826] px-1 ring-1 ring-[#B5883B]/45">
+                <img
+                  src="/images/id-logo-white.png?v=2"
+                  alt="iD"
+                  className="h-4.5 w-auto object-contain"
+                />
+              </span>
+              <div className="min-w-0">
+                <p className="font-display truncate text-base font-bold leading-none text-white">
+                  iD Vadapalani
+                </p>
+                <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.18em] text-[#D4A853]">
+                  Owner Suite
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#D4A853] px-2.5 py-1.5 text-[11px] font-bold text-[#12261A] cursor-pointer"
+              >
+                <Download className="h-3 w-3" />
+                CSV
+              </button>
+              {!STAFF_AUTH_PAUSED && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  aria-label="Sign Out"
+                  className="rounded-lg bg-white/10 p-1.5 text-white hover:bg-white/20 cursor-pointer"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 border-t border-white/10 px-4 py-2">
+            {(
+              [
+                { id: 'today', label: 'Today (Live)' },
+                { id: 'yesterday', label: 'Yesterday' },
+                { id: 'week', label: 'Last 7 Days' },
+              ] as { id: OwnerTimeframe; label: string }[]
+            ).map((tf) => (
+              <button
+                key={tf.id}
+                type="button"
+                onClick={() => setTimeframe(tf.id)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  timeframe === tf.id
+                    ? 'bg-[#D4A853] text-[#12261A]'
+                    : 'bg-white/[0.08] text-[#E6DFD1]'
+                }`}
+              >
+                {tf.label}
+              </button>
+            ))}
+          </div>
+        </header>
+
+        {/* Desktop Slim Executive Header Bar */}
+        <div className="sticky top-0 z-20 hidden items-center justify-between gap-4 border-b border-[#E7DFD1] bg-[#FAF7F2]/94 px-6 py-3.5 backdrop-blur-xl lg:flex">
+          <div>
+            <h1 className="font-display text-2xl font-bold leading-tight tracking-tight text-[#1A1A18]">
+              Executive Overview
+            </h1>
+            <p className="text-xs text-[#635E55]">
+              {timeframeLabel} · Nexus Vijaya Mall footfall, revenue &amp; brand mix
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE0C5] bg-[#EAF2E4] px-3 py-1 text-[11px] font-semibold text-[#1E4428]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
+              {analytics.occupiedTables} / {tables.length} Tables Seated
+            </span>
+
+            <div className="flex items-center gap-0.5 rounded-xl bg-[#EDE6D8] p-1">
+              {(
+                [
+                  { id: 'today', label: 'Today (Live)' },
+                  { id: 'yesterday', label: 'Yesterday' },
+                  { id: 'week', label: 'Last 7 Days' },
+                ] as { id: OwnerTimeframe; label: string }[]
+              ).map((tf) => (
+                <button
+                  key={tf.id}
+                  type="button"
+                  onClick={() => setTimeframe(tf.id)}
+                  className={`rounded-lg px-3 py-1 text-xs font-semibold transition cursor-pointer ${
+                    timeframe === tf.id
+                      ? 'bg-white text-[#12261A] shadow-xs'
+                      : 'text-[#635E55] hover:text-[#1A1A18]'
                   }`}
                 >
                   {tf.label}
@@ -357,382 +560,414 @@ function OwnerDashboardContent({
             <button
               type="button"
               onClick={handleExportCsv}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B3B1A] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#2E5D2C] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#12261A] px-3.5 py-2 text-xs font-semibold text-[#FAF7F2] shadow-xs ring-1 ring-[#B5883B]/35 transition hover:bg-[#1E4428] cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5" />
+              <Download className="h-3.5 w-3.5 text-[#E5C57B]" />
               Export CSV
             </button>
-
-            {!STAFF_AUTH_PAUSED && (
-              <>
-                <span className="hidden rounded-full bg-[#F3F4F2] px-2.5 py-1 text-[11px] font-semibold text-[#5A655D] xl:inline-flex">
-                  {staff.email}
-                </span>
-                <button
-                  type="button"
-                  onClick={onSignOut}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-2 text-xs font-semibold text-[#141915] transition hover:bg-[#F3F4F2] cursor-pointer"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  Sign Out
-                </button>
-              </>
-            )}
           </div>
         </div>
-      </header>
 
-      <main className="mx-auto max-w-7xl space-y-6 px-4 pt-6">
-        {initialLoading ? (
-          <div className="space-y-6">
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, idx) => (
-                <div key={idx} className="skeleton h-28 rounded-2xl" />
-              ))}
+        <main className="space-y-6 p-4 sm:p-6">
+          {initialLoading ? (
+            <div className="space-y-6">
+              <div className="skeleton h-36 rounded-3xl" />
+              <div className="skeleton h-72 rounded-2xl" />
             </div>
-            <div className="skeleton h-72 rounded-2xl" />
-          </div>
-        ) : (
-        <>
-        {/* SECTION 1: CUSTOMERS IN / OUT & OCCUPANCY */}
-        <section>
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-lg font-bold tracking-tight text-[#141915]">
-              Footfall &amp; Revenue Overview
-            </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E5] px-3 py-1 text-[11px] font-semibold text-[#2E5D2C]">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
-              {analytics.occupiedTables} / {tables.length} Tables Seated
-            </span>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#5A655D]">Customers In</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EDF6E5] text-[#2E5D2C]">
-                  <LogIn className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="tabular-nums mt-3 text-3xl font-extrabold tracking-tight text-[#141915]">
-                {analytics.customersIn}
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-[#8A948D]">
-                Across {analytics.occupiedTables} active tables
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#5A655D]">Customers Out</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#1D4ED8]">
-                  <LogOut className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="tabular-nums mt-3 text-3xl font-extrabold tracking-tight text-[#141915]">
-                {analytics.customersOut}
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-[#8A948D]">
-                Completed dining sessions
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#5A655D]">Total Footfall</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F3F4F2] text-[#141915]">
-                  <Users className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="tabular-nums mt-3 text-3xl font-extrabold tracking-tight text-[#141915]">
-                {analytics.totalFootfall}
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-[#8A948D]">
-                Avg. stay {analytics.avgDurationMins} mins
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#5A655D]">Gross Sales</span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309]">
-                  <IndianRupee className="h-4 w-4" />
-                </span>
-              </div>
-              <p className="tabular-nums mt-3 text-3xl font-extrabold tracking-tight text-[#141915]">
-                ₹{analytics.totalRevenue.toLocaleString('en-IN')}
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-[#8A948D]">
-                {analytics.totalOrders} orders · Avg ₹{analytics.avgOrderValue}
-              </p>
-            </div>
-          </div>
-
-          {/* Live 12-Table Occupancy Pulse */}
-          {timeframe === 'today' && (
-            <div className="mt-4 rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-              <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-[#5A655D]">
-                Live Table Occupancy
-              </p>
-              <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
-                {tables.map((t) => {
-                  const ses = sessions.find(
-                    (s) => s.tableNumber === t.number && s.status === 'in'
-                  );
-                  return (
-                    <div
-                      key={t.number}
-                      className={`rounded-xl border px-2 py-2.5 text-center transition ${
-                        ses
-                          ? 'border-[#2E5D2C]/40 bg-[#EDF6E5]'
-                          : 'border-black/[0.05] bg-[#F8F9F7]'
-                      }`}
-                    >
-                      <p className="text-xs font-bold text-[#141915]">T-{t.number}</p>
-                      <p
-                        className={`mt-0.5 text-[10px] font-semibold ${
-                          ses ? 'text-[#2E5D2C]' : 'text-[#8A948D]'
-                        }`}
-                      >
-                        {ses ? `${ses.guestCount} In` : 'Open'}
+          ) : (
+            <>
+              {/* SECTION 1: STRIPE/MERCURY-STYLE UNIFIED EXECUTIVE KPI RIBBON */}
+              <section id="overview" className="scroll-mt-24">
+                <div className="overflow-hidden rounded-3xl border border-[#E7DFD1] bg-white shadow-[0_4px_24px_rgba(18,38,26,0.05)] lg:grid lg:grid-cols-[300px_1fr]">
+                  {/* Left Gross Sales Hero Cell */}
+                  <div className="flex flex-col justify-between bg-gradient-to-br from-[#12261A] via-[#173222] to-[#1E4428] p-6 text-white">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#DFBE78]">
+                        Gross Sales
+                      </span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D4A853]/18 text-[#E5C57B] ring-1 ring-[#D4A853]/35">
+                        <IndianRupee className="h-4 w-4" />
+                      </span>
+                    </div>
+                    <div className="mt-4">
+                      <p className="font-display tabular-nums text-4xl font-bold tracking-tight text-[#FAF7F2]">
+                        ₹{analytics.totalRevenue.toLocaleString('en-IN')}
+                      </p>
+                      <p className="mt-1.5 text-xs font-medium text-[#D9D2C4]">
+                        {analytics.totalOrders} orders · Avg ₹{analytics.avgOrderValue} ·{' '}
+                        {analytics.loyaltyBills} loyalty
                       </p>
                     </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
+                  </div>
 
-        {/* SECTION 2: SALES REPORT CHARTS & BRAND SPLIT */}
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <HourlySalesChart data={analytics.hourly} />
-          </div>
-
-          {/* Brand Split & Loyalty KPIs */}
-          <div className="flex flex-col justify-between gap-4 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-            <div>
-              <h3 className="font-display text-lg font-bold tracking-tight text-[#141915]">
-                Revenue by Brand
-              </h3>
-              <p className="text-xs text-[#5A655D]">iD Main Menu vs Chaat by iD</p>
-
-              <div className="mt-5 flex h-3 w-full overflow-hidden rounded-full bg-[#F3F4F2]">
-                <div style={{ width: `${idMainPct}%` }} className="bg-[#2E5D2C] transition-all" />
-                <div style={{ width: `${chaatPct}%` }} className="bg-[#D97706] transition-all" />
-              </div>
-
-              <div className="mt-4 space-y-2.5 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 font-semibold text-[#141915]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#2E5D2C]" />
-                    iD Main ({idMainPct}%)
-                  </span>
-                  <span className="tabular-nums font-bold text-[#141915]">
-                    ₹{analytics.idMainRev.toLocaleString('en-IN')}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-2 font-semibold text-[#141915]">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#D97706]" />
-                    Chaat by iD ({chaatPct}%)
-                  </span>
-                  <span className="tabular-nums font-bold text-[#141915]">
-                    ₹{analytics.chaatRev.toLocaleString('en-IN')}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 border-t border-[#F0F1EE] pt-4">
-              <div className="rounded-xl bg-[#F8F9F7] p-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#5A655D]">
-                  <Receipt className="h-3.5 w-3.5 text-[#2E5D2C]" />
-                  Avg. Order
-                </div>
-                <p className="tabular-nums mt-1 text-xl font-extrabold text-[#141915]">
-                  ₹{analytics.avgOrderValue}
-                </p>
-              </div>
-              <div className="rounded-xl bg-[#FFFBEB] p-3">
-                <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#92400E]">
-                  <Award className="h-3.5 w-3.5 text-[#D97706]" />
-                  Loyalty Bills
-                </div>
-                <p className="tabular-nums mt-1 text-xl font-extrabold text-[#92400E]">
-                  {analytics.loyaltyBills}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECTION 3: CATEGORY SALES & TOP SELLING DISHES */}
-        <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {/* Category Breakdown */}
-          <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-            <div className="mb-4 flex items-center justify-between">
-              <div>
-                <h3 className="font-display text-lg font-bold tracking-tight text-[#141915]">
-                  Sales by Category
-                </h3>
-                <p className="text-xs text-[#5A655D]">Item volume &amp; revenue share</p>
-              </div>
-              <TrendingUp className="h-4 w-4 text-[#2E5D2C]" />
-            </div>
-
-            <div className="space-y-3.5">
-              {analytics.categories.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#8A948D]">
-                  No category sales recorded in this period yet.
-                </p>
-              ) : (
-                analytics.categories.map((cat) => {
-                  const maxRev = Math.max(1, analytics.categories[0]?.revenue ?? 1);
-                  const pct = Math.max(6, Math.round((cat.revenue / maxRev) * 100));
-                  return (
-                    <div key={cat.category}>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-semibold text-[#141915]">
-                          {cat.category}{' '}
-                          <span className="font-normal text-[#8A948D]">
-                            ({cat.itemsSold} sold)
-                          </span>
-                        </span>
-                        <span className="tabular-nums font-bold text-[#141915]">
-                          ₹{cat.revenue.toLocaleString('en-IN')}
+                  {/* Right Hairline-Divided 3-Column Metrics */}
+                  <div className="grid grid-cols-1 divide-y divide-[#EFE8DC] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                    <div className="flex flex-col justify-between p-6">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#635E55]">Customers In</span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EAF2E4] text-[#1E4428]">
+                          <LogIn className="h-4 w-4" />
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F3F4F2]">
-                        <div
-                          style={{ width: `${pct}%` }}
-                          className={`h-full rounded-full transition-all duration-500 ${
-                            cat.source === 'chaat' ? 'bg-[#D97706]' : 'bg-[#2E5D2C]'
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </div>
-
-          {/* Top Dishes Leaderboard */}
-          <div className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-            <h3 className="font-display text-lg font-bold tracking-tight text-[#141915]">
-              Top Selling Dishes
-            </h3>
-            <p className="mb-4 text-xs text-[#5A655D]">Best performers across iD &amp; Chaat</p>
-
-            <div className="divide-y divide-[#F0F1EE]">
-              {analytics.topDishes.length === 0 ? (
-                <p className="py-8 text-center text-xs text-[#8A948D]">
-                  No dishes ordered in this period yet.
-                </p>
-              ) : (
-                analytics.topDishes.map((dish, idx) => (
-                  <div key={dish.itemId} className="flex items-center justify-between gap-3 py-2.5">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <span className="tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#F3F4F2] text-[11px] font-bold text-[#5A655D]">
-                        {idx + 1}
-                      </span>
-                      <img
-                        src={dish.image}
-                        alt={dish.name}
-                        className="h-10 w-12 shrink-0 rounded-xl bg-[#F3F4F2] object-cover"
-                      />
-                      <div className="min-w-0">
-                        <p className="truncate text-xs font-semibold text-[#141915]">{dish.name}</p>
-                        <p className="text-[11px] text-[#8A948D]">
-                          {dish.category} · {dish.units} orders
+                      <div className="mt-4">
+                        <p className="tabular-nums text-3xl font-extrabold tracking-tight text-[#1A1A18]">
+                          {analytics.customersIn}
+                        </p>
+                        <p className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-[#928B7E]">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
+                          Across {analytics.occupiedTables} active tables
                         </p>
                       </div>
                     </div>
-                    <span className="tabular-nums shrink-0 text-xs font-bold text-[#141915]">
-                      ₹{dish.revenue.toLocaleString('en-IN')}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </section>
 
-        {/* SECTION 4: CUSTOMERS IN / OUT LOG TABLE */}
-        <section className="rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
-          <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h3 className="font-display text-lg font-bold tracking-tight text-[#141915]">
-                Customer Dining Log
-              </h3>
-              <p className="text-xs text-[#5A655D]">
-                Live guest check-ins, active seated tables, and checked-out bills
-              </p>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px] text-left text-xs">
-              <thead>
-                <tr className="bg-[#F8F9F7] text-[10px] font-bold uppercase tracking-wider text-[#5A655D]">
-                  <th className="rounded-l-lg py-2.5 pl-3 pr-3">Table</th>
-                  <th className="py-2.5 px-3">Guest</th>
-                  <th className="py-2.5 px-3">Guests In</th>
-                  <th className="py-2.5 px-3">Check-In</th>
-                  <th className="py-2.5 px-3">Check-Out</th>
-                  <th className="py-2.5 px-3">Duration</th>
-                  <th className="py-2.5 px-3">Orders</th>
-                  <th className="rounded-r-lg py-2.5 pl-3 pr-3 text-right">Bill Total</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#F0F1EE]">
-                {analytics.activityRows.map((row) => (
-                  <tr key={row.id} className="transition hover:bg-[#F8F9F7]">
-                    <td className="py-3 pl-3 pr-3 font-bold text-[#141915]">
-                      Table {row.tableNumber}
-                    </td>
-                    <td className="py-3 px-3 font-medium text-[#141915]">
-                      {row.customerName}
-                    </td>
-                    <td className="py-3 px-3 tabular-nums text-[#5A655D]">{row.guestCount}</td>
-                    <td className="py-3 px-3 tabular-nums text-[#5A655D]">
-                      {row.checkInLabel}
-                    </td>
-                    <td className="py-3 px-3">
-                      {row.isIn ? (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E5] px-2.5 py-0.5 text-[10px] font-bold text-[#2E5D2C]">
-                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
-                          Dining Now
+                    <div className="flex flex-col justify-between p-6">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#635E55]">Customers Out</span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#1D4ED8]">
+                          <LogOut className="h-4 w-4" />
                         </span>
-                      ) : (
-                        <span className="tabular-nums text-[#5A655D]">{row.checkOutLabel}</span>
-                      )}
-                    </td>
-                    <td className="py-3 px-3 tabular-nums text-[#5A655D]">
-                      {row.durationMins}m
-                    </td>
-                    <td className="py-3 px-3 tabular-nums text-[#5A655D]">{row.orderCount}</td>
-                    <td className="py-3 pl-3 pr-3 text-right tabular-nums font-bold text-[#141915]">
-                      ₹{row.totalSpent.toLocaleString('en-IN')}
-                    </td>
-                  </tr>
-                ))}
-                {analytics.activityRows.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="py-10 text-center text-[#8A948D]">
-                      No dining sessions recorded in this period yet.
-                    </td>
-                  </tr>
+                      </div>
+                      <div className="mt-4">
+                        <p className="tabular-nums text-3xl font-extrabold tracking-tight text-[#1A1A18]">
+                          {analytics.customersOut}
+                        </p>
+                        <p className="mt-1 text-[11px] font-medium text-[#928B7E]">
+                          Completed dining sessions
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col justify-between p-6">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-semibold text-[#635E55]">Total Footfall</span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#F9F2E3] text-[#B5883B]">
+                          <Users className="h-4 w-4" />
+                        </span>
+                      </div>
+                      <div className="mt-4">
+                        <p className="tabular-nums text-3xl font-extrabold tracking-tight text-[#1A1A18]">
+                          {analytics.totalFootfall}
+                        </p>
+                        <p className="mt-1 text-[11px] font-medium text-[#928B7E]">
+                          Avg. stay {analytics.avgDurationMins} mins
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live 12-Table Occupancy Pulse */}
+                {timeframe === 'today' && (
+                  <div className="mt-4 rounded-2xl border border-[#E7DFD1] bg-white p-4 shadow-[0_2px_10px_rgba(18,38,26,0.03)]">
+                    <div className="mb-3 flex items-center justify-between">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
+                        Live Table Occupancy
+                      </p>
+                      <span className="text-[11px] font-semibold text-[#635E55]">
+                        {analytics.occupiedTables} / {tables.length} seated
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-12">
+                      {tables.map((t) => {
+                        const ses = sessions.find(
+                          (s) => s.tableNumber === t.number && s.status === 'in'
+                        );
+                        return (
+                          <div
+                            key={t.number}
+                            className={`relative rounded-xl border px-2 py-2.5 text-center transition ${
+                              ses
+                                ? 'border-[#CFE0C5] bg-[#EAF2E4]'
+                                : 'border-[#EDE6D8] bg-[#FAF7F2]'
+                            }`}
+                          >
+                            {ses && (
+                              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#B5883B]" />
+                            )}
+                            <p className="text-xs font-bold text-[#1A1A18]">T-{t.number}</p>
+                            <p
+                              className={`mt-0.5 text-[10px] font-semibold ${
+                                ses ? 'text-[#1E4428]' : 'text-[#928B7E]'
+                              }`}
+                            >
+                              {ses ? `${ses.guestCount} In` : 'Open'}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
                 )}
-              </tbody>
-            </table>
-          </div>
-        </section>
-        </>
-        )}
-      </main>
+              </section>
+
+              {/* SECTION 2: SALES REPORT CHARTS & BRAND SPLIT */}
+              <section id="revenue-trend" className="scroll-mt-24 grid grid-cols-1 gap-4 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                  <HourlySalesChart data={analytics.hourly} />
+                </div>
+
+                {/* Brand Split & Loyalty KPIs */}
+                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
+                      Brand Mix
+                    </p>
+                    <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
+                      Revenue by Brand
+                    </h3>
+                    <p className="text-xs text-[#635E55]">iD Main Menu vs Chaat by iD</p>
+
+                    <div className="mt-5 flex h-3 w-full overflow-hidden rounded-full bg-[#F2ECE1]">
+                      <div
+                        style={{ width: `${idMainPct}%` }}
+                        className="bg-[#1E4428] transition-all"
+                      />
+                      <div
+                        style={{ width: `${chaatPct}%` }}
+                        className="bg-[#B5883B] transition-all"
+                      />
+                    </div>
+
+                    <div className="mt-4 space-y-2.5 text-xs">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 font-semibold text-[#1A1A18]">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#1E4428]" />
+                          iD Main ({idMainPct}%)
+                        </span>
+                        <span className="tabular-nums font-bold text-[#12261A]">
+                          ₹{analytics.idMainRev.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex items-center gap-2 font-semibold text-[#1A1A18]">
+                          <span className="h-2.5 w-2.5 rounded-full bg-[#B5883B]" />
+                          Chaat by iD ({chaatPct}%)
+                        </span>
+                        <span className="tabular-nums font-bold text-[#12261A]">
+                          ₹{analytics.chaatRev.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 border-t border-[#EFE8DC] pt-4">
+                    <div className="rounded-xl bg-[#FAF7F2] p-3">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#635E55]">
+                        <Receipt className="h-3.5 w-3.5 text-[#1E4428]" />
+                        Avg. Order
+                      </div>
+                      <p className="font-display tabular-nums mt-1 text-2xl font-bold text-[#12261A]">
+                        ₹{analytics.avgOrderValue}
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-[#E7D4AD] bg-[#F9F2E3] p-3">
+                      <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#8B6422]">
+                        <Award className="h-3.5 w-3.5 text-[#B5883B]" />
+                        Loyalty Bills
+                      </div>
+                      <p className="font-display tabular-nums mt-1 text-2xl font-bold text-[#8B6422]">
+                        {analytics.loyaltyBills}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* SECTION 3: CATEGORY SALES & TOP SELLING DISHES */}
+              <section id="menu-performance" className="scroll-mt-24 grid grid-cols-1 gap-4 lg:grid-cols-2">
+                {/* Category Breakdown */}
+                <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+                  <div className="mb-4 flex items-center justify-between">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
+                        Categories
+                      </p>
+                      <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
+                        Sales by Category
+                      </h3>
+                      <p className="text-xs text-[#635E55]">Item volume &amp; revenue share</p>
+                    </div>
+                    <TrendingUp className="h-4 w-4 text-[#B5883B]" />
+                  </div>
+
+                  <div className="space-y-3.5">
+                    {analytics.categories.length === 0 ? (
+                      <p className="py-8 text-center text-xs text-[#928B7E]">
+                        No category sales recorded in this period yet.
+                      </p>
+                    ) : (
+                      analytics.categories.map((cat) => {
+                        const maxRev = Math.max(1, analytics.categories[0]?.revenue ?? 1);
+                        const pct = Math.max(6, Math.round((cat.revenue / maxRev) * 100));
+                        return (
+                          <div key={cat.category}>
+                            <div className="flex items-center justify-between text-xs">
+                              <span className="font-semibold text-[#1A1A18]">
+                                {cat.category}{' '}
+                                <span className="font-normal text-[#928B7E]">
+                                  ({cat.itemsSold} sold)
+                                </span>
+                              </span>
+                              <span className="tabular-nums font-bold text-[#12261A]">
+                                ₹{cat.revenue.toLocaleString('en-IN')}
+                              </span>
+                            </div>
+                            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#F2ECE1]">
+                              <div
+                                style={{ width: `${pct}%` }}
+                                className={`h-full rounded-full transition-all duration-500 ${
+                                  cat.source === 'chaat' ? 'bg-[#B5883B]' : 'bg-[#1E4428]'
+                                }`}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                {/* Top Dishes Leaderboard */}
+                <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
+                    Leaderboard
+                  </p>
+                  <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
+                    Top Selling Dishes
+                  </h3>
+                  <p className="mb-4 text-xs text-[#635E55]">Best performers across iD &amp; Chaat</p>
+
+                  <div className="divide-y divide-[#EFE8DC]">
+                    {analytics.topDishes.length === 0 ? (
+                      <p className="py-8 text-center text-xs text-[#928B7E]">
+                        No dishes ordered in this period yet.
+                      </p>
+                    ) : (
+                      analytics.topDishes.map((dish, idx) => (
+                        <div
+                          key={dish.itemId}
+                          className="flex items-center justify-between gap-3 py-2.5"
+                        >
+                          <div className="flex min-w-0 items-center gap-3">
+                            <span
+                              className={`tabular-nums flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                                idx < 3
+                                  ? 'bg-[#F9F2E3] text-[#8B6422] ring-1 ring-[#E7D4AD]'
+                                  : 'bg-[#F2ECE1] text-[#635E55]'
+                              }`}
+                            >
+                              {idx + 1}
+                            </span>
+                            <img
+                              src={dish.image}
+                              alt={dish.name}
+                              className="h-10 w-12 shrink-0 rounded-xl bg-[#F2ECE1] object-cover ring-1 ring-black/[0.04]"
+                            />
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-[#1A1A18]">
+                                {dish.name}
+                              </p>
+                              <p className="text-[11px] text-[#928B7E]">
+                                {dish.category} · {dish.units} orders
+                              </p>
+                            </div>
+                          </div>
+                          <span className="tabular-nums shrink-0 text-xs font-bold text-[#12261A]">
+                            ₹{dish.revenue.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </section>
+
+              {/* SECTION 4: CUSTOMERS IN / OUT LOG TABLE */}
+              <section
+                id="dining-log"
+                className="scroll-mt-24 rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
+                      Session Ledger
+                    </p>
+                    <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
+                      Customer Dining Log
+                    </h3>
+                    <p className="text-xs text-[#635E55]">
+                      Live guest check-ins, active seated tables, and checked-out bills
+                    </p>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[640px] text-left text-xs">
+                    <thead>
+                      <tr className="bg-[#F5F0E6] text-[10px] font-bold uppercase tracking-wider text-[#635E55]">
+                        <th className="rounded-l-lg py-2.5 pl-3 pr-3">Table</th>
+                        <th className="py-2.5 px-3">Guest</th>
+                        <th className="py-2.5 px-3">Guests In</th>
+                        <th className="py-2.5 px-3">Check-In</th>
+                        <th className="py-2.5 px-3">Check-Out</th>
+                        <th className="py-2.5 px-3">Duration</th>
+                        <th className="py-2.5 px-3">Orders</th>
+                        <th className="rounded-r-lg py-2.5 pl-3 pr-3 text-right">Bill Total</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#EFE8DC]">
+                      {analytics.activityRows.map((row) => (
+                        <tr key={row.id} className="transition hover:bg-[#FAF7F2]">
+                          <td className="py-3 pl-3 pr-3 font-bold text-[#1A1A18]">
+                            Table {row.tableNumber}
+                          </td>
+                          <td className="py-3 px-3 font-medium text-[#1A1A18]">
+                            {row.customerName}
+                          </td>
+                          <td className="py-3 px-3 tabular-nums text-[#635E55]">
+                            {row.guestCount}
+                          </td>
+                          <td className="py-3 px-3 tabular-nums text-[#635E55]">
+                            {row.checkInLabel}
+                          </td>
+                          <td className="py-3 px-3">
+                            {row.isIn ? (
+                              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAF2E4] px-2.5 py-0.5 text-[10px] font-bold text-[#1E4428]">
+                                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
+                                Dining Now
+                              </span>
+                            ) : (
+                              <span className="tabular-nums text-[#635E55]">
+                                {row.checkOutLabel}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-3 px-3 tabular-nums text-[#635E55]">
+                            {row.durationMins}m
+                          </td>
+                          <td className="py-3 px-3 tabular-nums text-[#635E55]">
+                            {row.orderCount}
+                          </td>
+                          <td className="py-3 pl-3 pr-3 text-right tabular-nums font-bold text-[#12261A]">
+                            ₹{row.totalSpent.toLocaleString('en-IN')}
+                          </td>
+                        </tr>
+                      ))}
+                      {analytics.activityRows.length === 0 && (
+                        <tr>
+                          <td colSpan={8} className="py-10 text-center text-[#928B7E]">
+                            No dining sessions recorded in this period yet.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+            </>
+          )}
+        </main>
+      </div>
     </div>
   );
 }

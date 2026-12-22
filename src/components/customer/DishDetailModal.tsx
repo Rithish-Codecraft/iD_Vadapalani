@@ -38,65 +38,65 @@ export function DishDetailModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[3px] sm:items-center sm:p-4">
-      <div className="animate-sheet-up w-full max-w-lg overflow-hidden rounded-t-3xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.28)] sm:rounded-3xl">
-        <div className="relative aspect-[16/10] w-full bg-[#F3F4F2]">
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-[#0D1A12]/60 p-0 backdrop-blur-[4px] sm:items-center sm:p-4">
+      <div className="animate-sheet-up w-full max-w-lg overflow-hidden rounded-t-3xl border border-[#E7DFD1] bg-[#FAF7F2] shadow-[0_24px_60px_rgba(18,38,26,0.3)] sm:rounded-3xl">
+        <div className="relative aspect-[16/10] w-full bg-[#F2ECE1]">
           <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1A12]/65 via-transparent to-[#0D1A12]/20" />
           <button
             type="button"
             onClick={onClose}
             aria-label="Close dish preview"
-            className="absolute right-3.5 top-3.5 rounded-full bg-white/95 p-2 text-[#141915] shadow-md transition hover:scale-105 hover:bg-white cursor-pointer"
+            className="absolute right-3.5 top-3.5 rounded-full bg-[#FAF7F2]/95 p-2 text-[#12261A] shadow-md transition hover:scale-105 hover:bg-white cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="absolute bottom-3.5 left-4 flex items-center gap-2">
-            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-[#141915] backdrop-blur-sm">
+            <span className="rounded-full bg-[#FAF7F2]/92 px-2.5 py-1 text-[11px] font-semibold text-[#12261A] backdrop-blur-sm">
               {item.category}
             </span>
             {item.isSignature && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-[#D97706] px-2.5 py-1 text-[11px] font-bold text-white">
-                <Star className="h-3 w-3 fill-white text-white" />
-                Bestseller
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#12261A]/85 px-2.5 py-1 text-[11px] font-bold text-[#E8CA82] ring-1 ring-[#D4A853]/45 backdrop-blur-sm">
+                <Star className="h-3 w-3 fill-[#D4A853] text-[#D4A853]" />
+                Signature
               </span>
             )}
           </div>
         </div>
 
-        <div className="p-5 sm:p-6">
+        <div className="bg-white p-5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] border border-[#2E5D2C]">
-                  <span className="h-2 w-2 rounded-full bg-[#2E5D2C]" />
+                <span className="inline-flex h-4 w-4 items-center justify-center rounded-[3px] border border-[#1E4428]">
+                  <span className="h-2 w-2 rounded-full bg-[#1E4428]" />
                 </span>
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#5A655D]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#9A712B]">
                   {isChaat ? 'Chaat by iD' : 'iD Vadapalani'}
                 </span>
                 {item.spiceLevel && (
-                  <span className="inline-flex items-center gap-0.5 rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-semibold text-[#92400E]">
+                  <span className="inline-flex items-center gap-0.5 rounded-full border border-[#E7D4AD] bg-[#F9F2E3] px-2 py-0.5 text-[10px] font-semibold text-[#8B6422]">
                     <Flame className="h-2.5 w-2.5" />
                     {SPICE_LABELS[item.spiceLevel]}
                   </span>
                 )}
               </div>
-              <h2 className="font-display mt-2 text-2xl font-bold leading-tight text-[#141915]">
+              <h2 className="font-display mt-2 text-3xl font-bold leading-tight text-[#1A1A18]">
                 {item.name}
               </h2>
               {item.shortDesc && (
-                <p className="mt-1 text-xs font-medium text-[#5A655D]">{item.shortDesc}</p>
+                <p className="mt-1 text-xs font-medium text-[#635E55]">{item.shortDesc}</p>
               )}
             </div>
-            <span className="tabular-nums shrink-0 text-2xl font-extrabold tracking-tight text-[#141915]">
+            <span className="font-display tabular-nums shrink-0 text-3xl font-bold tracking-tight text-[#12261A]">
               ₹{total}
             </span>
           </div>
 
           {item.addons && item.addons.length > 0 && (
-            <div className="mt-5 border-t border-[#F0F1EE] pt-4">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-[#5A655D]">
+            <div className="mt-5 border-t border-[#EFE8DC] pt-4">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#635E55]">
                 Customize Add-ons
               </p>
               <div className="mt-2.5 flex flex-wrap gap-2">
@@ -110,8 +110,8 @@ export function DishDetailModal({
                       onClick={() => toggleAddon(addon)}
                       className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                         active
-                          ? 'border-[#2E5D2C] bg-[#2E5D2C] text-white shadow-xs'
-                          : 'border-black/[0.08] bg-[#F8F9F7] text-[#141915] hover:border-[#2E5D2C]/40 hover:bg-[#EDF6E5]'
+                          ? 'border-[#12261A] bg-[#12261A] text-[#FAF7F2] shadow-xs'
+                          : 'border-[#E2D8C8] bg-[#FAF7F2] text-[#1A1A18] hover:border-[#B5883B]/55 hover:bg-[#F9F2E3]/70'
                       } disabled:cursor-not-allowed`}
                     >
                       {active ? '✓ ' : '+ '}
@@ -132,13 +132,13 @@ export function DishDetailModal({
                   setSelectedAddons([]);
                   onClose();
                 }}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#2E5D2C] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(46,93,44,0.25)] transition hover:bg-[#1B3B1A] active:scale-[0.99] cursor-pointer"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#12261A] py-3.5 text-sm font-bold text-[#FAF7F2] shadow-[0_8px_22px_rgba(18,38,26,0.28)] ring-1 ring-[#B5883B]/40 transition hover:bg-[#1E4428] active:scale-[0.99] cursor-pointer"
               >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-4 w-4 text-[#E5C57B]" />
                 Add to Order · ₹{total}
               </button>
             ) : (
-              <div className="rounded-full bg-[#F3F4F2] py-3 text-center text-xs font-semibold text-[#5A655D]">
+              <div className="rounded-full bg-[#F2ECE1] py-3 text-center text-xs font-semibold text-[#635E55]">
                 Closed - Open in {durationToOpen}
               </div>
             )}
