@@ -455,11 +455,11 @@ export function CustomerApp() {
         </div>
       )}
 
-      {/* 1. Frosted Warm Ivory Hospitality Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E7DFD1] bg-[#FAF7F2]/92 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
+      {/* 1. Frosted Warm Ivory Hospitality Header (exact 60px height) */}
+      <header className="sticky top-0 z-40 border-b border-[#12261A]/[0.07] bg-[#FAF7F2]/92 backdrop-blur-xl">
+        <div className="mx-auto flex h-[60px] max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-[#12261A] px-1.5 shadow-xs ring-1 ring-[#B5883B]/40">
+            <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-[#12261A] px-1.5 shadow-xs ring-1 ring-[#B5883B]/45">
               <img
                 src="/images/id-logo-white.png?v=2"
                 alt={settings.name}
@@ -468,7 +468,7 @@ export function CustomerApp() {
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-display truncate text-lg font-bold tracking-tight text-[#1A1A18]">
+                <span className="font-display truncate text-[17px] font-semibold tracking-[-0.02em] text-[#181A17]">
                   iD Vadapalani
                 </span>
                 <span
@@ -478,8 +478,8 @@ export function CustomerApp() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#1E4428]" />
                 </span>
               </div>
-              <p className="truncate text-[11px] font-medium text-[#635E55]">
-                Nexus Vijaya Mall · Pure Veg
+              <p className="truncate text-[10.5px] font-medium text-[#635E55]">
+                Pure Veg · Nexus Vijaya Mall
               </p>
             </div>
           </div>
@@ -487,11 +487,11 @@ export function CustomerApp() {
           <button
             type="button"
             onClick={() => setBookingModalOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#DFD6C5] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#12261A] shadow-[0_1px_3px_rgba(18,38,26,0.06)] transition hover:border-[#B5883B]/60 hover:bg-[#F9F2E3]/60 cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#12261A]/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#12261A] shadow-[0_1px_3px_rgba(18,38,26,0.06)] transition hover:border-[#B5883B]/55 hover:bg-[#F9F2E3]/55 cursor-pointer"
           >
             <UtensilsCrossed className="h-3.5 w-3.5 text-[#B5883B]" />
             <span>
-              Table {tableNumber} · {guestCount}G
+              Table {tableNumber} · {guestCount} Guests
             </span>
           </button>
         </div>
@@ -511,58 +511,96 @@ export function CustomerApp() {
         )}
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 pt-4">
-        {/* Full-Bleed Cinematic Editorial Hero Banner on Category Landing */}
-        {showCategoryShowcase && !initialLoading && (
-          <div className="animate-fade-in relative mb-5 min-h-[248px] overflow-hidden rounded-3xl border border-[#12261A]/15 bg-[#12261A] shadow-[0_18px_44px_rgba(18,38,26,0.18)] sm:min-h-[296px]">
+      {/* Full-Bleed Edge-to-Edge Cinematic Editorial Hero Section */}
+      {showCategoryShowcase && !initialLoading && (
+        <>
+          <section className="animate-fade-in relative min-h-[340px] w-full overflow-hidden bg-[#0E1D14] sm:min-h-[410px]">
             <img
               src="/images/hero-banner.jpg"
               alt="iD Vadapalani South Indian culinary spread"
-              className="absolute inset-0 h-full w-full object-cover object-right"
+              className="absolute inset-0 h-full w-full object-cover object-center sm:object-right"
             />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0D1A12]/96 via-[#0D1A12]/78 to-[#0D1A12]/15" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1A12]/75 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0B1710]/94 via-[#0B1710]/70 to-[#0B1710]/15" />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1710]/70 via-transparent to-transparent" />
 
-            <div className="relative z-10 flex h-full min-h-[248px] max-w-lg flex-col justify-between p-6 sm:min-h-[296px] sm:p-8">
+            <div className="relative z-10 mx-auto flex h-full min-h-[340px] max-w-5xl flex-col justify-between px-4 py-8 sm:min-h-[410px] sm:px-6 sm:py-11">
               <div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-[#0E1D14]/70 px-3 py-1 text-[11px] font-semibold text-[#FAF7F2] ring-1 ring-white/15 backdrop-blur-md">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
+                  {shopOpen ? 'Kitchen Open · 10 AM – 11 PM' : `Opens in ${durationToOpen}`}
+                </div>
+              </div>
+
+              <div className="my-6 max-w-xl">
                 <div className="inline-flex items-center gap-2.5">
-                  <span className="h-px w-6 bg-[#D4A853]" />
-                  <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#DFBE78]">
+                  <span className="h-px w-7 bg-[#D4A853]" />
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.22em] text-[#DFBE78]">
                     Nexus Vijaya Mall · Chennai
                   </span>
                 </div>
-                <h1 className="font-display mt-3 text-4xl font-semibold leading-[1.02] tracking-tight text-[#FAF7F2] sm:text-5xl">
+                <h1 className="font-display mt-3 text-[42px] font-semibold leading-[1.02] tracking-[-0.02em] text-[#FAF7F2] sm:text-[56px]">
                   Everyday{' '}
-                  <span className="font-medium italic text-[#E5C57B]">Soulfull</span>
+                  <span className="font-normal italic text-[#E5C57B]">Soulfull</span>
                 </h1>
-                <p className="mt-2.5 max-w-sm text-xs leading-relaxed text-[#E6DFD1]/90 sm:text-[13px]">
-                  Heritage South Indian tiffins &amp; Chaat by iD — freshly prepared for Table{' '}
+                <p className="mt-3 max-w-md text-[13px] leading-relaxed text-[#E5DEC9]/88 sm:text-sm">
+                  Heritage South Indian tiffins &amp; Chaat by iD — prepared fresh to order for Table{' '}
                   {tableNumber}.
                 </p>
               </div>
 
-              <div className="mt-5 flex flex-wrap items-center gap-2">
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#12261A]/75 px-3 py-1.5 text-[11px] font-semibold text-[#FAF7F2] ring-1 ring-white/15 backdrop-blur-md">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
-                  {shopOpen ? 'Kitchen Open · 10 AM – 11 PM' : `Opens in ${durationToOpen}`}
-                </div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#B5883B]/20 px-3 py-1.5 text-[11px] font-semibold text-[#F6DFAC] ring-1 ring-[#D4A853]/45 backdrop-blur-md">
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    document
+                      .getElementById('menu-controls')
+                      ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="inline-flex items-center gap-2 rounded-full bg-[#FAF7F2] px-5 py-2.5 text-xs font-bold text-[#12261A] shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition hover:bg-white cursor-pointer"
+                >
+                  Explore Menu ↓
+                </button>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-[#B5883B]/18 px-3.5 py-2 text-[11px] font-semibold text-[#F6DFAC] ring-1 ring-[#D4A853]/45 backdrop-blur-md">
                   <Award className="h-3.5 w-3.5 text-[#E5C57B]" />
-                  Loyalty Rewards &gt; ₹{settings.loyaltyMinBill}
+                  Loyalty Rewards on bills &gt; ₹{settings.loyaltyMinBill}
                 </div>
               </div>
             </div>
-          </div>
-        )}
+          </section>
 
+          {/* Architectural Heritage Trust Strip */}
+          <div className="border-b border-[#12261A]/[0.07] bg-white/85">
+            <div className="mx-auto grid max-w-5xl grid-cols-2 divide-x divide-y divide-[#12261A]/[0.06] sm:grid-cols-4 sm:divide-y-0">
+              {[
+                { label: '100% Pure Vegetarian', sub: 'Dedicated veg kitchen' },
+                { label: 'Freshly Ground Batters', sub: 'Fermented daily in-house' },
+                { label: 'Prepared to Order', sub: 'Hot off the tawa' },
+                { label: 'Direct Table Service', sub: `Serving Table ${tableNumber}` },
+              ].map((pillar) => (
+                <div key={pillar.label} className="px-4 py-3.5 text-center sm:px-5">
+                  <p className="text-[11.5px] font-bold tracking-[-0.01em] text-[#181A17]">
+                    {pillar.label}
+                  </p>
+                  <p className="mt-0.5 text-[10.5px] font-medium text-[#635E55]">{pillar.sub}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+
+      <div className="mx-auto max-w-5xl px-4 pt-4 sm:px-6">
         {/* Live Orders for This Table */}
         <OrderTracker tableNumber={tableNumber} orders={tableOrders} />
 
         {/* 2. Warm Frosted Ivory Sticky Search, Source Switch & Filter Chips */}
-        <div className="sticky top-[57px] z-30 -mx-4 border-b border-[#E7DFD1] bg-[#FAF7F2]/94 px-4 py-2.5 backdrop-blur-xl">
+        <div
+          id="menu-controls"
+          className="sticky top-[60px] z-30 -mx-4 scroll-mt-[60px] border-b border-[#12261A]/[0.07] bg-[#FAF7F2]/95 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6"
+        >
           {/* Category Back Bar when inside a category */}
           {selectedCategory !== null && (
-            <div className="mb-2 flex items-center justify-between gap-2">
+            <div className="mb-2.5 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={() => {
@@ -570,19 +608,19 @@ export function CustomerApp() {
                   setSearch('');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD6C5] bg-white px-3 py-1 text-xs font-semibold text-[#12261A] shadow-[0_1px_2px_rgba(18,38,26,0.04)] transition hover:border-[#B5883B]/50 hover:bg-[#F9F2E3]/70 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#12261A]/12 bg-white px-3.5 py-1 text-xs font-semibold text-[#12261A] shadow-[0_1px_2px_rgba(18,38,26,0.04)] transition hover:border-[#B5883B]/50 hover:bg-[#F9F2E3]/70 cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Categories
+                All Courses
               </button>
-              <span className="font-display text-lg font-bold text-[#1A1A18]">
+              <span className="font-display text-lg font-semibold tracking-[-0.015em] text-[#181A17]">
                 {selectedCategory}
               </span>
             </div>
           )}
 
           {/* Row 1: Search + South Indian | Chaat Segmented Control */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative min-w-[180px] flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#928B7E]" />
               <input
@@ -592,13 +630,13 @@ export function CustomerApp() {
                 placeholder={
                   selectedCategory ? `Search ${selectedCategory}...` : 'Search idli, dosa, chaat...'
                 }
-                className="w-full rounded-full border border-[#E2D8C8] bg-white py-2 pl-9 pr-8 text-xs font-medium text-[#1A1A18] placeholder:text-[#928B7E] shadow-[0_1px_2px_rgba(18,38,26,0.03)] focus:border-[#B5883B]/60 focus:outline-none focus:ring-2 focus:ring-[#B5883B]/15 transition"
+                className="w-full rounded-full border border-[#12261A]/10 bg-white py-2.5 pl-9 pr-8 text-xs font-medium text-[#181A17] placeholder:text-[#928B7E] shadow-[0_1px_2px_rgba(18,38,26,0.04)] focus:border-[#B5883B]/60 focus:outline-none focus:ring-2 focus:ring-[#B5883B]/15 transition"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#928B7E] hover:text-[#1A1A18] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#928B7E] hover:text-[#181A17] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -622,12 +660,12 @@ export function CustomerApp() {
                       setSourceFilter(opt.id);
                       setSelectedCategory(null);
                     }}
-                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                    className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
                       active
                         ? opt.id === 'chaat'
                           ? 'bg-[#B45309] text-white shadow-xs'
                           : 'bg-white text-[#12261A] shadow-xs'
-                        : 'text-[#635E55] hover:text-[#1A1A18]'
+                        : 'text-[#635E55] hover:text-[#181A17]'
                     }`}
                   >
                     {opt.label}
@@ -638,7 +676,7 @@ export function CustomerApp() {
           </div>
 
           {/* Row 2: Clean Quick-Filter Chips OR Category Quick-Switch Strip */}
-          <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <div className="no-scrollbar mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {selectedCategory !== null ? (
               categorySummaries.map((cat) => {
                 const active = selectedCategory === cat.name;
@@ -653,7 +691,7 @@ export function CustomerApp() {
                     className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                       active
                         ? 'bg-[#12261A] text-[#FAF7F2] shadow-xs'
-                        : 'border border-[#E2D8C8] bg-white text-[#635E55] hover:text-[#1A1A18]'
+                        : 'border border-[#12261A]/10 bg-white text-[#635E55] hover:text-[#181A17]'
                     }`}
                   >
                     {cat.name}
@@ -670,7 +708,7 @@ export function CustomerApp() {
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                     quickFilter === 'bestseller'
                       ? 'bg-[#12261A] text-[#FAF7F2] shadow-xs'
-                      : 'border border-[#E2D8C8] bg-white text-[#1A1A18] hover:bg-[#F2ECE1]'
+                      : 'border border-[#12261A]/10 bg-white text-[#181A17] hover:bg-[#F2ECE1]'
                   }`}
                 >
                   <Star
@@ -690,7 +728,7 @@ export function CustomerApp() {
                   className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                     quickFilter === 'under120'
                       ? 'bg-[#12261A] text-[#FAF7F2] shadow-xs'
-                      : 'border border-[#E2D8C8] bg-white text-[#1A1A18] hover:bg-[#F2ECE1]'
+                      : 'border border-[#12261A]/10 bg-white text-[#181A17] hover:bg-[#F2ECE1]'
                   }`}
                 >
                   Under ₹120
@@ -701,7 +739,7 @@ export function CustomerApp() {
                   className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                     quickFilter === 'combos'
                       ? 'bg-[#12261A] text-[#FAF7F2] shadow-xs'
-                      : 'border border-[#E2D8C8] bg-white text-[#1A1A18] hover:bg-[#F2ECE1]'
+                      : 'border border-[#12261A]/10 bg-white text-[#181A17] hover:bg-[#F2ECE1]'
                   }`}
                 >
                   <Sparkles
@@ -718,7 +756,7 @@ export function CustomerApp() {
 
         {/* 3. Shimmer Skeleton OR Chef's Signatures + Category Grid OR Dish Cards */}
         {initialLoading ? (
-          <div className="mt-5 space-y-5">
+          <div className="mt-6 space-y-5">
             <div className="skeleton h-52 rounded-3xl" />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
               {Array.from({ length: 6 }).map((_, idx) => (
@@ -728,52 +766,52 @@ export function CustomerApp() {
           </div>
         ) : showCategoryShowcase ? (
           <>
-            {/* Curated Horizontal Chef's Signatures Carousel */}
+            {/* Upgraded Gallery-Grade Chef's Signatures Carousel */}
             {signatureItems.length > 0 && (
-              <section className="mt-5">
-                <div className="mb-3 flex items-end justify-between px-0.5">
+              <section className="mt-6">
+                <div className="mb-3.5 flex items-end justify-between px-0.5">
                   <div>
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#9A712B]">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#9A712B]">
                       House Favorites
                     </p>
-                    <h2 className="font-display mt-0.5 text-2xl font-bold leading-tight tracking-tight text-[#1A1A18]">
+                    <h2 className="font-display mt-0.5 text-[26px] font-semibold leading-tight tracking-[-0.02em] text-[#181A17]">
                       Chef&apos;s Signatures
                     </h2>
                   </div>
-                  <span className="text-xs font-medium text-[#635E55]">
+                  <span className="text-xs font-medium tabular-nums text-[#635E55]">
                     {signatureItems.length} curated
                   </span>
                 </div>
 
-                <div className="no-scrollbar -mx-4 flex snap-x gap-3.5 overflow-x-auto px-4 pb-2">
+                <div className="no-scrollbar -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-3 sm:-mx-6 sm:px-6">
                   {signatureItems.map((item) => {
                     const qty = getItemTotalQty(item.id);
                     return (
                       <article
                         key={item.id}
-                        className="group w-[224px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#E7DFD1] bg-white shadow-[0_4px_18px_rgba(18,38,26,0.05)] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#D4B98A] hover:shadow-[0_12px_28px_rgba(18,38,26,0.1)] sm:w-[244px]"
+                        className="surface-card surface-card-interactive group w-[252px] shrink-0 snap-start overflow-hidden rounded-2xl sm:w-[276px]"
                       >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F2ECE1]">
+                        <div className="relative aspect-[5/4] w-full overflow-hidden bg-[#F2ECE1]">
                           <button
                             type="button"
                             onClick={() => setInspectItem(item)}
                             className="block h-full w-full cursor-pointer"
                           >
                             <img
-                              src={item.image}
+                              src={withDishImageVersion(item.image)}
                               alt={item.name}
                               loading="lazy"
-                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                             />
                           </button>
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0D1A12]/45 via-transparent to-transparent" />
-                          <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#12261A]/85 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#E8CA82] ring-1 ring-[#D4A853]/40 backdrop-blur-sm">
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1710]/40 via-transparent to-transparent" />
+                          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#12261A]/85 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#E8CA82] ring-1 ring-[#D4A853]/40 backdrop-blur-sm">
                             <Star className="h-2.5 w-2.5 fill-[#D4A853] text-[#D4A853]" />
                             Signature
                           </span>
                         </div>
 
-                        <div className="p-3.5">
+                        <div className="p-4">
                           <div className="flex items-center gap-1.5">
                             <span
                               title="100% Pure Vegetarian"
@@ -784,13 +822,13 @@ export function CustomerApp() {
                             <button
                               type="button"
                               onClick={() => setInspectItem(item)}
-                              className="font-display line-clamp-1 text-left text-[17px] font-bold leading-snug text-[#1A1A18] transition hover:text-[#1E4428] cursor-pointer"
+                              className="line-clamp-1 text-left text-[15px] font-bold leading-snug tracking-[-0.015em] text-[#181A17] transition hover:text-[#1E4428] cursor-pointer"
                             >
                               {item.name}
                             </button>
                           </div>
 
-                          <div className="mt-2.5 flex items-center justify-between gap-2">
+                          <div className="mt-3 flex items-center justify-between gap-2">
                             <span className="tabular-nums text-[15px] font-bold text-[#12261A]">
                               ₹{item.price}
                             </span>
@@ -853,13 +891,13 @@ export function CustomerApp() {
             />
           </>
         ) : (
-          <div className="mt-5 space-y-6">
+          <div className="mt-6 space-y-7">
             {groupedSections.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#D7CCB8] bg-white p-10 text-center">
-                <p className="font-display text-xl font-bold text-[#1A1A18]">
+              <div className="surface-card rounded-2xl p-12 text-center">
+                <p className="font-display text-2xl font-semibold text-[#181A17]">
                   No dishes match your filter
                 </p>
-                <p className="mt-1 text-xs text-[#635E55]">
+                <p className="mt-1.5 text-xs text-[#635E55]">
                   Try clearing your search or exploring all categories.
                 </p>
                 <button
@@ -869,19 +907,19 @@ export function CustomerApp() {
                     setQuickFilter(null);
                     setSelectedCategory(null);
                   }}
-                  className="mt-4 rounded-full bg-[#12261A] px-5 py-2 text-xs font-semibold text-[#FAF7F2] transition hover:bg-[#1E4428] cursor-pointer"
+                  className="mt-5 rounded-full bg-[#12261A] px-5 py-2.5 text-xs font-semibold text-[#FAF7F2] transition hover:bg-[#1E4428] cursor-pointer"
                 >
-                  Back to Categories
+                  Back to All Courses
                 </button>
               </div>
             ) : (
               groupedSections.map(([category, items]) => (
                 <section key={category}>
-                  <div className="mb-3 flex items-baseline justify-between border-b border-[#EAE1D2] pb-2 px-0.5">
-                    <h2 className="font-display text-2xl font-bold tracking-tight text-[#1A1A18]">
+                  <div className="mb-3.5 flex items-baseline justify-between border-b border-[#12261A]/[0.08] pb-2 px-0.5">
+                    <h2 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#181A17]">
                       {category}
                     </h2>
-                    <span className="text-xs font-medium text-[#635E55]">
+                    <span className="text-xs font-medium tabular-nums text-[#635E55]">
                       {items.length} {items.length === 1 ? 'dish' : 'dishes'}
                     </span>
                   </div>
@@ -904,6 +942,39 @@ export function CustomerApp() {
           </div>
         )}
       </div>
+
+      {/* Refined Deep Heritage Pine Hospitality Footer */}
+      <footer className="pine-luxury-surface mt-16 border-t border-[#1F3A29] text-[#FAF7F2]">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 px-4 py-10 text-center sm:flex-row sm:px-6 sm:text-left">
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl bg-white/10 px-2 ring-1 ring-[#D4A853]/40">
+              <img
+                src="/images/id-logo-white.png?v=2"
+                alt="iD Vadapalani"
+                className="h-6 w-auto object-contain"
+              />
+            </span>
+            <div>
+              <p className="font-display text-xl font-semibold tracking-[-0.015em] text-[#FAF7F2]">
+                iD Vadapalani · Everyday Soulfull
+              </p>
+              <p className="mt-0.5 text-xs text-[#C7D3C9]/80">
+                Nexus Vijaya Mall, Chennai · Daily 10:00 AM – 11:00 PM · 100% Pure Vegetarian
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 text-[11px] font-semibold text-[#C7D3C9]/75">
+            <a href="/manager" className="transition hover:text-[#E5C57B]">
+              Manager POS
+            </a>
+            <span className="text-white/20">·</span>
+            <a href="/owner" className="transition hover:text-[#E5C57B]">
+              Owner Suite
+            </a>
+          </div>
+        </div>
+      </footer>
 
       {/* Non-Blocking Slide-Up Add-on Cheese Pill */}
       {addonPrompt && shopOpen && (

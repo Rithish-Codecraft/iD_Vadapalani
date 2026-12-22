@@ -449,30 +449,36 @@ export function TableFloorView({
 
       {/* Main 2-Column Workspace: 2D Floor Map + Minimalist Inspector */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_320px]">
-        <ShopFloorCanvas
-          tables={draftTables}
-          sessions={sessions}
-          orders={orders}
-          selectedTableNo={selectedTableNo}
-          statusFilter={editMode ? 'all' : statusFilter}
-          editMode={editMode}
-          snapToGrid={snapToGrid}
-          magneticWallSnap={magneticWallSnap}
-          onSelectTable={setSelectedTableNo}
-          onDragStateChange={(dragging) => {
-            isDraggingRef.current = dragging;
-          }}
-          onMoveTable={(updated) => {
-            localMutationUntilRef.current = Date.now() + 3000;
-            setDraftTables((prev) =>
-              prev.map((t) => (t.number === updated.number ? updated : t))
-            );
-          }}
-          onCommitLayout={(next) => commitTables(next)}
-        />
+        <div className="space-y-2.5">
+          <ShopFloorCanvas
+            tables={draftTables}
+            sessions={sessions}
+            orders={orders}
+            selectedTableNo={selectedTableNo}
+            statusFilter={editMode ? 'all' : statusFilter}
+            editMode={editMode}
+            snapToGrid={snapToGrid}
+            magneticWallSnap={magneticWallSnap}
+            onSelectTable={setSelectedTableNo}
+            onDragStateChange={(dragging) => {
+              isDraggingRef.current = dragging;
+            }}
+            onMoveTable={(updated) => {
+              localMutationUntilRef.current = Date.now() + 3000;
+              setDraftTables((prev) =>
+                prev.map((t) => (t.number === updated.number ? updated : t))
+              );
+            }}
+            onCommitLayout={(next) => commitTables(next)}
+          />
+          <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] font-medium text-[#635E55]">
+            <span>136 m² · Click any table to seat or bill · Switch to Edit Layout to drag &amp; align</span>
+            <span className="tabular-nums text-[#928B7E]">{draftTables.length} tables configured</span>
+          </div>
+        </div>
 
         {/* Right Inspector */}
-        <aside className="h-fit rounded-2xl border border-[#E7DFD1] bg-white p-4 shadow-[0_2px_12px_rgba(18,38,26,0.04)]">
+        <aside className="surface-card h-fit rounded-2xl p-4">
           {!selectedTable ? (
             <div className="space-y-4 py-4 text-center">
               <p className="text-xs font-medium text-[#635E55]">Select a table on the map</p>
@@ -498,7 +504,7 @@ export function TableFloorView({
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#1A1A18]">{selectedTable.label}</h3>
+                  <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#181A17]">{selectedTable.label}</h3>
                   <p className="text-[11px] text-[#635E55]">
                     {selectedTable.rotation.toFixed(1)}°
                     {selectedTable.alignedWall
@@ -793,7 +799,7 @@ export function TableFloorView({
             <div className="space-y-4">
               <div className="flex items-center justify-between border-b border-[#EFE8DC] pb-3">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#1A1A18]">{selectedTable.label}</h3>
+                  <h3 className="text-[15px] font-bold tracking-[-0.015em] text-[#181A17]">{selectedTable.label}</h3>
                   <p className="text-[11px] text-[#635E55]">{selectedTable.seats} seats</p>
                 </div>
 

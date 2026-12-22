@@ -52,21 +52,35 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
   const polylineStr = linePoints.map((p) => `${p.cx},${p.cy}`).join(' ');
   const activePoint = hoveredIdx !== null ? linePoints[hoveredIdx] : null;
 
+  const peakPoint =
+    rawMax > 0
+      ? data.reduce((best, cur) => (cur.sales > best.sales ? cur : best), data[0])
+      : null;
+
   return (
-    <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+    <div className="surface-card rounded-2xl p-5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
             Intraday Telemetry
           </p>
-          <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
+          <h3 className="font-display mt-0.5 text-xl font-semibold tracking-[-0.015em] text-[#181A17]">
             Revenue &amp; Footfall Trend
           </h3>
           <p className="text-xs text-[#635E55]">
             Hover any time slot to inspect revenue and guest arrivals
           </p>
         </div>
-        <div className="flex items-center gap-4 text-[11px] font-semibold">
+        <div className="flex flex-wrap items-center gap-3 text-[11px] font-semibold">
+          {peakPoint ? (
+            <span className="rounded-full border border-[#E7D4AD] bg-[#F9F2E3] px-2.5 py-0.5 text-[10px] font-bold text-[#8B6422]">
+              Peak: {peakPoint.hourLabel} (₹{peakPoint.sales.toLocaleString('en-IN')})
+            </span>
+          ) : (
+            <span className="rounded-full border border-[#E7DFD1] bg-[#FAF7F2] px-2.5 py-0.5 text-[10px] font-semibold text-[#928B7E]">
+              Awaiting first order
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5 text-[#635E55]">
             <span className="h-2.5 w-2.5 rounded-sm bg-[#1E4428]" />
             Sales (₹)

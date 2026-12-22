@@ -82,7 +82,7 @@ export function DishDetailModal({
                   </span>
                 )}
               </div>
-              <h2 className="font-display mt-2 text-3xl font-bold leading-tight text-[#1A1A18]">
+              <h2 className="font-display mt-2 text-2xl font-semibold leading-tight tracking-[-0.02em] text-[#181A17] sm:text-[28px]">
                 {item.name}
               </h2>
               {item.shortDesc && (

@@ -104,7 +104,7 @@ export function StaffAuthGate({
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#FAF7F2] px-4 py-10">
         <div className="animate-fade-in w-full max-w-md overflow-hidden rounded-3xl border border-[#E7DFD1] bg-white shadow-[0_20px_50px_rgba(18,38,26,0.12)]">
-          <div className="bg-gradient-to-br from-[#12261A] via-[#173222] to-[#1E4428] px-6 py-7 text-center text-white">
+          <div className="pine-luxury-surface px-6 py-7 text-center text-white">
             <div className="mx-auto flex h-12 w-16 items-center justify-center rounded-2xl bg-[#1C3826] px-2 ring-1 ring-[#D4A853]/50">
               <img
                 src="/images/id-logo-white.png?v=2"

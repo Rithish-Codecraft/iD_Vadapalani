@@ -97,7 +97,7 @@ export function MenuManagerView({
   return (
     <div className="space-y-4">
       {/* Summary & Search Controls */}
-      <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_10px_rgba(18,38,26,0.03)]">
+      <div className="surface-card rounded-2xl p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -217,7 +217,7 @@ export function MenuManagerView({
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <p className="font-display truncate text-[16px] font-bold text-[#1A1A18]">
+                    <p className="truncate text-[14.5px] font-bold tracking-[-0.015em] text-[#181A17]">
                       {item.name}
                     </p>
                     <span className="rounded-md bg-[#F2ECE1] px-1.5 py-0.5 text-[10px] font-semibold text-[#635E55]">

@@ -98,6 +98,7 @@ function OwnerDashboardContent({
   onSignOut: () => Promise<void>;
 }) {
   const [timeframe, setTimeframe] = useState<OwnerTimeframe>('today');
+  const [activeSection, setActiveSection] = useState<string>('overview');
   const [orders, setOrders] = useState<Order[]>([]);
   const [sessions, setSessions] = useState<TableSession[]>([]);
   const [tables, setTables] = useState<TableInfo[]>(TABLES);
@@ -313,6 +314,7 @@ function OwnerDashboardContent({
   ];
 
   const scrollToSection = (id: string) => {
+    setActiveSection(id);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
@@ -325,10 +327,10 @@ function OwnerDashboardContent({
 
   return (
     <div className="min-h-screen bg-[#FAF7F2] lg:flex">
-      {/* Desktop Deep Heritage Pine Executive Left Sidebar */}
-      <aside className="hidden border-r border-[#1F3A29] bg-[#12261A] text-[#FAF7F2] lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[248px] lg:shrink-0 lg:flex-col">
+      {/* Desktop Velvety Luxury Pine Executive Left Sidebar */}
+      <aside className="pine-luxury-surface hidden border-r border-[#1F3A29] text-[#FAF7F2] lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[256px] lg:shrink-0 lg:flex-col">
         <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-          <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-[#1C3826] px-1.5 ring-1 ring-[#B5883B]/45">
+          <span className="flex h-10 w-12 shrink-0 items-center justify-center rounded-xl bg-white/10 px-1.5 ring-1 ring-[#D4A853]/45">
             <img
               src="/images/id-logo-white.png?v=2"
               alt="iD"
@@ -336,7 +338,7 @@ function OwnerDashboardContent({
             />
           </span>
           <div className="min-w-0">
-            <p className="font-display truncate text-xl font-bold leading-none tracking-tight text-white">
+            <p className="font-display truncate text-lg font-semibold leading-none tracking-[-0.02em] text-white">
               iD Vadapalani
             </p>
             <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4A853]">
@@ -345,33 +347,41 @@ function OwnerDashboardContent({
           </div>
         </div>
 
-        <nav aria-label="Owner analytics sections" className="flex-1 space-y-1 px-3 py-4">
-          {ownerSections.map((sec, idx) => {
-            const Icon = sec.icon;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => scrollToSection(sec.id)}
-                className={`relative flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-[13px] font-semibold transition cursor-pointer ${
-                  idx === 0
-                    ? 'bg-white/[0.10] text-white ring-1 ring-[#D4A853]/35'
-                    : 'text-[#D3DDD4]/80 hover:bg-white/[0.06] hover:text-white'
-                }`}
-              >
-                {idx === 0 && (
-                  <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#D4A853]" />
-                )}
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${idx === 0 ? 'text-[#E5C57B]' : 'text-[#8FA495]'}`}
-                />
-                <span>{sec.label}</span>
-              </button>
-            );
-          })}
+        <nav aria-label="Owner analytics sections" className="flex-1 space-y-5 px-3 py-4">
+          <div>
+            <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FA495]">
+              Analytics
+            </p>
+            <div className="space-y-1">
+              {ownerSections.map((sec) => {
+                const Icon = sec.icon;
+                const active = activeSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => scrollToSection(sec.id)}
+                    className={`relative flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-[13px] font-semibold transition cursor-pointer ${
+                      active
+                        ? 'bg-white/[0.11] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] ring-1 ring-[#D4A853]/35'
+                        : 'text-[#D3DDD4]/80 hover:bg-white/[0.06] hover:text-white'
+                    }`}
+                  >
+                    {active && (
+                      <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#D4A853]" />
+                    )}
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${active ? 'text-[#E5C57B]' : 'text-[#8FA495]'}`}
+                    />
+                    <span>{sec.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-          <div className="mt-5 px-2">
-            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FA495]">
+          <div className="px-2">
+            <p className="mb-2 px-1 text-[10px] font-bold uppercase tracking-[0.18em] text-[#8FA495]">
               Reporting Window
             </p>
             <div className="space-y-1">
@@ -578,25 +588,32 @@ function OwnerDashboardContent({
             <>
               {/* SECTION 1: STRIPE/MERCURY-STYLE UNIFIED EXECUTIVE KPI RIBBON */}
               <section id="overview" className="scroll-mt-24">
-                <div className="overflow-hidden rounded-3xl border border-[#E7DFD1] bg-white shadow-[0_4px_24px_rgba(18,38,26,0.05)] lg:grid lg:grid-cols-[300px_1fr]">
+                <div className="surface-card overflow-hidden rounded-3xl lg:grid lg:grid-cols-[316px_1fr]">
                   {/* Left Gross Sales Hero Cell */}
-                  <div className="flex flex-col justify-between bg-gradient-to-br from-[#12261A] via-[#173222] to-[#1E4428] p-6 text-white">
+                  <div className="pine-luxury-surface flex flex-col justify-between p-6 text-white">
                     <div className="flex items-center justify-between">
                       <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#DFBE78]">
-                        Gross Sales
+                        Gross Revenue
                       </span>
                       <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#D4A853]/18 text-[#E5C57B] ring-1 ring-[#D4A853]/35">
                         <IndianRupee className="h-4 w-4" />
                       </span>
                     </div>
-                    <div className="mt-4">
-                      <p className="font-display tabular-nums text-4xl font-bold tracking-tight text-[#FAF7F2]">
+                    <div className="mt-5">
+                      <p className="tabular-nums text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[#FAF7F2] sm:text-[40px]">
                         ₹{analytics.totalRevenue.toLocaleString('en-IN')}
                       </p>
-                      <p className="mt-1.5 text-xs font-medium text-[#D9D2C4]">
-                        {analytics.totalOrders} orders · Avg ₹{analytics.avgOrderValue} ·{' '}
-                        {analytics.loyaltyBills} loyalty
-                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10.5px] font-semibold">
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[#FAF7F2]">
+                          {analytics.totalOrders} orders
+                        </span>
+                        <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[#E5DEC9]">
+                          Avg ₹{analytics.avgOrderValue}
+                        </span>
+                        <span className="rounded-full bg-[#D4A853]/20 px-2.5 py-0.5 text-[#F6DFAC] ring-1 ring-[#D4A853]/30">
+                          {analytics.loyaltyBills} loyalty
+                        </span>
+                      </div>
                     </div>
                   </div>
 
@@ -610,10 +627,10 @@ function OwnerDashboardContent({
                         </span>
                       </div>
                       <div className="mt-4">
-                        <p className="tabular-nums text-3xl font-extrabold tracking-tight text-[#1A1A18]">
+                        <p className="tabular-nums text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[#181A17]">
                           {analytics.customersIn}
                         </p>
-                        <p className="mt-1 flex items-center gap-1.5 text-[11px] font-medium text-[#928B7E]">
+                        <p className="mt-2 flex items-center gap-1.5 text-[11px] font-medium text-[#928B7E]">
                           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
                           Across {analytics.occupiedTables} active tables
                         </p>
@@ -628,10 +645,10 @@ function OwnerDashboardContent({
                         </span>
                       </div>
                       <div className="mt-4">
-                        <p className="tabular-nums text-3xl font-extrabold tracking-tight text-[#1A1A18]">
+                        <p className="tabular-nums text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[#181A17]">
                           {analytics.customersOut}
                         </p>
-                        <p className="mt-1 text-[11px] font-medium text-[#928B7E]">
+                        <p className="mt-2 text-[11px] font-medium text-[#928B7E]">
                           Completed dining sessions
                         </p>
                       </div>
@@ -645,10 +662,10 @@ function OwnerDashboardContent({
                         </span>
                       </div>
                       <div className="mt-4">
-                        <p className="tabular-nums text-3xl font-extrabold tracking-tight text-[#1A1A18]">
+                        <p className="tabular-nums text-[34px] font-extrabold leading-none tracking-[-0.03em] text-[#181A17]">
                           {analytics.totalFootfall}
                         </p>
-                        <p className="mt-1 text-[11px] font-medium text-[#928B7E]">
+                        <p className="mt-2 text-[11px] font-medium text-[#928B7E]">
                           Avg. stay {analytics.avgDurationMins} mins
                         </p>
                       </div>
@@ -658,7 +675,7 @@ function OwnerDashboardContent({
 
                 {/* Live 12-Table Occupancy Pulse */}
                 {timeframe === 'today' && (
-                  <div className="mt-4 rounded-2xl border border-[#E7DFD1] bg-white p-4 shadow-[0_2px_10px_rgba(18,38,26,0.03)]">
+                  <div className="surface-card mt-4 rounded-2xl p-4">
                     <div className="mb-3 flex items-center justify-between">
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
                         Live Table Occupancy
@@ -707,7 +724,7 @@ function OwnerDashboardContent({
                 </div>
 
                 {/* Brand Split & Loyalty KPIs */}
-                <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+                <div className="surface-card flex flex-col justify-between gap-4 rounded-2xl p-5">
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
                       Brand Mix
@@ -756,7 +773,7 @@ function OwnerDashboardContent({
                         <Receipt className="h-3.5 w-3.5 text-[#1E4428]" />
                         Avg. Order
                       </div>
-                      <p className="font-display tabular-nums mt-1 text-2xl font-bold text-[#12261A]">
+                      <p className="tabular-nums mt-1 text-2xl font-extrabold tracking-[-0.02em] text-[#12261A]">
                         ₹{analytics.avgOrderValue}
                       </p>
                     </div>
@@ -765,7 +782,7 @@ function OwnerDashboardContent({
                         <Award className="h-3.5 w-3.5 text-[#B5883B]" />
                         Loyalty Bills
                       </div>
-                      <p className="font-display tabular-nums mt-1 text-2xl font-bold text-[#8B6422]">
+                      <p className="tabular-nums mt-1 text-2xl font-extrabold tracking-[-0.02em] text-[#8B6422]">
                         {analytics.loyaltyBills}
                       </p>
                     </div>
@@ -776,13 +793,13 @@ function OwnerDashboardContent({
               {/* SECTION 3: CATEGORY SALES & TOP SELLING DISHES */}
               <section id="menu-performance" className="scroll-mt-24 grid grid-cols-1 gap-4 lg:grid-cols-2">
                 {/* Category Breakdown */}
-                <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+                <div className="surface-card rounded-2xl p-5">
                   <div className="mb-4 flex items-center justify-between">
                     <div>
                       <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
                         Categories
                       </p>
-                      <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
+                      <h3 className="font-display mt-0.5 text-xl font-semibold tracking-[-0.015em] text-[#181A17]">
                         Sales by Category
                       </h3>
                       <p className="text-xs text-[#635E55]">Item volume &amp; revenue share</p>
@@ -792,9 +809,15 @@ function OwnerDashboardContent({
 
                   <div className="space-y-3.5">
                     {analytics.categories.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-[#928B7E]">
-                        No category sales recorded in this period yet.
-                      </p>
+                      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E2D8C8] bg-[#FAF7F2]/60 px-6 py-10 text-center">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2ECE1] text-[#928B7E]">
+                          <BarChart3 className="h-4.5 w-4.5" />
+                        </span>
+                        <p className="mt-2.5 text-xs font-bold text-[#181A17]">No category sales yet</p>
+                        <p className="mt-0.5 text-[11px] text-[#928B7E]">
+                          Revenue share updates live as table orders arrive
+                        </p>
+                      </div>
                     ) : (
                       analytics.categories.map((cat) => {
                         const maxRev = Math.max(1, analytics.categories[0]?.revenue ?? 1);
@@ -828,20 +851,26 @@ function OwnerDashboardContent({
                 </div>
 
                 {/* Top Dishes Leaderboard */}
-                <div className="rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]">
+                <div className="surface-card rounded-2xl p-5">
                   <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#9A712B]">
                     Leaderboard
                   </p>
-                  <h3 className="font-display mt-0.5 text-xl font-bold tracking-tight text-[#1A1A18]">
+                  <h3 className="font-display mt-0.5 text-xl font-semibold tracking-[-0.015em] text-[#181A17]">
                     Top Selling Dishes
                   </h3>
                   <p className="mb-4 text-xs text-[#635E55]">Best performers across iD &amp; Chaat</p>
 
                   <div className="divide-y divide-[#EFE8DC]">
                     {analytics.topDishes.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-[#928B7E]">
-                        No dishes ordered in this period yet.
-                      </p>
+                      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E2D8C8] bg-[#FAF7F2]/60 px-6 py-10 text-center">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2ECE1] text-[#928B7E]">
+                          <UtensilsCrossed className="h-4.5 w-4.5" />
+                        </span>
+                        <p className="mt-2.5 text-xs font-bold text-[#181A17]">No dishes ordered yet</p>
+                        <p className="mt-0.5 text-[11px] text-[#928B7E]">
+                          Best sellers across iD Main &amp; Chaat will rank here
+                        </p>
+                      </div>
                     ) : (
                       analytics.topDishes.map((dish, idx) => (
                         <div
@@ -885,7 +914,7 @@ function OwnerDashboardContent({
               {/* SECTION 4: CUSTOMERS IN / OUT LOG TABLE */}
               <section
                 id="dining-log"
-                className="scroll-mt-24 rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_12px_rgba(18,38,26,0.03)]"
+                className="surface-card scroll-mt-24 rounded-2xl p-5"
               >
                 <div className="mb-4 flex items-center justify-between">
                   <div>
@@ -955,8 +984,18 @@ function OwnerDashboardContent({
                       ))}
                       {analytics.activityRows.length === 0 && (
                         <tr>
-                          <td colSpan={8} className="py-10 text-center text-[#928B7E]">
-                            No dining sessions recorded in this period yet.
+                          <td colSpan={8} className="py-10 text-center">
+                            <div className="mx-auto flex max-w-xs flex-col items-center">
+                              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F2ECE1] text-[#928B7E]">
+                                <ScrollText className="h-4.5 w-4.5" />
+                              </span>
+                              <p className="mt-2.5 text-xs font-bold text-[#181A17]">
+                                No dining sessions recorded yet
+                              </p>
+                              <p className="mt-0.5 text-[11px] text-[#928B7E]">
+                                Check-ins, active seated tables, and final bills appear here live
+                              </p>
+                            </div>
                           </td>
                         </tr>
                       )}

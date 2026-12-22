@@ -141,7 +141,7 @@ export function CartDrawer({
           ) : (
             <>
               {/* Itemized List */}
-              <div className="divide-y divide-[#EFE8DC] overflow-hidden rounded-2xl border border-[#E7DFD1] bg-white shadow-[0_2px_10px_rgba(18,38,26,0.03)]">
+              <div className="surface-card divide-y divide-[#EFE8DC] overflow-hidden rounded-2xl">
                 {items.map((ci) => {
                   const addonSum = ci.selectedAddons.reduce((a, b) => a + b.price, 0);
                   const unitTotal = ci.item.price + addonSum;
@@ -153,7 +153,7 @@ export function CartDrawer({
                         className="h-12 w-12 shrink-0 rounded-xl bg-[#F2ECE1] object-cover ring-1 ring-black/[0.04]"
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="font-display truncate text-[16px] font-bold text-[#1A1A18]">
+                        <p className="truncate text-sm font-bold tracking-[-0.01em] text-[#181A17]">
                           {ci.item.name}
                         </p>
                         {ci.selectedAddons.length > 0 && (

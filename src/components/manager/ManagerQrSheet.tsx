@@ -17,7 +17,7 @@ export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
 
   return (
     <div>
-      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#E7DFD1] bg-white p-5 shadow-[0_2px_10px_rgba(18,38,26,0.03)]">
+      <div className="no-print surface-card mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl p-5">
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full border border-[#E7D4AD] bg-[#F9F2E3] px-2.5 py-0.5 text-[11px] font-semibold text-[#8B6422]">
             <QrCode className="h-3.5 w-3.5 text-[#B5883B]" />

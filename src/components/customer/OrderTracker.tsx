@@ -38,7 +38,7 @@ export function OrderTracker({ tableNumber, orders }: OrderTrackerProps) {
         return (
           <div
             key={order.id}
-            className="animate-fade-in overflow-hidden rounded-2xl border border-[#E7DFD1] bg-white shadow-[0_3px_14px_rgba(18,38,26,0.04)]"
+            className="surface-card animate-fade-in overflow-hidden rounded-2xl"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFE8DC] bg-[#FAF7F2] px-4 py-2.5">
               <div className="flex items-center gap-2">
