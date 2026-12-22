@@ -96,6 +96,7 @@ export function CustomerApp() {
   const [tables, setTables] = useState<TableInfo[]>(TABLES);
   const [menuItems, setMenuItems] = useState<MenuItem[]>(MENU_ITEMS);
   const [menuCategories, setMenuCategories] = useState<MenuCategoryRecord[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
 
   const shopOpen = isShopOpenAt(currentMinutes, settings);
   const durationToOpen = getDurationUntilOpen(currentMinutes, settings);
@@ -162,15 +163,19 @@ export function CustomerApp() {
 
   useEffect(() => {
     const loadCatalog = async () => {
-      const [cfg, tbls, catalog] = await Promise.all([
-        fetchRestaurantSettings(),
-        fetchTables(),
-        fetchMenuCatalog(),
-      ]);
-      setSettings(cfg);
-      setTables(tbls);
-      setMenuItems(catalog.items);
-      setMenuCategories(catalog.categories);
+      try {
+        const [cfg, tbls, catalog] = await Promise.all([
+          fetchRestaurantSettings(),
+          fetchTables(),
+          fetchMenuCatalog(),
+        ]);
+        setSettings(cfg);
+        setTables(tbls);
+        setMenuItems(catalog.items);
+        setMenuCategories(catalog.categories);
+      } finally {
+        setInitialLoading(false);
+      }
     };
     loadCatalog();
     const unsubCatalog = subscribeToCatalogUpdates(loadCatalog);
@@ -430,18 +435,18 @@ export function CustomerApp() {
     selectedCategory === null && !search.trim() && quickFilter === null;
 
   return (
-    <div className="min-h-screen bg-[#F3FBE6] pb-32">
+    <div className="min-h-screen bg-[#F8F9F7] pb-32">
       {toast && (
-        <div className="fixed left-1/2 top-14 z-50 -translate-x-1/2 rounded-full bg-[#1B3B1A] px-4 py-1.5 text-xs font-bold text-white shadow-lg">
+        <div className="animate-fade-in fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-full bg-[#141915] px-4 py-2 text-xs font-semibold text-white shadow-xl">
           {toast}
         </div>
       )}
 
-      {/* 1. Signature Deep Botanical Green Single-Row Header */}
-      <header className="sticky top-0 z-40 border-b border-[#1B3B1A]/20 bg-gradient-to-r from-[#1B3B1A] to-[#2E5D2C] text-white shadow-sm backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-4 py-2">
+      {/* 1. Crisp Frosted White Hospitality Header */}
+      <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-2.5">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
+            <span className="flex h-9 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1B3B1A] to-[#2E5D2C] px-1.5 shadow-xs">
               <img
                 src="/images/id-logo-white.png?v=2"
                 alt={settings.name}
@@ -450,17 +455,17 @@ export function CustomerApp() {
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="font-display truncate text-base font-bold tracking-tight text-white">
-                  Vadapalani
+                <span className="font-display truncate text-base font-bold tracking-tight text-[#141915]">
+                  iD Vadapalani
                 </span>
                 <span
                   title="100% Pure Veg"
-                  className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border border-white/80"
+                  className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-[3px] border border-[#2E5D2C]"
                 >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#8FCF6A]" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2E5D2C]" />
                 </span>
               </div>
-              <p className="truncate text-[10px] font-medium text-[#C7E9A5]">
+              <p className="truncate text-[11px] font-medium text-[#5A655D]">
                 Nexus Vijaya Mall · Pure Veg
               </p>
             </div>
@@ -469,7 +474,7 @@ export function CustomerApp() {
           <button
             type="button"
             onClick={() => setBookingModalOpen(true)}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#1B3B1A] shadow-sm hover:bg-[#F3FBE6] transition cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-black/[0.06] bg-[#F3F4F2] px-3.5 py-1.5 text-xs font-semibold text-[#141915] transition hover:border-[#2E5D2C]/25 hover:bg-[#EDF6E5] cursor-pointer"
           >
             <UtensilsCrossed className="h-3.5 w-3.5 text-[#2E5D2C]" />
             <span>
@@ -478,27 +483,54 @@ export function CustomerApp() {
           </button>
         </div>
 
-        {/* Single Polite Shop-Closed Banner */}
+        {/* Polite Shop-Closed Banner */}
         {!shopOpen && (
           <button
             type="button"
             onClick={() => setClosedPopupOpen(true)}
-            className="flex w-full items-center justify-center gap-2 border-t border-[#FDE68A] bg-[#FEF3C7] px-4 py-1.5 text-[11px] font-bold text-[#92400E] cursor-pointer"
+            className="flex w-full items-center justify-center gap-2 border-t border-[#FDE68A] bg-[#FFFBEB] px-4 py-1.5 text-[11px] font-semibold text-[#92400E] cursor-pointer"
           >
             <Clock className="h-3.5 w-3.5 text-[#D97706]" />
             <span>
-              Closed - Open in {durationToOpen} · Kitchen opens at 10:00 AM — Browse menu below
+              Closed · Opens in {durationToOpen} (10:00 AM – 11:00 PM) — Browse menu below
             </span>
           </button>
         )}
       </header>
 
-      <div className="mx-auto max-w-5xl px-4 pt-3">
+      <div className="mx-auto max-w-5xl px-4 pt-3.5">
+        {/* Welcome Hero Strip on Category Landing */}
+        {showCategoryShowcase && !initialLoading && (
+          <div className="animate-fade-in relative mb-3 overflow-hidden rounded-3xl bg-gradient-to-br from-[#1B3B1A] via-[#234822] to-[#2E5D2C] p-5 text-white shadow-[0_12px_32px_rgba(27,59,26,0.18)] sm:p-6">
+            <div className="pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-white/[0.06] blur-2xl" />
+            <div className="pointer-events-none absolute -bottom-10 right-20 h-28 w-28 rounded-full bg-[#8FCF6A]/15 blur-2xl" />
+            <div className="relative flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/95 backdrop-blur-sm">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#65C466]" />
+                  {shopOpen ? 'Kitchen Open · 10 AM – 11 PM' : `Opens in ${durationToOpen}`}
+                </div>
+                <h1 className="font-display mt-2.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                  Everyday Soulfull
+                </h1>
+                <p className="mt-1 text-xs font-medium text-white/80">
+                  Fresh South Indian classics &amp; Chaat by iD — ordered right from Table{' '}
+                  {tableNumber}.
+                </p>
+              </div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-semibold text-[#FEF3C7] ring-1 ring-white/15 backdrop-blur-sm">
+                <Award className="h-3.5 w-3.5 text-[#FDE68A]" />
+                Loyalty rewards on bills &gt; ₹{settings.loyaltyMinBill}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Live Orders for This Table */}
         <OrderTracker tableNumber={tableNumber} orders={tableOrders} />
 
-        {/* 2. Consolidated Smart Search, South Indian | Chaat Switch & Quick Filters */}
-        <div className="sticky top-[54px] z-30 -mx-4 border-b border-[#C7E9A5] bg-[#F3FBE6]/95 px-4 py-2.5 backdrop-blur-md">
+        {/* 2. Clean Neutral Sticky Search, Source Switch & Filter Chips */}
+        <div className="sticky top-[57px] z-30 -mx-4 border-b border-black/[0.05] bg-[#F8F9F7]/92 px-4 py-2.5 backdrop-blur-xl">
           {/* Category Back Bar when inside a category */}
           {selectedCategory !== null && (
             <div className="mb-2 flex items-center justify-between gap-2">
@@ -509,21 +541,21 @@ export function CustomerApp() {
                   setSearch('');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#C7E9A5] bg-white px-3 py-1 text-xs font-bold text-[#2E5D2C] shadow-sm hover:bg-[#2E5D2C] hover:text-white transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3 py-1 text-xs font-semibold text-[#141915] shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:bg-[#EDF6E5] hover:text-[#2E5D2C] cursor-pointer"
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
                 Categories
               </button>
-              <span className="font-display text-sm font-bold text-[#1B3B1A]">
+              <span className="font-display text-sm font-bold text-[#141915]">
                 {selectedCategory}
               </span>
             </div>
           )}
 
-          {/* Row 1: Search + South Indian | Chaat Toggle Switch */}
+          {/* Row 1: Search + South Indian | Chaat Segmented Control */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative min-w-[180px] flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#1B3B1A]/70" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A948D]" />
               <input
                 type="text"
                 value={search}
@@ -531,20 +563,20 @@ export function CustomerApp() {
                 placeholder={
                   selectedCategory ? `Search ${selectedCategory}...` : 'Search idli, dosa, chaat...'
                 }
-                className="w-full rounded-full border border-[#C7E9A5] bg-white py-2 pl-8 pr-7 text-xs font-medium text-[#1B3B1A] placeholder:text-[#1B3B1A]/60 focus:border-[#5B8F43] focus:outline-none"
+                className="w-full rounded-full border border-black/[0.07] bg-white py-2 pl-9 pr-8 text-xs font-medium text-[#141915] placeholder:text-[#8A948D] shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:border-[#2E5D2C]/40 focus:outline-none focus:ring-2 focus:ring-[#2E5D2C]/15 transition"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#1B3B1A]/70 hover:text-[#1B3B1A] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8A948D] hover:text-[#141915] cursor-pointer"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               )}
             </div>
 
-            <div className="inline-flex shrink-0 items-center rounded-full border border-[#C7E9A5] bg-white p-0.5 shadow-xs">
+            <div className="inline-flex shrink-0 items-center rounded-full bg-[#ECEEEB] p-0.5">
               {(
                 [
                   { id: 'all', label: 'All' },
@@ -561,12 +593,12 @@ export function CustomerApp() {
                       setSourceFilter(opt.id);
                       setSelectedCategory(null);
                     }}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                       active
                         ? opt.id === 'chaat'
-                          ? 'bg-[#D97706] text-white'
-                          : 'bg-[#2E5D2C] text-white'
-                        : 'text-[#2E5D2C] hover:text-[#1B3B1A]'
+                          ? 'bg-[#D97706] text-white shadow-xs'
+                          : 'bg-white text-[#141915] shadow-xs'
+                        : 'text-[#5A655D] hover:text-[#141915]'
                     }`}
                   >
                     {opt.label}
@@ -576,7 +608,7 @@ export function CustomerApp() {
             </div>
           </div>
 
-          {/* Row 2: One-Tap Quick-Filter Chips OR Category Quick-Switch Strip */}
+          {/* Row 2: Clean Quick-Filter Chips OR Category Quick-Switch Strip */}
           <div className="no-scrollbar mt-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
             {selectedCategory !== null ? (
               categorySummaries.map((cat) => {
@@ -589,10 +621,10 @@ export function CustomerApp() {
                       setSelectedCategory(cat.name);
                       setSearch('');
                     }}
-                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
+                    className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                       active
-                        ? 'bg-[#2E5D2C] text-white'
-                        : 'border border-[#C7E9A5] bg-white text-[#2E5D2C] hover:border-[#5B8F43]'
+                        ? 'bg-[#1B3B1A] text-white shadow-xs'
+                        : 'border border-black/[0.06] bg-white text-[#5A655D] hover:text-[#141915]'
                     }`}
                   >
                     {cat.name}
@@ -606,10 +638,10 @@ export function CustomerApp() {
                   onClick={() =>
                     setQuickFilter((f) => (f === 'bestseller' ? null : 'bestseller'))
                   }
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                     quickFilter === 'bestseller'
-                      ? 'bg-[#2E5D2C] text-white'
-                      : 'border border-[#C7E9A5] bg-white text-[#1B3B1A] hover:border-[#5B8F43]'
+                      ? 'bg-[#1B3B1A] text-white shadow-xs'
+                      : 'border border-black/[0.06] bg-white text-[#141915] hover:bg-[#F3F4F2]'
                   }`}
                 >
                   <Star
@@ -626,10 +658,10 @@ export function CustomerApp() {
                   onClick={() =>
                     setQuickFilter((f) => (f === 'under120' ? null : 'under120'))
                   }
-                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                     quickFilter === 'under120'
-                      ? 'bg-[#2E5D2C] text-white'
-                      : 'border border-[#C7E9A5] bg-white text-[#1B3B1A] hover:border-[#5B8F43]'
+                      ? 'bg-[#1B3B1A] text-white shadow-xs'
+                      : 'border border-black/[0.06] bg-white text-[#141915] hover:bg-[#F3F4F2]'
                   }`}
                 >
                   Under ₹120
@@ -637,10 +669,10 @@ export function CustomerApp() {
                 <button
                   type="button"
                   onClick={() => setQuickFilter((f) => (f === 'combos' ? null : 'combos'))}
-                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold transition cursor-pointer ${
+                  className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
                     quickFilter === 'combos'
-                      ? 'bg-[#2E5D2C] text-white'
-                      : 'border border-[#C7E9A5] bg-white text-[#1B3B1A] hover:border-[#5B8F43]'
+                      ? 'bg-[#1B3B1A] text-white shadow-xs'
+                      : 'border border-black/[0.06] bg-white text-[#141915] hover:bg-[#F3F4F2]'
                   }`}
                 >
                   <Sparkles
@@ -655,8 +687,14 @@ export function CustomerApp() {
           </div>
         </div>
 
-        {/* 3. Category-First Showcase OR Compact Horizontal Dish Cards */}
-        {showCategoryShowcase ? (
+        {/* 3. Shimmer Skeleton OR Full-Bleed Category Grid OR Dish Cards */}
+        {initialLoading ? (
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+            {Array.from({ length: 6 }).map((_, idx) => (
+              <div key={idx} className="skeleton aspect-[4/3] rounded-2xl" />
+            ))}
+          </div>
+        ) : showCategoryShowcase ? (
           <CategoryShowcase
             categories={categorySummaries}
             accentSource={sourceFilter}
@@ -668,9 +706,12 @@ export function CustomerApp() {
         ) : (
           <div className="mt-4 space-y-6">
             {groupedSections.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#5B8F43]/40 bg-white p-8 text-center">
-                <p className="font-display text-base font-bold text-[#1B3B1A]">
+              <div className="rounded-2xl border border-dashed border-[#D6DAD4] bg-white p-10 text-center">
+                <p className="font-display text-base font-bold text-[#141915]">
                   No dishes match your filter
+                </p>
+                <p className="mt-1 text-xs text-[#5A655D]">
+                  Try clearing your search or exploring all categories.
                 </p>
                 <button
                   type="button"
@@ -679,7 +720,7 @@ export function CustomerApp() {
                     setQuickFilter(null);
                     setSelectedCategory(null);
                   }}
-                  className="mt-3 rounded-full bg-[#2E5D2C] px-4 py-2 text-xs font-bold text-white hover:bg-[#1B3B1A] cursor-pointer"
+                  className="mt-4 rounded-full bg-[#2E5D2C] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#1B3B1A] cursor-pointer"
                 >
                   Back to Categories
                 </button>
@@ -687,9 +728,11 @@ export function CustomerApp() {
             ) : (
               groupedSections.map(([category, items]) => (
                 <section key={category}>
-                  <div className="mb-2.5 flex items-baseline justify-between">
-                    <h2 className="font-display text-lg font-bold text-[#1B3B1A]">{category}</h2>
-                    <span className="text-[11px] font-bold text-[#2E5D2C]">
+                  <div className="mb-3 flex items-baseline justify-between px-0.5">
+                    <h2 className="font-display text-lg font-bold tracking-tight text-[#141915]">
+                      {category}
+                    </h2>
+                    <span className="text-xs font-medium text-[#5A655D]">
                       {items.length} {items.length === 1 ? 'dish' : 'dishes'}
                     </span>
                   </div>
@@ -716,19 +759,19 @@ export function CustomerApp() {
       {/* Non-Blocking Slide-Up Add-on Cheese Pill */}
       {addonPrompt && shopOpen && (
         <div
-          className={`fixed left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all ${
-            cartCount > 0 ? 'bottom-[82px]' : 'bottom-4'
+          className={`animate-sheet-up fixed left-1/2 z-40 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 transition-all ${
+            cartCount > 0 ? 'bottom-[86px]' : 'bottom-4'
           }`}
         >
-          <div className="flex items-center justify-between gap-2 rounded-full border border-[#5B8F43]/40 bg-[#F3FBE6] px-4 py-2 shadow-lg">
-            <span className="truncate text-xs font-bold text-[#1B3B1A]">
+          <div className="flex items-center justify-between gap-2 rounded-full border border-black/[0.08] bg-white px-4 py-2 shadow-[0_12px_28px_rgba(20,25,21,0.16)]">
+            <span className="truncate text-xs font-semibold text-[#141915]">
               Add Cheese to {addonPrompt.item.name}? (+₹{addonPrompt.addon.price})
             </span>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={handleUpgradeWithAddon}
-                className="rounded-full bg-[#2E5D2C] px-3 py-1 text-[11px] font-extrabold text-white hover:bg-[#1B3B1A] cursor-pointer"
+                className="rounded-full bg-[#2E5D2C] px-3 py-1 text-[11px] font-bold text-white transition hover:bg-[#1B3B1A] cursor-pointer"
               >
                 + Add
               </button>
@@ -736,7 +779,7 @@ export function CustomerApp() {
                 type="button"
                 aria-label="Dismiss"
                 onClick={() => setAddonPrompt(null)}
-                className="rounded-full p-1 text-[#2E5D2C] hover:bg-[#C7E9A5]lack/5 cursor-pointer"
+                className="rounded-full p-1 text-[#5A655D] transition hover:bg-black/5 cursor-pointer"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -747,21 +790,21 @@ export function CustomerApp() {
 
       {/* Click 2: Sticky Bottom Floating Cart Bar */}
       {cartCount > 0 && shopOpen && (
-        <div className="fixed bottom-3 left-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2">
+        <div className="animate-sheet-up fixed bottom-3.5 left-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2">
           <button
             type="button"
             onClick={() => setCartOpen(true)}
-            className="flex w-full items-center justify-between rounded-2xl bg-[#1B3B1A] px-4 py-3 text-white shadow-xl shadow-[#1B3B1A]/30 transition hover:bg-[#1B3B1A] cursor-pointer"
+            className="flex w-full items-center justify-between rounded-2xl bg-[#1B3B1A] px-4 py-3 text-white shadow-[0_16px_36px_rgba(27,59,26,0.34)] transition hover:bg-[#234822] active:scale-[0.99] cursor-pointer"
           >
             <div className="flex items-center gap-3 text-left">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15">
                 <ShoppingBag className="h-4 w-4" />
               </div>
               <div>
-                <p className="tabular-nums text-sm font-extrabold">
+                <p className="tabular-nums text-sm font-bold">
                   {cartCount} {cartCount === 1 ? 'item' : 'items'} · ₹{cartSubtotal}
                 </p>
-                <p className="flex items-center gap-1 text-[10px] font-medium text-[#F3FBE6]">
+                <p className="flex items-center gap-1 text-[10px] font-medium text-white/80">
                   <Award className="h-3 w-3 text-[#FDE68A]" />
                   {amountNeededForLoyalty > 0
                     ? `Add ₹${amountNeededForLoyalty} more for Loyalty Rewards`
@@ -769,7 +812,7 @@ export function CustomerApp() {
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-white px-4 py-2 text-xs font-extrabold text-[#1B3B1A] shadow-sm">
+            <span className="rounded-full bg-white px-4 py-2 text-xs font-bold text-[#1B3B1A] shadow-xs">
               View Cart →
             </span>
           </button>
@@ -802,21 +845,21 @@ export function CustomerApp() {
 
       {/* Shop Closed Popup Modal */}
       {!shopOpen && closedPopupOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-[2px]">
-          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F3FBE6] text-[#2E5D2C]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[3px]">
+          <div className="animate-fade-in w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-[0_24px_60px_rgba(0,0,0,0.24)]">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EDF6E5] text-[#2E5D2C]">
               <Clock className="h-6 w-6" />
             </div>
-            <h2 className="font-display mt-3 text-xl font-bold text-[#1B3B1A]">
-              Closed - Open in {durationToOpen}
+            <h2 className="font-display mt-3 text-xl font-bold text-[#141915]">
+              Closed · Opens in {durationToOpen}
             </h2>
-            <p className="mt-2 text-xs leading-relaxed text-[#2E5D2C]">
+            <p className="mt-2 text-xs leading-relaxed text-[#5A655D]">
               iD Vadapalani (Nexus Vijaya Mall) serves daily from 10:00 AM to 11:00 PM.
             </p>
             <button
               type="button"
               onClick={() => setClosedPopupOpen(false)}
-              className="mt-5 w-full rounded-full bg-[#2E5D2C] py-3 text-xs font-bold text-white shadow-md hover:bg-[#1B3B1A] cursor-pointer"
+              className="mt-5 w-full rounded-full bg-[#2E5D2C] py-3 text-xs font-bold text-white shadow-sm transition hover:bg-[#1B3B1A] cursor-pointer"
             >
               Browse Menu
             </button>
@@ -826,28 +869,28 @@ export function CustomerApp() {
 
       {/* Table Booking & Guest Count Modal */}
       {bookingModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-[3px]">
+          <div className="animate-fade-in w-full max-w-md rounded-3xl bg-white p-6 shadow-[0_24px_60px_rgba(0,0,0,0.24)]">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-[#1B3B1A]">
-                  iD Vadapalani · Table Check-In
+                <h2 className="font-display text-xl font-bold text-[#141915]">
+                  Table Check-In
                 </h2>
-                <p className="text-xs text-[#2E5D2C]">
+                <p className="text-xs text-[#5A655D]">
                   Select your table number &amp; party size
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setBookingModalOpen(false)}
-                className="rounded-full p-1.5 text-[#2E5D2C] hover:bg-[#F3FBE6] cursor-pointer"
+                className="rounded-full p-1.5 text-[#5A655D] transition hover:bg-[#F3F4F2] hover:text-[#141915] cursor-pointer"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <div className="mt-4">
-              <label className="block text-xs font-bold uppercase tracking-wide text-[#2E5D2C]">
+            <div className="mt-5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-[#5A655D]">
                 Table Number
               </label>
               <div className="mt-2 grid grid-cols-4 gap-2">
@@ -858,10 +901,10 @@ export function CustomerApp() {
                       key={t.number}
                       type="button"
                       onClick={() => setTableNumber(t.number)}
-                      className={`rounded-xl border py-2 text-xs font-bold transition cursor-pointer ${
+                      className={`rounded-xl border py-2.5 text-xs font-bold transition cursor-pointer ${
                         selected
-                          ? 'border-[#2E5D2C] bg-[#2E5D2C] text-white shadow-sm'
-                          : 'border-[#C7E9A5] bg-[#F3FBE6] text-[#1B3B1A] hover:border-[#5B8F43]'
+                          ? 'border-[#1B3B1A] bg-[#1B3B1A] text-white shadow-xs'
+                          : 'border-black/[0.06] bg-[#F8F9F7] text-[#141915] hover:border-[#2E5D2C]/40 hover:bg-[#EDF6E5]'
                       }`}
                     >
                       T-{t.number}
@@ -871,8 +914,8 @@ export function CustomerApp() {
               </div>
             </div>
 
-            <div className="mt-4">
-              <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#2E5D2C]">
+            <div className="mt-5">
+              <label className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5A655D]">
                 <Users className="h-3.5 w-3.5" />
                 Guests
               </label>
@@ -882,10 +925,10 @@ export function CustomerApp() {
                     key={n}
                     type="button"
                     onClick={() => setGuestCount(n)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
+                    className={`rounded-full border px-4 py-1.5 text-xs font-bold transition cursor-pointer ${
                       guestCount === n
-                        ? 'border-[#2E5D2C] bg-[#2E5D2C] text-white'
-                        : 'border-[#C7E9A5] bg-[#F3FBE6] text-[#1B3B1A]'
+                        ? 'border-[#1B3B1A] bg-[#1B3B1A] text-white'
+                        : 'border-black/[0.06] bg-[#F8F9F7] text-[#141915] hover:bg-[#EDF6E5]'
                     }`}
                   >
                     {n}
@@ -897,7 +940,7 @@ export function CustomerApp() {
             <button
               type="button"
               onClick={() => selectTableAndGuests(tableNumber, guestCount)}
-              className="mt-6 w-full rounded-full bg-[#2E5D2C] py-3 text-sm font-extrabold text-white shadow-lg hover:bg-[#1B3B1A] cursor-pointer"
+              className="mt-6 w-full rounded-full bg-[#2E5D2C] py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(46,93,44,0.25)] transition hover:bg-[#1B3B1A] cursor-pointer"
             >
               Start Ordering · Table {tableNumber} ({guestCount}{' '}
               {guestCount === 1 ? 'Guest' : 'Guests'})

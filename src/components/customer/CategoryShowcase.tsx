@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { MenuSource } from '../../types';
 
 export interface CategorySummary {
@@ -33,21 +33,18 @@ export function CategoryShowcase({
   accentSource,
   onSelectCategory,
 }: CategoryShowcaseProps) {
-  const railColor =
-    accentSource === 'chaat'
-      ? 'bg-gradient-to-b from-[#B45309] to-[#D97706]'
-      : 'bg-gradient-to-b from-[#1B3B1A] to-[#2E5D2C]';
-
   return (
-    <div className="relative mx-auto mt-4 max-w-xl py-4">
-      {/* Vertical Left Accent Rail */}
-      <div
-        aria-hidden="true"
-        className={`absolute bottom-0 left-0 top-0 w-24 rounded-[28px] shadow-inner sm:w-28 ${railColor}`}
-      />
+    <section className="mt-4">
+      <div className="mb-3 flex items-baseline justify-between px-0.5">
+        <h2 className="font-display text-lg font-bold tracking-tight text-[#141915]">
+          Explore Menu
+        </h2>
+        <span className="text-xs font-medium text-[#5A655D]">
+          {categories.length} {categories.length === 1 ? 'category' : 'categories'}
+        </span>
+      </div>
 
-      {/* Floating Elevated Category Cards */}
-      <div className="relative z-10 space-y-4 pl-11 pr-4 sm:pl-14 sm:pr-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {categories.map((cat) => {
           const isChaat = cat.source === 'chaat';
           return (
@@ -55,47 +52,48 @@ export function CategoryShowcase({
               key={cat.name}
               type="button"
               onClick={() => onSelectCategory(cat.name)}
-              className="group relative flex w-full items-center rounded-2xl border border-[#C7E9A5] bg-white py-4 pl-14 pr-12 text-left shadow-[0_8px_24px_rgba(15,41,24,0.07)] transition-all hover:-translate-y-0.5 hover:border-[#5B8F43]/50 hover:shadow-[0_12px_28px_rgba(21,128,61,0.14)] active:scale-[0.99] cursor-pointer"
+              className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#141915] text-left shadow-[0_2px_10px_rgba(20,25,21,0.08)] ring-1 ring-black/[0.04] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[0_14px_30px_rgba(20,25,21,0.16)] active:scale-[0.985] cursor-pointer"
             >
-              {/* Overhanging Left Circular Dish Photo */}
-              <div className="absolute -left-9 top-1/2 h-[70px] w-[70px] -translate-y-1/2 overflow-hidden rounded-full border-4 border-white bg-[#F3FBE6] shadow-[0_6px_18px_rgba(15,41,24,0.16)] sm:-left-10 sm:h-[78px] sm:w-[78px]">
-                <img
-                  src={cat.image}
-                  alt={cat.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                />
+              <img
+                src={cat.image}
+                alt={cat.name}
+                loading="lazy"
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/82 via-black/28 to-black/10 transition-opacity group-hover:from-black/88" />
+
+              {/* Top Badges */}
+              <div className="absolute left-2.5 right-2.5 top-2.5 flex items-center justify-between gap-2">
+                {accentSource === 'all' && isChaat ? (
+                  <span className="rounded-full bg-[#D97706]/90 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white backdrop-blur-sm">
+                    Chaat by iD
+                  </span>
+                ) : (
+                  <span />
+                )}
+                <span className="tabular-nums rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-semibold text-white/95 backdrop-blur-md">
+                  {cat.count}
+                </span>
               </div>
 
-              {/* Center Title & Count */}
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="font-display text-lg font-bold tracking-tight text-[#1B3B1A] sm:text-xl">
+              {/* Bottom Title */}
+              <div className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-display line-clamp-2 text-[15px] font-bold leading-snug text-white drop-shadow-xs sm:text-[17px]">
                     {cat.name}
-                  </h2>
-                  {accentSource === 'all' && isChaat && (
-                    <span className="rounded-full border border-[#FDE68A] bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
-                      Chaat by iD
-                    </span>
-                  )}
+                  </h3>
+                  <p className="mt-0.5 text-[10px] font-medium text-white/80">
+                    {cat.count} {cat.count === 1 ? 'dish' : 'dishes'}
+                  </p>
                 </div>
-                <p className="mt-0.5 text-xs font-semibold text-[#2E5D2C]">
-                  {cat.count} {cat.count === 1 ? 'item' : 'items'}
-                </p>
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-white backdrop-blur-md transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-white group-hover:text-[#1B3B1A]">
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
               </div>
-
-              {/* Overhanging Right Circular Chevron */}
-              <span
-                className={`absolute -right-4 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white shadow-[0_5px_14px_rgba(15,41,24,0.1)] ring-1 ring-[#2E5D2C] transition-transform group-hover:translate-x-0.5 ${
-                  isChaat ? 'text-[#D97706]' : 'text-[#2E5D2C]'
-                }`}
-              >
-                <ChevronRight className="h-5 w-5 stroke-[2.5]" />
-              </span>
             </button>
           );
         })}
       </div>
-    </div>
+    </section>
   );
 }

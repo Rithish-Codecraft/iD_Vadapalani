@@ -173,10 +173,10 @@ export function ShopFloorCanvas({
   const jambHalf = 0.1;
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-[#C7E9A5] bg-white shadow-xs select-none">
+    <div className="relative overflow-hidden rounded-2xl border border-black/[0.06] bg-white shadow-[0_2px_10px_rgba(20,25,21,0.03)] select-none">
       {/* Minimal Drag Coordinate HUD (only while dragging) */}
       {drag?.moved && dragPreviewTable && (
-        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-[#1B3B1A]/90 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 right-3 z-10 rounded-lg bg-[#141915]/92 px-2.5 py-1 text-[11px] font-medium tabular-nums text-white shadow-md">
           X {dragPreviewTable.x.toFixed(1)}m · Y {dragPreviewTable.y.toFixed(1)}m
           {drag.activeWall ? ` · ${drag.activeWall}` : ''}
         </div>
@@ -185,7 +185,6 @@ export function ShopFloorCanvas({
       <svg
         ref={svgRef}
         viewBox="-2.1 -0.45 18.6 11.2"
-        style={{ fontFamily: "'Times New Roman', Times, serif" }}
         className={`block w-full h-auto touch-none ${editMode ? 'cursor-crosshair' : 'cursor-default'}`}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -197,7 +196,7 @@ export function ShopFloorCanvas({
             <polygon points="0,0 16,0 16,10 0,7" />
           </clipPath>
           <pattern id="grid-1m" width="1" height="1" patternUnits="userSpaceOnUse">
-            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#C7E9A5" strokeWidth="0.03" opacity="0.55" />
+            <path d="M 1 0 L 0 0 0 1" fill="none" stroke="#ECEEEB" strokeWidth="0.03" />
           </pattern>
           <filter id="table-shadow" x="-15%" y="-15%" width="130%" height="130%">
             <feDropShadow dx="0" dy="0.04" stdDeviation="0.045" floodColor="#1B3B1A" floodOpacity="0.08" />

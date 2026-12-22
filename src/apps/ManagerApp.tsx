@@ -187,6 +187,7 @@ function ManagerPortalContent({
   const [tab, setTab] = useState<ManagerTab>('orders');
   const [orders, setOrders] = useState<Order[]>([]);
   const [trashedOrders, setTrashedOrders] = useState<Order[]>([]);
+  const [initialLoading, setInitialLoading] = useState(true);
   const [showTrash, setShowTrash] = useState(false);
   const [sessions, setSessions] = useState<TableSession[]>([]);
   const [floorTables, setFloorTables] = useState<FloorTable[]>(DEFAULT_FLOOR_TABLES);
@@ -231,28 +232,32 @@ function ManagerPortalContent({
   }, []);
 
   const loadAll = async () => {
-    const [oData, tData, sData, layoutData] = await Promise.all([
-      fetchOrders(),
-      fetchTrashedOrders(),
-      fetchSessions(),
-      hasPendingLayoutSave() ? Promise.resolve(null) : fetchFloorLayout(),
-    ]);
-    if (seenIdsRef.current === null) {
-      seenIdsRef.current = new Set(oData.map((o) => o.id));
-    } else {
-      const hasNewReceived = oData.some(
-        (o) => o.status === 'received' && !seenIdsRef.current!.has(o.id)
-      );
-      oData.forEach((o) => seenIdsRef.current!.add(o.id));
-      if (hasNewReceived && soundOn) {
-        playOrderChime();
+    try {
+      const [oData, tData, sData, layoutData] = await Promise.all([
+        fetchOrders(),
+        fetchTrashedOrders(),
+        fetchSessions(),
+        hasPendingLayoutSave() ? Promise.resolve(null) : fetchFloorLayout(),
+      ]);
+      if (seenIdsRef.current === null) {
+        seenIdsRef.current = new Set(oData.map((o) => o.id));
+      } else {
+        const hasNewReceived = oData.some(
+          (o) => o.status === 'received' && !seenIdsRef.current!.has(o.id)
+        );
+        oData.forEach((o) => seenIdsRef.current!.add(o.id));
+        if (hasNewReceived && soundOn) {
+          playOrderChime();
+        }
       }
-    }
-    setOrders(oData);
-    setTrashedOrders(tData);
-    setSessions(sData);
-    if (layoutData && !hasPendingLayoutSave()) {
-      setFloorTables(layoutData);
+      setOrders(oData);
+      setTrashedOrders(tData);
+      setSessions(sData);
+      if (layoutData && !hasPendingLayoutSave()) {
+        setFloorTables(layoutData);
+      }
+    } finally {
+      setInitialLoading(false);
     }
   };
 
@@ -456,10 +461,10 @@ function ManagerPortalContent({
     {
       status: 'received',
       title: 'Order Received',
-      subtitle: 'Awaiting manager accept',
+      subtitle: 'Awaiting accept',
       items: received,
-      accent: 'border-t-4 border-t-[#D97706]',
-      badge: 'bg-[#D97706] text-white',
+      accent: 'border-t-[3px] border-t-[#D97706]',
+      badge: 'bg-[#FEF3C7] text-[#92400E]',
       icon: ClipboardCheck,
     },
     {
@@ -467,28 +472,28 @@ function ManagerPortalContent({
       title: 'In Kitchen',
       subtitle: 'Cooking at station',
       items: kitchen,
-      accent: 'border-t-4 border-t-[#2E5D2C]',
-      badge: 'bg-[#2E5D2C] text-white',
+      accent: 'border-t-[3px] border-t-[#2E5D2C]',
+      badge: 'bg-[#EDF6E5] text-[#141915]',
       icon: ChefHat,
     },
     {
       status: 'delivered',
       title: 'Order Delivered',
-      subtitle: 'Served at guest table',
+      subtitle: 'Served at table',
       items: delivered,
-      accent: 'border-t-4 border-t-[#2563EB]',
-      badge: 'bg-[#2563EB] text-white',
+      accent: 'border-t-[3px] border-t-[#2563EB]',
+      badge: 'bg-[#EFF6FF] text-[#1D4ED8]',
       icon: CheckCircle2,
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F3FBE6] print:min-h-0 print:bg-white">
-      {/* Signature Deep Botanical Green Manager Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-[#1B3B1A]/20 bg-gradient-to-r from-[#1B3B1A] to-[#2E5D2C] text-white shadow-sm backdrop-blur-md">
+    <div className="min-h-screen bg-[#F8F9F7] print:min-h-0 print:bg-white">
+      {/* Clean Neutral POS Command Bar */}
+      <header className="no-print sticky top-0 z-30 border-b border-black/[0.06] bg-white/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-white/15 px-1.5 ring-1 ring-white/20">
+            <span className="flex h-10 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#1B3B1A] to-[#2E5D2C] px-1.5 shadow-xs">
               <img
                 src="/images/id-logo-white.png?v=2"
                 alt="iD"
@@ -496,36 +501,36 @@ function ManagerPortalContent({
               />
             </span>
             <div>
-              <h1 className="font-display text-lg font-bold leading-tight text-white">
-                Manager &amp; Kitchen Portal
+              <h1 className="font-display text-lg font-bold leading-tight tracking-tight text-[#141915]">
+                Manager Console
               </h1>
-              <p className="text-[11px] font-medium text-[#C7E9A5]">
+              <p className="text-[11px] font-medium text-[#5A655D]">
                 iD Vadapalani · Nexus Vijaya Mall Operations
               </p>
             </div>
           </div>
 
-          {/* Manager-Only Tabs */}
-          <div className="flex items-center gap-1 rounded-xl border border-white/20 bg-white/15 p-1 backdrop-blur-xs">
+          {/* Calm Neutral Segmented Tabs */}
+          <div className="flex items-center gap-0.5 rounded-xl bg-[#F3F4F2] p-1">
             <button
               type="button"
               onClick={() => setTab('orders')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 tab === 'orders'
-                  ? 'bg-white text-[#1B3B1A] shadow-xs'
-                  : 'text-white/90 hover:text-white'
+                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
+                  : 'text-[#5A655D] hover:text-[#141915]'
               }`}
             >
               <ChefHat className="h-3.5 w-3.5" />
-              Kitchen Orders ({orders.filter((o) => o.status !== 'delivered').length})
+              Orders ({orders.filter((o) => o.status !== 'delivered').length})
             </button>
             <button
               type="button"
               onClick={() => setTab('tables')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 tab === 'tables'
-                  ? 'bg-white text-[#1B3B1A] shadow-xs'
-                  : 'text-white/90 hover:text-white'
+                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
+                  : 'text-[#5A655D] hover:text-[#141915]'
               }`}
             >
               <LayoutGrid className="h-3.5 w-3.5" />
@@ -534,16 +539,16 @@ function ManagerPortalContent({
             <button
               type="button"
               onClick={() => setTab('menu')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 tab === 'menu'
-                  ? 'bg-white text-[#1B3B1A] shadow-xs'
-                  : 'text-white/90 hover:text-white'
+                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
+                  : 'text-[#5A655D] hover:text-[#141915]'
               }`}
             >
               <UtensilsCrossed className="h-3.5 w-3.5" />
-              Menu &amp; Stock
+              Menu
               {menuItems.some((m) => m.isAvailable === false) && (
-                <span className="rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-extrabold text-white">
+                <span className="rounded-full bg-[#DC2626] px-1.5 py-0.5 text-[10px] font-bold text-white">
                   {menuItems.filter((m) => m.isAvailable === false).length}
                 </span>
               )}
@@ -551,10 +556,10 @@ function ManagerPortalContent({
             <button
               type="button"
               onClick={() => setTab('qr')}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 tab === 'qr'
-                  ? 'bg-white text-[#1B3B1A] shadow-xs'
-                  : 'text-white/90 hover:text-white'
+                  ? 'bg-white text-[#141915] shadow-[0_1px_3px_rgba(20,25,21,0.08)]'
+                  : 'text-[#5A655D] hover:text-[#141915]'
               }`}
             >
               <QrCode className="h-3.5 w-3.5" />
@@ -564,13 +569,13 @@ function ManagerPortalContent({
 
           {!STAFF_AUTH_PAUSED && (
             <div className="flex items-center gap-2">
-              <span className="hidden rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#F3FBE6] ring-1 ring-white/20 sm:inline-flex">
+              <span className="hidden rounded-full bg-[#F3F4F2] px-2.5 py-1 text-[11px] font-semibold text-[#5A655D] sm:inline-flex">
                 {staff.email} · {staff.role.toUpperCase()}
               </span>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-white/30 bg-white/15 px-3 py-1.5 text-xs font-bold text-white hover:bg-white hover:text-[#1B3B1A] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-semibold text-[#141915] hover:bg-[#F3F4F2] transition cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign Out
@@ -584,20 +589,20 @@ function ManagerPortalContent({
         {tab === 'orders' && (
           <>
             {/* Operations Toolbar */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white p-3.5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C7E9A5]/50 px-2.5 py-1 text-[11px] font-bold text-[#1B3B1A]">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#8FCF6A]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E5] px-2.5 py-1 text-[11px] font-semibold text-[#141915]">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-[#65C466]" />
                   {isSupabaseConfigured ? 'Cloud DB Live' : 'Live KOT Sync'}
                 </span>
 
                 <div className="flex items-center gap-1.5">
-                  <Filter className="h-3.5 w-3.5 text-[#2E5D2C]" />
+                  <Filter className="h-3.5 w-3.5 text-[#8A948D]" />
                   <select
                     aria-label="Filter by table number"
                     value={tableFilter}
                     onChange={(e) => setTableFilter(e.target.value)}
-                    className="rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-2.5 py-1.5 text-xs font-bold text-[#1B3B1A] focus:outline-none cursor-pointer"
+                    className="rounded-xl border border-black/[0.06] bg-[#F8F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#141915] focus:border-[#2E5D2C]/40 focus:bg-white focus:outline-none cursor-pointer"
                   >
                     <option value="ALL">All Tables ({orders.length})</option>
                     {floorTables.map((t) => (
@@ -613,10 +618,10 @@ function ManagerPortalContent({
                 <button
                   type="button"
                   onClick={() => setSoundOn((s) => !s)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                     soundOn
-                      ? 'border-[#5B8F43]/40 bg-[#F3FBE6] text-[#2E5D2C]'
-                      : 'border-[#C7E9A5] bg-[#F3FBE6] text-[#2E5D2C]'
+                      ? 'border-[#2E5D2C]/20 bg-[#EDF6E5] text-[#5A655D]'
+                      : 'border-black/[0.06] bg-[#F3F4F2] text-[#5A655D]'
                   }`}
                 >
                   {soundOn ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5" />}
@@ -629,7 +634,7 @@ function ManagerPortalContent({
                   className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
                     showTrash
                       ? 'border-[#1B3B1A] bg-[#1B3B1A] text-white'
-                      : 'border-[#5B8F43]/40 bg-white text-[#1B3B1A] hover:border-red-300 hover:text-red-700'
+                      : 'border-black/[0.08] bg-white text-[#141915] hover:border-red-300 hover:text-red-700'
                   }`}
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -650,7 +655,7 @@ function ManagerPortalContent({
                     <button
                       type="button"
                       onClick={handleAddSampleOrder}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:bg-[#F3FBE6] transition cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-[#F8F9F7] px-3 py-1.5 text-xs font-bold text-[#5A655D] hover:bg-[#F3F4F2] transition cursor-pointer"
                     >
                       <PlusCircle className="h-3.5 w-3.5" />
                       Add Sample Order
@@ -660,7 +665,7 @@ function ManagerPortalContent({
                       <button
                         type="button"
                         onClick={handleClearDemo}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-white px-3 py-1.5 text-xs font-bold text-[#2E5D2C] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-black/[0.08] bg-white px-3 py-1.5 text-xs font-bold text-[#5A655D] hover:border-red-300 hover:text-red-700 transition cursor-pointer"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                         Reset Queue
@@ -671,16 +676,22 @@ function ManagerPortalContent({
               </div>
             </div>
 
-            {showTrash ? (
-              <div className="rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#C7E9A5] pb-3">
+            {initialLoading ? (
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+                {Array.from({ length: 3 }).map((_, idx) => (
+                  <div key={idx} className="skeleton h-64 rounded-2xl" />
+                ))}
+              </div>
+            ) : showTrash ? (
+              <div className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-3">
                   <div className="flex items-center gap-2">
                     <Trash2 className="h-4 w-4 text-red-700" />
                     <div>
-                      <h2 className="text-sm font-bold text-[#1B3B1A]">
+                      <h2 className="text-sm font-bold text-[#141915]">
                         Order Trash ({trashedOrders.length})
                       </h2>
-                      <p className="text-[11px] text-[#2E5D2C]">
+                      <p className="text-[11px] text-[#5A655D]">
                         Restore orders back to Kitchen Orders or delete them permanently
                       </p>
                     </div>
@@ -689,7 +700,7 @@ function ManagerPortalContent({
                     <button
                       type="button"
                       onClick={() => setShowTrash(false)}
-                      className="rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-1.5 text-xs font-bold text-[#1B3B1A] hover:bg-[#C7E9A5] transition cursor-pointer"
+                      className="rounded-xl border border-black/[0.08] bg-[#F8F9F7] px-3 py-1.5 text-xs font-bold text-[#141915] hover:bg-[#E6E8E4] transition cursor-pointer"
                     >
                       Back to Orders
                     </button>
@@ -707,7 +718,7 @@ function ManagerPortalContent({
                 </div>
 
                 {trashedOrders.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#5B8F43]/40 bg-[#F3FBE6]/50 p-10 text-center text-xs text-[#1B3B1A]/70">
+                  <div className="rounded-xl border border-dashed border-black/[0.08] bg-[#F8F9F7] p-10 text-center text-xs text-[#8A948D]">
                     No trashed orders
                   </div>
                 ) : (
@@ -715,14 +726,14 @@ function ManagerPortalContent({
                     {trashedOrders.map((order) => (
                       <div
                         key={order.id}
-                        className="flex flex-col rounded-2xl border border-[#C7E9A5] bg-[#F3FBE6]/40 p-4 shadow-xs"
+                        className="flex flex-col rounded-2xl border border-black/[0.06] bg-[#FAFBF9] p-4 shadow-xs"
                       >
-                        <div className="flex items-center justify-between border-b border-[#C7E9A5] pb-2.5">
+                        <div className="flex items-center justify-between border-b border-black/[0.06] pb-2.5">
                           <div className="flex items-center gap-2">
                             <span className="rounded-xl bg-[#1B3B1A] px-2.5 py-1 text-xs font-extrabold text-white">
                               Table {order.tableNumber}
                             </span>
-                            <span className="rounded-lg bg-white px-2 py-1 text-xs font-extrabold text-[#2E5D2C]">
+                            <span className="rounded-lg bg-white px-2 py-1 text-xs font-extrabold text-[#5A655D]">
                               Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
                             </span>
                           </div>
@@ -731,7 +742,7 @@ function ManagerPortalContent({
                           </span>
                         </div>
 
-                        <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#1B3B1A]/70">
+                        <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#8A948D]">
                           <span>
                             Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} · {order.id}
                           </span>
@@ -741,18 +752,18 @@ function ManagerPortalContent({
                         <ul className="mt-2.5 flex-1 space-y-1.5 text-xs">
                           {order.items.map((it, idx) => (
                             <li key={idx} className="flex items-center justify-between gap-2">
-                              <span className="truncate font-bold text-[#1B3B1A]">
+                              <span className="truncate font-bold text-[#141915]">
                                 {it.quantity}× {it.name}
                               </span>
-                              <span className="tabular-nums shrink-0 font-bold text-[#2E5D2C]">
+                              <span className="tabular-nums shrink-0 font-bold text-[#5A655D]">
                                 ₹{it.lineTotal}
                               </span>
                             </li>
                           ))}
                         </ul>
 
-                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#C7E9A5] pt-3">
-                          <span className="tabular-nums text-sm font-extrabold text-[#1B3B1A]">
+                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-black/[0.06] pt-3">
+                          <span className="tabular-nums text-sm font-extrabold text-[#141915]">
                             ₹{order.totalAmount}
                           </span>
                           <div className="flex items-center gap-1.5">
@@ -788,14 +799,14 @@ function ManagerPortalContent({
                 return (
                   <div
                     key={col.status}
-                    className={`flex flex-col rounded-2xl border border-[#C7E9A5] bg-[#F3FBE6] p-3.5 ${col.accent}`}
+                    className={`flex flex-col rounded-2xl border border-black/[0.05] bg-[#F1F3F0] p-3.5 ${col.accent}`}
                   >
                     <div className="mb-3 flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
-                        <Icon className="h-4 w-4 shrink-0 text-[#1B3B1A]" />
+                        <Icon className="h-4 w-4 shrink-0 text-[#141915]" />
                         <div className="min-w-0">
-                          <h2 className="truncate text-sm font-bold text-[#1B3B1A]">{col.title}</h2>
-                          <p className="truncate text-[11px] text-[#2E5D2C]">{col.subtitle}</p>
+                          <h2 className="truncate text-sm font-bold text-[#141915]">{col.title}</h2>
+                          <p className="truncate text-[11px] text-[#5A655D]">{col.subtitle}</p>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
@@ -808,9 +819,9 @@ function ManagerPortalContent({
                             onClick={() =>
                               setOpenSortCol((prev) => (prev === col.status ? null : col.status))
                             }
-                            className="inline-flex items-center gap-1 rounded-lg border border-[#5B8F43]/40 bg-white px-2 py-1 text-[11px] font-bold text-[#1B3B1A] shadow-2xs transition hover:border-[#5B8F43] hover:bg-[#F3FBE6] cursor-pointer"
+                            className="inline-flex items-center gap-1 rounded-lg border border-black/[0.08] bg-white px-2 py-1 text-[11px] font-bold text-[#141915] shadow-2xs transition hover:border-[#2E5D2C]/40 hover:bg-[#F3F4F2] cursor-pointer"
                           >
-                            <ArrowUpDown className="h-3 w-3 shrink-0 text-[#2E5D2C]" />
+                            <ArrowUpDown className="h-3 w-3 shrink-0 text-[#5A655D]" />
                             <span>
                               {ORDER_SORT_OPTIONS.find((opt) => opt.key === columnSort[col.status])
                                 ?.label ?? 'Last Order'}
@@ -821,7 +832,7 @@ function ManagerPortalContent({
                             <div
                               role="menu"
                               aria-label={`${col.title} sort options`}
-                              className="absolute right-0 top-full z-20 mt-1.5 w-48 rounded-xl border border-[#C7E9A5] bg-white p-1.5 shadow-lg"
+                              className="absolute right-0 top-full z-20 mt-1.5 w-48 rounded-xl border border-black/[0.06] bg-white p-1.5 shadow-lg"
                             >
                               {ORDER_SORT_OPTIONS.map((opt) => {
                                 const isActive = columnSort[col.status] === opt.key;
@@ -839,18 +850,18 @@ function ManagerPortalContent({
                                     }}
                                     className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition cursor-pointer ${
                                       isActive
-                                        ? 'bg-[#F3FBE6] text-[#1B3B1A]'
-                                        : 'text-[#1B3B1A] hover:bg-[#F3FBE6]'
+                                        ? 'bg-[#F8F9F7] text-[#141915]'
+                                        : 'text-[#141915] hover:bg-[#F3F4F2]'
                                     }`}
                                   >
                                     <div className="min-w-0">
                                       <p className="text-xs font-bold leading-tight">{opt.label}</p>
-                                      <p className="text-[10px] font-medium text-[#1B3B1A]/70">
+                                      <p className="text-[10px] font-medium text-[#8A948D]">
                                         {opt.hint}
                                       </p>
                                     </div>
                                     {isActive && (
-                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#2E5D2C]" />
+                                      <Check className="h-3.5 w-3.5 shrink-0 text-[#5A655D]" />
                                     )}
                                   </button>
                                 );
@@ -868,27 +879,27 @@ function ManagerPortalContent({
 
                     <div className="space-y-3">
                       {col.items.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-[#5B8F43]/40 bg-white/80 p-6 text-center text-xs text-[#1B3B1A]/70">
+                        <div className="rounded-xl border border-dashed border-black/[0.08] bg-white/80 p-6 text-center text-xs text-[#8A948D]">
                           No orders in {col.title}
                         </div>
                       ) : (
                         col.items.map((order) => (
                           <div
                             key={order.id}
-                            className="rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm"
+                            className="rounded-2xl border border-black/[0.06] bg-white p-4 shadow-sm"
                           >
                             {/* Organized by Table No. & Table Order No. */}
-                            <div className="flex items-center justify-between border-b border-[#C7E9A5] pb-2.5">
+                            <div className="flex items-center justify-between border-b border-black/[0.06] pb-2.5">
                               <div className="flex items-center gap-2">
                                 <span className="rounded-xl bg-[#1B3B1A] px-2.5 py-1 text-xs font-extrabold text-white">
                                   Table {order.tableNumber}
                                 </span>
-                                <span className="rounded-lg bg-[#F3FBE6] px-2 py-1 text-xs font-extrabold text-[#2E5D2C]">
+                                <span className="rounded-lg bg-[#F3F4F2] px-2 py-1 text-xs font-bold text-[#141915]">
                                   Order #{String(order.tableOrderNumber || 1).padStart(2, '0')}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1.5">
-                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2E5D2C]">
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#5A655D]">
                                   <Clock className="h-3 w-3" />
                                   {formatElapsed(order.createdAt)}
                                 </span>
@@ -898,14 +909,14 @@ function ManagerPortalContent({
                                   aria-label="Move order to trash"
                                   disabled={updatingId === order.id}
                                   onClick={() => handleMoveToTrash(order)}
-                                  className="rounded-lg p-1 text-[#1B3B1A]/60 transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 cursor-pointer"
+                                  className="rounded-lg p-1 text-[#8A948D] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-40 cursor-pointer"
                                 >
                                   <Trash2 className="h-3.5 w-3.5" />
                                 </button>
                               </div>
                             </div>
 
-                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#1B3B1A]/70">
+                            <div className="mt-2 flex items-center justify-between text-[10px] font-semibold text-[#8A948D]">
                               <span>
                                 Ticket: {order.displayOrderNo || `T${order.tableNumber}-01`} ·{' '}
                                 {order.id}
@@ -924,11 +935,11 @@ function ManagerPortalContent({
                                       <img
                                         src={it.image}
                                         alt={it.name}
-                                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-[#C7E9A5]"
+                                        className="h-8 w-8 shrink-0 rounded-lg object-cover border border-black/[0.06]"
                                       />
                                     )}
                                     <div className="min-w-0">
-                                      <p className="truncate font-bold text-[#1B3B1A]">
+                                      <p className="truncate font-bold text-[#141915]">
                                         {it.quantity}× {it.name}
                                       </p>
                                       {it.addons && it.addons.length > 0 && (
@@ -938,7 +949,7 @@ function ManagerPortalContent({
                                       )}
                                     </div>
                                   </div>
-                                  <span className="tabular-nums shrink-0 font-bold text-[#2E5D2C]">
+                                  <span className="tabular-nums shrink-0 font-bold text-[#5A655D]">
                                     ₹{it.lineTotal}
                                   </span>
                                 </li>
@@ -952,7 +963,7 @@ function ManagerPortalContent({
                             )}
 
                             {order.loyalty && (order.loyalty.name || order.loyalty.phone) && (
-                              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#F3FBE6] px-2.5 py-1.5 text-[11px] font-semibold text-[#2E5D2C]">
+                              <div className="mt-2.5 flex items-center gap-1.5 rounded-lg bg-[#EDF6E5] px-2.5 py-1.5 text-[11px] font-semibold text-[#5A655D]">
                                 <Award className="h-3.5 w-3.5 shrink-0" />
                                 <span>
                                   {order.loyalty.name || 'Guest'}{' '}
@@ -961,8 +972,8 @@ function ManagerPortalContent({
                               </div>
                             )}
 
-                            <div className="mt-3 flex items-center justify-between border-t border-[#C7E9A5] pt-3">
-                              <span className="tabular-nums text-sm font-extrabold text-[#1B3B1A]">
+                            <div className="mt-3 flex items-center justify-between border-t border-black/[0.06] pt-3">
+                              <span className="tabular-nums text-sm font-extrabold text-[#141915]">
                                 ₹{order.totalAmount}
                               </span>
 

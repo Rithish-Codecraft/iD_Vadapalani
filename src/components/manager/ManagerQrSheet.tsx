@@ -17,33 +17,33 @@ export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
 
   return (
     <div>
-      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-sm">
+      <div className="no-print mb-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-black/[0.06] bg-white p-5 shadow-[0_1px_3px_rgba(20,25,21,0.03)]">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F3FBE6] px-2.5 py-0.5 text-[11px] font-bold text-[#2E5D2C]">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E5] px-2.5 py-0.5 text-[11px] font-semibold text-[#2E5D2C]">
             <QrCode className="h-3.5 w-3.5" />
             Table QR Tent Cards
           </div>
-          <p className="mt-1 text-xs text-[#2E5D2C]">
+          <p className="mt-1.5 text-xs text-[#5A655D]">
             Prints 1 individual QR card per page (A6 card size · {tables.length} tables configured).
           </p>
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="block text-[10px] font-bold uppercase tracking-wide text-[#2E5D2C]">
+            <label className="block text-[10px] font-bold uppercase tracking-wider text-[#5A655D]">
               Customer Menu Base URL
             </label>
             <input
               type="text"
               value={baseUrl}
               onChange={(e) => setBaseUrl(e.target.value)}
-              className="mt-1 w-64 rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-2 text-xs font-medium text-[#1B3B1A] focus:border-[#5B8F43] focus:bg-white focus:outline-none"
+              className="mt-1 w-64 rounded-xl border border-black/[0.06] bg-[#F8F9F7] px-3 py-2 text-xs font-medium text-[#141915] focus:border-[#2E5D2C]/40 focus:bg-white focus:outline-none transition"
             />
           </div>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#2E5D2C] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#1B3B1A] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#1B3B1A] px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#2E5D2C] cursor-pointer"
           >
             <Printer className="h-4 w-4" />
             Print QR Cards
@@ -56,18 +56,18 @@ export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
           const tableUrl = `${normalizedBase}/?table=${t.number}`;
           return (
             <div key={t.number} className="print-page">
-              <div className="print-card flex h-full w-full flex-col items-center justify-center rounded-3xl border border-[#C7E9A5] bg-white p-5 text-center shadow-sm">
+              <div className="print-card flex h-full w-full flex-col items-center justify-center rounded-3xl border border-black/[0.06] bg-white p-5 text-center shadow-[0_2px_10px_rgba(20,25,21,0.04)] transition hover:shadow-[0_10px_26px_rgba(20,25,21,0.08)]">
                 <span className="text-[10px] font-bold uppercase tracking-widest text-[#2E5D2C] print:text-[11px]">
                   iD Vadapalani · Everyday Soulfull
                 </span>
-                <h2 className="font-display mt-1 text-xl font-bold text-[#1B3B1A] print:mt-1.5 print:text-2xl">
+                <h2 className="font-display mt-1 text-xl font-bold text-[#141915] print:mt-1.5 print:text-2xl">
                   {t.label}
                 </h2>
-                <p className="text-[11px] font-medium text-[#2E5D2C] print:text-xs">
+                <p className="text-[11px] font-medium text-[#5A655D] print:text-xs">
                   {t.zone} · {t.seats} Seats
                 </p>
 
-                <div className="relative my-4 inline-flex items-center justify-center rounded-2xl border border-[#C7E9A5] bg-white p-3.5 print:my-6 print:p-4">
+                <div className="relative my-4 inline-flex items-center justify-center rounded-2xl border border-[#E6E8E4] bg-white p-3.5 print:my-6 print:p-4">
                   <QRCodeSVG
                     value={tableUrl}
                     size={172}
@@ -87,7 +87,7 @@ export function ManagerQrSheet({ tables = TABLES }: ManagerQrSheetProps) {
                   </div>
                 </div>
 
-                <p className="text-xs font-bold text-[#1B3B1A] print:text-sm">
+                <p className="text-xs font-bold text-[#141915] print:text-sm">
                   Scan to Browse &amp; Order
                 </p>
               </div>

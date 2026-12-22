@@ -350,7 +350,7 @@ export const SURFACE_STATUS_COLORS: Record<
 > = {
   free: {
     label: 'Free',
-    fill: '#C7E9A5',
+    fill: '#EDF6E5',
     stroke: '#2E5D2C',
     chair: '#5B8F43',
     text: '#1B3B1A',

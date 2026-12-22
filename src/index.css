@@ -1,40 +1,37 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'Times New Roman', Times, serif;
-  --font-serif: 'Times New Roman', Times, serif;
-  --font-display: 'Times New Roman', Times, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
 }
 
 :root {
-  --id-green-950: #1B3B1A;
-  --id-green-800: #2E5D2C;
-  --id-green-600: #5B8F43;
-  --id-green-400: #8FCF6A;
-  --id-green-200: #C7E9A5;
-  --id-green-50: #F3FBE6;
-  --id-card: #FFFFFF;
-  --id-accent: #D97706;
+  --bg-canvas: #F8F9F7;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #F3F4F2;
+  --border-hairline: #E6E8E4;
+  --ink-primary: #141915;
+  --ink-secondary: #5A655D;
+  --ink-muted: #8A948D;
+  --brand-dark: #1B3B1A;
+  --brand-primary: #2E5D2C;
+  --brand-leaf: #5B8F43;
+  --brand-tint: #EDF6E5;
+  --brand-pulse: #65C466;
 }
 
 @layer base {
-  html,
-  body,
-  button,
-  input,
-  select,
-  textarea {
-    font-family: 'Times New Roman', Times, serif;
-  }
-
   body {
-    background-color: var(--id-green-50);
-    color: var(--id-green-950);
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }
 
 .font-display {
-  font-family: 'Times New Roman', Times, serif;
+  font-family: var(--font-display);
 }
 
 .tabular-nums {
@@ -47,6 +44,51 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@keyframes sheetUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #eff1ed 25%, #e5e8e3 37%, #eff1ed 63%);
+  background-size: 400% 100%;
+  animation: shimmer 1.4s ease infinite;
 }
 
 @page {

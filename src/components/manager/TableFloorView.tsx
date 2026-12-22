@@ -265,7 +265,7 @@ export function TableFloorView({
   return (
     <div className="space-y-3">
       {/* Single Clean Minimalist Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#C7E9A5] bg-white px-4 py-2.5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/[0.06] bg-white px-4 py-2.5 shadow-[0_1px_3px_rgba(20,25,21,0.04)]">
         {!editMode ? (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
@@ -274,7 +274,7 @@ export function TableFloorView({
               className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 statusFilter === 'all'
                   ? 'bg-[#1B3B1A] text-white'
-                  : 'text-[#2E5D2C] hover:bg-[#F3FBE6]'
+                  : 'text-[#5A655D] hover:bg-[#F3F4F2]'
               }`}
             >
               All ({draftTables.length})
@@ -285,7 +285,7 @@ export function TableFloorView({
               className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
                 statusFilter === 'free'
                   ? 'bg-[#2E5D2C] text-white'
-                  : 'bg-[#C7E9A5]/60 text-[#1B3B1A] hover:bg-[#C7E9A5]'
+                  : 'bg-[#EDF6E5] text-[#2E5D2C] hover:bg-[#E1F0D3]'
               }`}
             >
               <span
@@ -343,21 +343,21 @@ export function TableFloorView({
                 type="button"
                 title={item.title}
                 onClick={() => handleAddTable(item.preset)}
-                className="inline-flex items-center gap-0.5 rounded-lg border border-[#5B8F43]/40 bg-[#F3FBE6] px-2.5 py-1.5 text-xs font-semibold text-[#1B3B1A] hover:border-[#5B8F43] transition cursor-pointer"
+                className="inline-flex items-center gap-0.5 rounded-lg border border-black/[0.08] bg-[#F8F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#141915] hover:border-[#2E5D2C]/50 transition cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
                 {item.label.replace('+ ', '')}S
               </button>
             ))}
 
-            <div className="mx-1 h-4 w-px bg-[#C7E9A5]" />
+            <div className="mx-1 h-4 w-px bg-[#E6E8E4]" />
 
             <button
               type="button"
               title="Snap to 0.25m Grid"
               onClick={() => setSnapToGrid((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                snapToGrid ? 'bg-[#2E5D2C] text-white' : 'text-[#2E5D2C] hover:bg-[#F3FBE6]'
+                snapToGrid ? 'bg-[#2E5D2C] text-white' : 'text-[#5A655D] hover:bg-[#F3F4F2]'
               }`}
             >
               <Grid3X3 className="h-3.5 w-3.5" />
@@ -369,7 +369,7 @@ export function TableFloorView({
               title="Magnetic Wall Snap"
               onClick={() => setMagneticWallSnap((v) => !v)}
               className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                magneticWallSnap ? 'bg-[#2E5D2C] text-white' : 'text-[#2E5D2C] hover:bg-[#F3FBE6]'
+                magneticWallSnap ? 'bg-[#2E5D2C] text-white' : 'text-[#5A655D] hover:bg-[#F3F4F2]'
               }`}
             >
               <Magnet className="h-3.5 w-3.5" />
@@ -381,7 +381,7 @@ export function TableFloorView({
               disabled={historyPast.length === 0}
               onClick={handleUndo}
               title="Undo"
-              className="rounded-lg p-1.5 text-[#2E5D2C] hover:bg-[#F3FBE6] disabled:opacity-35 cursor-pointer"
+              className="rounded-lg p-1.5 text-[#5A655D] hover:bg-[#F3F4F2] disabled:opacity-35 cursor-pointer"
             >
               <Undo2 className="h-3.5 w-3.5" />
             </button>
@@ -390,7 +390,7 @@ export function TableFloorView({
               disabled={historyFuture.length === 0}
               onClick={handleRedo}
               title="Redo"
-              className="rounded-lg p-1.5 text-[#2E5D2C] hover:bg-[#F3FBE6] disabled:opacity-35 cursor-pointer"
+              className="rounded-lg p-1.5 text-[#5A655D] hover:bg-[#F3F4F2] disabled:opacity-35 cursor-pointer"
             >
               <Redo2 className="h-3.5 w-3.5" />
             </button>
@@ -398,7 +398,7 @@ export function TableFloorView({
               type="button"
               onClick={handleResetDefault}
               title="Reset Default Layout"
-              className="rounded-lg p-1.5 text-[#1B3B1A]/70 hover:bg-red-50 hover:text-red-600 cursor-pointer"
+              className="rounded-lg p-1.5 text-[#8A948D] hover:bg-red-50 hover:text-red-600 cursor-pointer"
             >
               <RotateCcw className="h-3.5 w-3.5" />
             </button>
@@ -410,7 +410,7 @@ export function TableFloorView({
                     ? 'bg-[#FEF3C7] text-[#92400E]'
                     : saveStatus === 'error'
                     ? 'bg-red-50 text-red-700'
-                    : 'bg-[#F3FBE6] text-[#2E5D2C]'
+                    : 'bg-[#F8F9F7] text-[#5A655D]'
                 }`}
               >
                 {saveStatus === 'saving'
@@ -424,12 +424,12 @@ export function TableFloorView({
         )}
 
         {/* Right: Clean Live | Edit Layout Switch */}
-        <div className="flex items-center rounded-xl bg-[#F3FBE6] p-1">
+        <div className="flex items-center rounded-xl bg-[#F8F9F7] p-1">
           <button
             type="button"
             onClick={() => setEditMode(false)}
             className={`rounded-lg px-3 py-1 text-xs font-semibold transition cursor-pointer ${
-              !editMode ? 'bg-[#2E5D2C] text-white shadow-xs' : 'text-[#2E5D2C] hover:text-[#1B3B1A]'
+              !editMode ? 'bg-[#2E5D2C] text-white shadow-[0_1px_3px_rgba(20,25,21,0.04)]' : 'text-[#5A655D] hover:text-[#141915]'
             }`}
           >
             Live
@@ -438,7 +438,7 @@ export function TableFloorView({
             type="button"
             onClick={() => setEditMode(true)}
             className={`inline-flex items-center gap-1 rounded-lg px-3 py-1 text-xs font-semibold transition cursor-pointer ${
-              editMode ? 'bg-[#2E5D2C] text-white shadow-xs' : 'text-[#2E5D2C] hover:text-[#1B3B1A]'
+              editMode ? 'bg-[#2E5D2C] text-white shadow-[0_1px_3px_rgba(20,25,21,0.04)]' : 'text-[#5A655D] hover:text-[#141915]'
             }`}
           >
             <PencilRuler className="h-3 w-3" />
@@ -472,14 +472,14 @@ export function TableFloorView({
         />
 
         {/* Right Inspector */}
-        <aside className="h-fit rounded-2xl border border-[#C7E9A5] bg-white p-4 shadow-xs">
+        <aside className="h-fit rounded-2xl border border-black/[0.06] bg-white p-4 shadow-[0_1px_3px_rgba(20,25,21,0.04)]">
           {!selectedTable ? (
             <div className="space-y-4 py-4 text-center">
-              <p className="text-xs font-medium text-[#2E5D2C]">Select a table on the map</p>
+              <p className="text-xs font-medium text-[#5A655D]">Select a table on the map</p>
               <div className="grid grid-cols-3 gap-2">
-                <div className="rounded-xl bg-[#F3FBE6] py-2.5">
-                  <span className="text-[10px] font-semibold uppercase text-[#2E5D2C]">Free</span>
-                  <p className="text-base font-bold text-[#1B3B1A]">{statusCounts.free}</p>
+                <div className="rounded-xl bg-[#EDF6E5] py-2.5">
+                  <span className="text-[10px] font-semibold uppercase text-[#5A655D]">Free</span>
+                  <p className="text-base font-bold text-[#141915]">{statusCounts.free}</p>
                 </div>
                 <div className="rounded-xl bg-[#FEF3C7] py-2.5">
                   <span className="text-[10px] font-semibold uppercase text-[#B45309]">Order</span>
@@ -496,10 +496,10 @@ export function TableFloorView({
           ) : editMode ? (
             /* === MINIMALIST EDIT INSPECTOR === */
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[#C7E9A5] pb-3">
+              <div className="flex items-center justify-between border-b border-black/[0.06] pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-[#1B3B1A]">{selectedTable.label}</h3>
-                  <p className="text-[11px] text-[#2E5D2C]">
+                  <h3 className="text-sm font-bold text-[#141915]">{selectedTable.label}</h3>
+                  <p className="text-[11px] text-[#5A655D]">
                     {selectedTable.rotation.toFixed(1)}°
                     {selectedTable.alignedWall
                       ? ` · ${
@@ -520,7 +520,7 @@ export function TableFloorView({
                   className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-semibold cursor-pointer ${
                     selectedTable.isLocked
                       ? 'bg-[#1B3B1A] text-white'
-                      : 'bg-[#F3FBE6] text-[#2E5D2C]'
+                      : 'bg-[#F8F9F7] text-[#5A655D]'
                   }`}
                 >
                   {selectedTable.isLocked ? (
@@ -538,7 +538,7 @@ export function TableFloorView({
               {/* Name & Seats */}
               <div className="grid grid-cols-[1fr_110px] gap-2.5">
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                     Name
                   </label>
                   <input
@@ -553,24 +553,24 @@ export function TableFloorView({
                       );
                     }}
                     onBlur={() => commitTables(draftTables, false)}
-                    className="mt-1 w-full rounded-lg border border-[#5B8F43]/40 bg-[#F3FBE6] px-2.5 py-1.5 text-xs font-semibold text-[#1B3B1A] focus:border-[#5B8F43] focus:bg-white focus:outline-none"
+                    className="mt-1 w-full rounded-lg border border-black/[0.08] bg-[#F8F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#141915] focus:border-[#2E5D2C] focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                  <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                     Seats
                   </label>
-                  <div className="mt-1 flex items-center rounded-lg border border-[#5B8F43]/40 bg-[#F3FBE6]">
+                  <div className="mt-1 flex items-center rounded-lg border border-black/[0.08] bg-[#F8F9F7]">
                     <button
                       type="button"
                       onClick={() =>
                         updateSelectedTable((t) => ({ ...t, seats: Math.max(1, t.seats - 1) }))
                       }
-                      className="px-2.5 py-1.5 text-xs font-bold text-[#1B3B1A] cursor-pointer"
+                      className="px-2.5 py-1.5 text-xs font-bold text-[#141915] cursor-pointer"
                     >
                       −
                     </button>
-                    <span className="flex-1 text-center text-xs font-bold text-[#1B3B1A]">
+                    <span className="flex-1 text-center text-xs font-bold text-[#141915]">
                       {selectedTable.seats}
                     </span>
                     <button
@@ -578,7 +578,7 @@ export function TableFloorView({
                       onClick={() =>
                         updateSelectedTable((t) => ({ ...t, seats: Math.min(12, t.seats + 1) }))
                       }
-                      className="px-2.5 py-1.5 text-xs font-bold text-[#1B3B1A] cursor-pointer"
+                      className="px-2.5 py-1.5 text-xs font-bold text-[#141915] cursor-pointer"
                     >
                       +
                     </button>
@@ -588,10 +588,10 @@ export function TableFloorView({
 
               {/* Shape */}
               <div>
-                <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                   Shape
                 </label>
-                <div className="mt-1 grid grid-cols-3 gap-1 rounded-lg bg-[#F3FBE6] p-1">
+                <div className="mt-1 grid grid-cols-3 gap-1 rounded-lg bg-[#F8F9F7] p-1">
                   {(['rect', 'round', 'booth'] as TableShape[]).map((sh) => (
                     <button
                       key={sh}
@@ -599,8 +599,8 @@ export function TableFloorView({
                       onClick={() => updateSelectedTable((t) => ({ ...t, shape: sh }))}
                       className={`rounded-md py-1 text-xs font-semibold capitalize cursor-pointer ${
                         selectedTable.shape === sh
-                          ? 'bg-[#2E5D2C] text-white shadow-xs'
-                          : 'text-[#2E5D2C]'
+                          ? 'bg-[#2E5D2C] text-white shadow-[0_1px_3px_rgba(20,25,21,0.04)]'
+                          : 'text-[#5A655D]'
                       }`}
                     >
                       {sh}
@@ -612,14 +612,14 @@ export function TableFloorView({
               {/* Align with Wall */}
               <div>
                 <div className="flex items-center justify-between">
-                  <label className="text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                  <label className="text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                     Align Wall
                   </label>
                   <button
                     type="button"
                     disabled={selectedTable.isLocked}
                     onClick={handleSnapNearestWall}
-                    className="text-[11px] font-semibold text-[#2E5D2C] hover:underline disabled:opacity-40 cursor-pointer"
+                    className="text-[11px] font-semibold text-[#5A655D] hover:underline disabled:opacity-40 cursor-pointer"
                   >
                     Snap Nearest
                   </button>
@@ -641,7 +641,7 @@ export function TableFloorView({
                       className={`rounded-lg border py-1.5 text-[11px] font-semibold transition disabled:opacity-40 cursor-pointer ${
                         selectedTable.alignedWall === w.id
                           ? 'border-[#2E5D2C] bg-[#2E5D2C] text-white'
-                          : 'border-[#5B8F43]/40 bg-[#F3FBE6] text-[#1B3B1A] hover:border-[#5B8F43]'
+                          : 'border-black/[0.08] bg-[#F8F9F7] text-[#141915] hover:border-[#2E5D2C]/50'
                       }`}
                     >
                       {w.label}
@@ -652,7 +652,7 @@ export function TableFloorView({
 
               {/* Rotate */}
               <div>
-                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                   <span>Rotate ({selectedTable.rotation.toFixed(1)}°)</span>
                   <div className="flex items-center gap-1">
                     <button
@@ -665,7 +665,7 @@ export function TableFloorView({
                           alignedWall: null,
                         }))
                       }
-                      className="rounded border border-[#5B8F43]/40 p-1 text-[#1B3B1A] disabled:opacity-40 cursor-pointer"
+                      className="rounded border border-black/[0.08] p-1 text-[#141915] disabled:opacity-40 cursor-pointer"
                     >
                       <RotateCcw className="h-3 w-3" />
                     </button>
@@ -679,7 +679,7 @@ export function TableFloorView({
                           alignedWall: null,
                         }))
                       }
-                      className="rounded border border-[#5B8F43]/40 p-1 text-[#1B3B1A] disabled:opacity-40 cursor-pointer"
+                      className="rounded border border-black/[0.08] p-1 text-[#141915] disabled:opacity-40 cursor-pointer"
                     >
                       <RotateCw className="h-3 w-3" />
                     </button>
@@ -726,7 +726,7 @@ export function TableFloorView({
                           alignedWall: null,
                         }))
                       }
-                      className="rounded-md border border-[#5B8F43]/40 bg-[#F3FBE6] py-1 text-[11px] font-semibold text-[#2E5D2C] hover:border-[#5B8F43] disabled:opacity-40 cursor-pointer"
+                      className="rounded-md border border-black/[0.08] bg-[#F8F9F7] py-1 text-[11px] font-semibold text-[#5A655D] hover:border-[#2E5D2C]/50 disabled:opacity-40 cursor-pointer"
                     >
                       {p.label}
                     </button>
@@ -743,7 +743,7 @@ export function TableFloorView({
                   ] as const
                 ).map((field) => (
                   <div key={field.key}>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                       {field.label}
                     </label>
                     <input
@@ -761,18 +761,18 @@ export function TableFloorView({
                           [field.key]: Math.max(field.min, Math.min(field.max, num)),
                         }));
                       }}
-                      className="mt-1 w-full rounded-lg border border-[#5B8F43]/40 bg-[#F3FBE6] px-2.5 py-1.5 text-xs font-semibold text-[#1B3B1A] disabled:opacity-50"
+                      className="mt-1 w-full rounded-lg border border-black/[0.08] bg-[#F8F9F7] px-2.5 py-1.5 text-xs font-semibold text-[#141915] disabled:opacity-50"
                     />
                   </div>
                 ))}
               </div>
 
               {/* Duplicate & Remove */}
-              <div className="flex gap-2 border-t border-[#C7E9A5] pt-3">
+              <div className="flex gap-2 border-t border-black/[0.06] pt-3">
                 <button
                   type="button"
                   onClick={handleDuplicateSelected}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#5B8F43]/40 bg-[#F3FBE6] py-2 text-xs font-semibold text-[#1B3B1A] hover:bg-[#F3FBE6] cursor-pointer"
+                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-black/[0.08] bg-[#F8F9F7] py-2 text-xs font-semibold text-[#141915] hover:bg-[#F3F4F2] cursor-pointer"
                 >
                   <Copy className="h-3.5 w-3.5" />
                   Duplicate
@@ -791,10 +791,10 @@ export function TableFloorView({
           ) : (
             /* === MINIMALIST LIVE BOOKING INSPECTOR === */
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-[#C7E9A5] pb-3">
+              <div className="flex items-center justify-between border-b border-black/[0.06] pb-3">
                 <div>
-                  <h3 className="text-sm font-bold text-[#1B3B1A]">{selectedTable.label}</h3>
-                  <p className="text-[11px] text-[#2E5D2C]">{selectedTable.seats} seats</p>
+                  <h3 className="text-sm font-bold text-[#141915]">{selectedTable.label}</h3>
+                  <p className="text-[11px] text-[#5A655D]">{selectedTable.seats} seats</p>
                 </div>
 
                 {selectedOccupancy?.status === 'order' ? (
@@ -808,7 +808,7 @@ export function TableFloorView({
                     Delivered
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F3FBE6] px-2.5 py-1 text-[11px] font-semibold text-[#2E5D2C]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF6E5] px-2.5 py-1 text-[11px] font-semibold text-[#2E5D2C]">
                     <span className="h-2 w-2 rounded-full bg-[#2E5D2C]" />
                     Free
                   </span>
@@ -818,13 +818,13 @@ export function TableFloorView({
               {selectedOccupancy?.isOccupied ? (
                 <>
                   {selectedOccupancy.activeSession && (
-                    <div className="flex items-center justify-between rounded-xl bg-[#F3FBE6] px-3 py-2 text-xs text-[#1B3B1A]">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8F9F7] px-3 py-2 text-xs text-[#141915]">
                       <span className="inline-flex items-center gap-1.5 font-semibold">
-                        <Users className="h-3.5 w-3.5 text-[#2E5D2C]" />
+                        <Users className="h-3.5 w-3.5 text-[#5A655D]" />
                         {selectedOccupancy.activeSession.customerName || 'Walk-in Guest'} ·{' '}
                         {selectedOccupancy.activeSession.guestCount}G
                       </span>
-                      <span className="inline-flex items-center gap-1 text-[#2E5D2C]">
+                      <span className="inline-flex items-center gap-1 text-[#5A655D]">
                         <Clock className="h-3 w-3" />
                         {formatDuration(selectedOccupancy.activeSession.checkInAt)}
                       </span>
@@ -839,14 +839,14 @@ export function TableFloorView({
                         .map((o) => (
                           <div
                             key={o.id}
-                            className="space-y-1.5 rounded-xl border border-[#C7E9A5] bg-[#F3FBE6] p-2.5 text-xs"
+                            className="space-y-1.5 rounded-xl border border-black/[0.06] bg-[#F8F9F7] p-2.5 text-xs"
                           >
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold text-[#1B3B1A]">
+                              <span className="font-semibold text-[#141915]">
                                 #{String(o.tableOrderNumber).padStart(2, '0')} ·{' '}
                                 {o.items.reduce((s, i) => s + i.quantity, 0)} items
                               </span>
-                              <span className="tabular-nums font-bold text-[#1B3B1A]">
+                              <span className="tabular-nums font-bold text-[#141915]">
                                 ₹{o.totalAmount}
                               </span>
                             </div>
@@ -883,17 +883,17 @@ export function TableFloorView({
                         ))}
                     </div>
                   ) : (
-                    <p className="py-2 text-center text-xs text-[#1B3B1A]/70">
+                    <p className="py-2 text-center text-xs text-[#8A948D]">
                       Seated · awaiting order
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between border-t border-[#C7E9A5] pt-3">
+                  <div className="flex items-center justify-between border-t border-black/[0.06] pt-3">
                     <div>
-                      <span className="text-[10px] font-semibold uppercase text-[#2E5D2C]">
+                      <span className="text-[10px] font-semibold uppercase text-[#5A655D]">
                         Total
                       </span>
-                      <p className="tabular-nums text-base font-bold text-[#1B3B1A]">
+                      <p className="tabular-nums text-base font-bold text-[#141915]">
                         ₹{selectedOccupancy.runningBill}
                       </p>
                     </div>
@@ -911,7 +911,7 @@ export function TableFloorView({
               ) : (
                 <div className="space-y-3">
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                       Party Size
                     </label>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -923,7 +923,7 @@ export function TableFloorView({
                           className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                             guestCount === n
                               ? 'bg-[#2E5D2C] text-white'
-                              : 'bg-[#F3FBE6] text-[#1B3B1A] hover:bg-[#F3FBE6]'
+                              : 'bg-[#F8F9F7] text-[#141915] hover:bg-[#F3F4F2]'
                           }`}
                         >
                           {n}
@@ -933,7 +933,7 @@ export function TableFloorView({
                   </div>
 
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#2E5D2C]">
+                    <label className="block text-[10px] font-semibold uppercase tracking-wide text-[#5A655D]">
                       Guest Name (Optional)
                     </label>
                     <input
@@ -941,7 +941,7 @@ export function TableFloorView({
                       value={guestName}
                       onChange={(e) => setGuestName(e.target.value)}
                       placeholder="Walk-in Guest"
-                      className="mt-1 w-full rounded-lg border border-[#5B8F43]/40 bg-[#F3FBE6] px-3 py-2 text-xs text-[#1B3B1A] focus:border-[#5B8F43] focus:bg-white focus:outline-none"
+                      className="mt-1 w-full rounded-lg border border-black/[0.08] bg-[#F8F9F7] px-3 py-2 text-xs text-[#141915] focus:border-[#2E5D2C] focus:bg-white focus:outline-none"
                     />
                   </div>
 
