@@ -1,4 +1,4 @@
-import { Flame, Info, Minus, Plus, Star } from 'lucide-react';
+import { ArrowRight, Flame, Minus, Plus, Star } from 'lucide-react';
 import type { MenuAddon, MenuItem } from '../../types';
 
 interface DishCardProps {
@@ -56,7 +56,7 @@ export function DishCard({
           )}
         </div>
 
-        <div className="mt-2 flex items-center gap-1.5">
+        <div className="mt-2 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => onInspect(item)}
@@ -66,11 +66,16 @@ export function DishCard({
           </button>
           <button
             type="button"
-            aria-label={`Details for ${item.name}`}
+            aria-label={
+              item.addons && item.addons.length > 0
+                ? `Customize ${item.name}`
+                : `View ${item.name}`
+            }
             onClick={() => onInspect(item)}
-            className="shrink-0 rounded-full p-0.5 text-[#928B7E] transition hover:bg-[#F2ECE1] hover:text-[#181A17] cursor-pointer"
+            className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10.5px] font-bold text-[#9A712B] transition hover:bg-[#F2ECE1] hover:text-[#12261A] cursor-pointer"
           >
-            <Info className="h-3.5 w-3.5" />
+            <span>{item.addons && item.addons.length > 0 ? 'Customize' : 'View'}</span>
+            <ArrowRight className="h-3 w-3" />
           </button>
         </div>
 

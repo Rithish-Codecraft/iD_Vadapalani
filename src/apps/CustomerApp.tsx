@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Award,
   Clock,
+  HelpCircle,
   Minus,
   Plus,
   Search,
@@ -42,6 +44,8 @@ import {
 } from '../components/customer/CategoryShowcase';
 import { DishCard } from '../components/customer/DishCard';
 import { DishDetailModal } from '../components/customer/DishDetailModal';
+import { NavigationGuideModal } from '../components/customer/NavigationGuideModal';
+import { OrderStepGuide } from '../components/customer/OrderStepGuide';
 import { OrderTracker } from '../components/customer/OrderTracker';
 import type {
   CartItem,
@@ -113,6 +117,7 @@ export function CustomerApp() {
   const [nextOrderNo, setNextOrderNo] = useState(1);
   const [closedPopupOpen, setClosedPopupOpen] = useState(!shopOpen);
   const [bookingModalOpen, setBookingModalOpen] = useState(!initial.hasParam && shopOpen);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const [sourceFilter, setSourceFilter] = useState<'all' | MenuSource>('all');
   const [quickFilter, setQuickFilter] = useState<QuickFilter>(null);
@@ -447,6 +452,13 @@ export function CustomerApp() {
     [sourceScopedItems]
   );
 
+  const nextCategoryName = useMemo(() => {
+    if (selectedCategory === null || categorySummaries.length <= 1) return null;
+    const idx = categorySummaries.findIndex((c) => c.name === selectedCategory);
+    if (idx === -1) return null;
+    return categorySummaries[(idx + 1) % categorySummaries.length]?.name ?? null;
+  }, [selectedCategory, categorySummaries]);
+
   return (
     <div className="min-h-screen bg-[#FAF7F2] pb-32">
       {toast && (
@@ -484,16 +496,27 @@ export function CustomerApp() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setBookingModalOpen(true)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#12261A]/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#12261A] shadow-[0_1px_3px_rgba(18,38,26,0.06)] transition hover:border-[#B5883B]/55 hover:bg-[#F9F2E3]/55 cursor-pointer"
-          >
-            <UtensilsCrossed className="h-3.5 w-3.5 text-[#B5883B]" />
-            <span>
-              Table {tableNumber} · {guestCount} Guests
-            </span>
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              aria-label="How to order guide"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#E7D4AD] bg-[#F9F2E3] px-2.5 py-1.5 text-[11px] font-bold text-[#8B6422] transition hover:border-[#B5883B] hover:bg-[#F3E5C8] cursor-pointer sm:px-3"
+            >
+              <HelpCircle className="h-3.5 w-3.5 text-[#B5883B]" />
+              <span className="hidden sm:inline">Guide</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBookingModalOpen(true)}
+              className="inline-flex shrink-0 items-center gap-2 rounded-full border border-[#12261A]/12 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#12261A] shadow-[0_1px_3px_rgba(18,38,26,0.06)] transition hover:border-[#B5883B]/55 hover:bg-[#F9F2E3]/55 cursor-pointer"
+            >
+              <UtensilsCrossed className="h-3.5 w-3.5 text-[#B5883B]" />
+              <span>
+                Table {tableNumber} · {guestCount} Guests
+              </span>
+            </button>
+          </div>
         </div>
 
         {/* Polite Shop-Closed Banner */}
@@ -558,7 +581,8 @@ export function CustomerApp() {
                   }
                   className="inline-flex items-center gap-2 rounded-full bg-[#FAF7F2] px-5 py-2.5 text-xs font-bold text-[#12261A] shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition hover:bg-white cursor-pointer"
                 >
-                  Explore Menu ↓
+                  <span>Start Ordering</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#B5883B]" />
                 </button>
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[#B5883B]/18 px-3.5 py-2 text-[11px] font-semibold text-[#F6DFAC] ring-1 ring-[#D4A853]/45 backdrop-blur-md">
                   <Award className="h-3.5 w-3.5 text-[#E5C57B]" />
@@ -592,6 +616,25 @@ export function CustomerApp() {
       <div className="mx-auto max-w-5xl px-4 pt-4 sm:px-6">
         {/* Live Orders for This Table */}
         <OrderTracker tableNumber={tableNumber} orders={tableOrders} />
+
+        {/* Live 3-Step Interactive Ordering Guide */}
+        <OrderStepGuide
+          tableNumber={tableNumber}
+          guestCount={guestCount}
+          selectedCategory={selectedCategory}
+          cartCount={cartCount}
+          cartSubtotal={cartSubtotal}
+          activeOrderCount={tableOrders.length}
+          shopOpen={shopOpen}
+          onOpenTableModal={() => setBookingModalOpen(true)}
+          onGoToMenu={() =>
+            document
+              .getElementById('menu-controls')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          }
+          onOpenCart={() => setCartOpen(true)}
+          onOpenGuide={() => setGuideOpen(true)}
+        />
 
         {/* 2. Warm Frosted Ivory Sticky Search, Source Switch & Filter Chips */}
         <div
@@ -913,31 +956,80 @@ export function CustomerApp() {
                 </button>
               </div>
             ) : (
-              groupedSections.map(([category, items]) => (
-                <section key={category}>
-                  <div className="mb-3.5 flex items-baseline justify-between border-b border-[#12261A]/[0.08] pb-2 px-0.5">
-                    <h2 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#181A17]">
-                      {category}
-                    </h2>
-                    <span className="text-xs font-medium tabular-nums text-[#635E55]">
-                      {items.length} {items.length === 1 ? 'dish' : 'dishes'}
-                    </span>
+              <>
+                {groupedSections.map(([category, items]) => (
+                  <section key={category}>
+                    <div className="mb-3.5 flex items-baseline justify-between border-b border-[#12261A]/[0.08] pb-2 px-0.5">
+                      <h2 className="font-display text-[26px] font-semibold tracking-[-0.02em] text-[#181A17]">
+                        {category}
+                      </h2>
+                      <span className="text-xs font-medium tabular-nums text-[#635E55]">
+                        {items.length} {items.length === 1 ? 'dish' : 'dishes'}
+                      </span>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+                      {items.map((item) => (
+                        <DishCard
+                          key={item.id}
+                          item={item}
+                          disabled={!shopOpen}
+                          qty={getItemTotalQty(item.id)}
+                          onAdd={handleAdd}
+                          onDecrement={handleDecrementItem}
+                          onInspect={setInspectItem}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+
+                {/* Category Footer Next-Screen Navigation Bar */}
+                {selectedCategory !== null && (
+                  <div className="surface-card flex flex-wrap items-center justify-between gap-2.5 rounded-2xl p-3.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(null);
+                        setSearch('');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-[#12261A]/12 bg-[#FAF7F2] px-4 py-2 text-xs font-semibold text-[#181A17] transition hover:bg-[#EDE6D8] cursor-pointer"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <span>All Courses</span>
+                    </button>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      {nextCategoryName && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedCategory(nextCategoryName);
+                            setSearch('');
+                            document
+                              .getElementById('menu-controls')
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#E7D4AD] bg-[#F9F2E3] px-4 py-2 text-xs font-bold text-[#8B6422] transition hover:border-[#B5883B] hover:bg-[#F3E5C8] cursor-pointer"
+                        >
+                          <span>Next: {nextCategoryName}</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                      {cartCount > 0 && shopOpen && (
+                        <button
+                          type="button"
+                          onClick={() => setCartOpen(true)}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-[#12261A] px-4 py-2 text-xs font-bold text-[#FAF7F2] shadow-sm ring-1 ring-[#B5883B]/40 transition hover:bg-[#1E4428] cursor-pointer"
+                        >
+                          <span>Book Order ({cartCount})</span>
+                          <ArrowRight className="h-3.5 w-3.5 text-[#E5C57B]" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-                    {items.map((item) => (
-                      <DishCard
-                        key={item.id}
-                        item={item}
-                        disabled={!shopOpen}
-                        qty={getItemTotalQty(item.id)}
-                        onAdd={handleAdd}
-                        onDecrement={handleDecrementItem}
-                        onInspect={setInspectItem}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))
+                )}
+              </>
             )}
           </div>
         )}
@@ -1028,12 +1120,13 @@ export function CustomerApp() {
                   <Award className="h-3 w-3 text-[#E5C57B]" />
                   {amountNeededForLoyalty > 0
                     ? `Add ₹${amountNeededForLoyalty} more for Loyalty Rewards`
-                    : 'Loyalty Rewards Unlocked!'}
+                    : 'Tap to review & send order to kitchen'}
                 </p>
               </div>
             </div>
-            <span className="rounded-full bg-[#FAF7F2] px-4 py-2 text-xs font-bold text-[#12261A] shadow-xs">
-              View Order →
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FAF7F2] px-4 py-2 text-xs font-bold text-[#12261A] shadow-xs">
+              <span>Book Order</span>
+              <ArrowRight className="h-3.5 w-3.5 text-[#B5883B]" />
             </span>
           </button>
         </div>
@@ -1046,6 +1139,23 @@ export function CustomerApp() {
         durationToOpen={durationToOpen}
         onClose={() => setInspectItem(null)}
         onAdd={handleAdd}
+        onAddAndBook={(item, addons) => {
+          handleAdd(item, addons);
+          setCartOpen(true);
+        }}
+      />
+
+      {/* Interactive 4-Step Customer Navigation Guide */}
+      <NavigationGuideModal
+        open={guideOpen}
+        tableNumber={tableNumber}
+        onClose={() => setGuideOpen(false)}
+        onStartOrdering={() => {
+          setGuideOpen(false);
+          document
+            .getElementById('menu-controls')
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
       />
 
       {/* Click 3: Cart Drawer */}

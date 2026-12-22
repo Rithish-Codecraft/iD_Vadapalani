@@ -96,7 +96,10 @@ export function CategoryShowcase({
                     {cat.count} {cat.count === 1 ? 'dish' : 'dishes'}
                   </p>
                 </div>
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/18 text-[#FAF7F2] ring-1 ring-white/25 backdrop-blur-md transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-[#D4A853] group-hover:text-[#12261A] group-hover:ring-[#D4A853]">
+                <span className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full bg-white/18 px-2 text-[#FAF7F2] ring-1 ring-white/25 backdrop-blur-md transition-all duration-300 group-hover:translate-x-0.5 group-hover:bg-[#D4A853] group-hover:text-[#12261A] group-hover:ring-[#D4A853] sm:px-2.5">
+                  <span className="hidden text-[10px] font-bold tracking-wide sm:inline">
+                    Browse
+                  </span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </div>

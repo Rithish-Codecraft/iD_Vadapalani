@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Flame, Plus, Star, X } from 'lucide-react';
+import { ArrowRight, Flame, Plus, Star, X } from 'lucide-react';
 import type { MenuAddon, MenuItem } from '../../types';
 
 interface DishDetailModalProps {
@@ -8,6 +8,7 @@ interface DishDetailModalProps {
   durationToOpen: string;
   onClose: () => void;
   onAdd: (item: MenuItem, selectedAddons: MenuAddon[]) => void;
+  onAddAndBook?: (item: MenuItem, selectedAddons: MenuAddon[]) => void;
 }
 
 const SPICE_LABELS = {
@@ -22,6 +23,7 @@ export function DishDetailModal({
   durationToOpen,
   onClose,
   onAdd,
+  onAddAndBook,
 }: DishDetailModalProps) {
   const [selectedAddons, setSelectedAddons] = useState<MenuAddon[]>([]);
 
@@ -123,20 +125,40 @@ export function DishDetailModal({
             </div>
           )}
 
-          <div className="mt-6">
+          <div className="mt-6 space-y-2.5">
             {shopOpen ? (
-              <button
-                type="button"
-                onClick={() => {
-                  onAdd(item, selectedAddons);
-                  setSelectedAddons([]);
-                  onClose();
-                }}
-                className="flex w-full items-center justify-center gap-2 rounded-full bg-[#12261A] py-3.5 text-sm font-bold text-[#FAF7F2] shadow-[0_8px_22px_rgba(18,38,26,0.28)] ring-1 ring-[#B5883B]/40 transition hover:bg-[#1E4428] active:scale-[0.99] cursor-pointer"
-              >
-                <Plus className="h-4 w-4 text-[#E5C57B]" />
-                Add to Order · ₹{total}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onAdd(item, selectedAddons);
+                    setSelectedAddons([]);
+                    onClose();
+                  }}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-[#12261A] py-3.5 text-sm font-bold text-[#FAF7F2] shadow-[0_8px_22px_rgba(18,38,26,0.28)] ring-1 ring-[#B5883B]/40 transition hover:bg-[#1E4428] active:scale-[0.99] cursor-pointer"
+                >
+                  <Plus className="h-4 w-4 text-[#E5C57B]" />
+                  <span>Add to Order · ₹{total}</span>
+                  <ArrowRight className="h-4 w-4 text-[#E5C57B]" />
+                </button>
+                {onAddAndBook && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAddAndBook(item, selectedAddons);
+                      setSelectedAddons([]);
+                      onClose();
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-full border border-[#B5883B]/55 bg-[#F9F2E3] py-3 text-xs font-bold text-[#8B6422] transition hover:border-[#B5883B] hover:bg-[#F3E5C8] active:scale-[0.99] cursor-pointer"
+                  >
+                    <span>Add &amp; Book Order Now</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <p className="text-center text-[11px] font-medium text-[#928B7E]">
+                  Next: Review &amp; book your order from the bottom bar
+                </p>
+              </>
             ) : (
               <div className="rounded-full bg-[#F2ECE1] py-3 text-center text-xs font-semibold text-[#635E55]">
                 Closed - Open in {durationToOpen}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Award, CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle2, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
 import { LOYALTY_PROGRAM } from '../../data/loyaltyData';
 import { MENU_META } from '../../data/menuData';
 import type { CartItem, LoyaltyInfo } from '../../types';
@@ -91,6 +91,9 @@ export function CartDrawer({
               <ShoppingBag className="h-4.5 w-4.5" />
             </div>
             <div>
+              <p className="text-[9.5px] font-bold uppercase tracking-[0.2em] text-[#9A712B]">
+                Step 3 of 3 · Review &amp; Book Order
+              </p>
               <div className="flex items-center gap-2">
                 <h2 className="font-display text-xl font-bold text-[#1A1A18]">
                   Table {tableNumber} · Order #{String(nextTableOrderNo).padStart(2, '0')}
@@ -291,9 +294,16 @@ export function CartDrawer({
               onClick={handlePlaceOrder}
               className="flex w-full items-center justify-center gap-2 rounded-full bg-[#12261A] px-5 py-3.5 text-sm font-bold text-[#FAF7F2] shadow-[0_8px_22px_rgba(18,38,26,0.3)] ring-1 ring-[#B5883B]/40 transition hover:bg-[#1E4428] active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
-              {submitting
-                ? 'Sending to Kitchen...'
-                : `Place Order · Table ${tableNumber} · ₹${subtotal}`}
+              {submitting ? (
+                'Sending to Kitchen...'
+              ) : (
+                <>
+                  <span>
+                    Book Order · Table {tableNumber} · ₹{subtotal}
+                  </span>
+                  <ArrowRight className="h-4 w-4 text-[#E5C57B]" />
+                </>
+              )}
             </button>
           </div>
         )}
